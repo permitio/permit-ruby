@@ -8,15 +8,4 @@
 | **label** | **String** |  |  |
 | **instructions** | **String** |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::LanguageInstructions.new(
-  language: null,
-  label: null,
-  instructions: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

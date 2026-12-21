@@ -1,6 +1,6 @@
 # OpenapiClient::DecisionLogsApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -17,14 +17,8 @@ List PDP Decisions
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::DecisionLogsApi.new
+api_instance = OpenapiClient::DecisionLogsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 pdp_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | The unique id of the pdp
@@ -41,9 +35,8 @@ opts = {
 begin
   # List PDP Decisions
   result = api_instance.list_pdp_decision_logs(proj_id, env_id, pdp_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DecisionLogsApi->list_pdp_decision_logs: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -58,10 +51,8 @@ begin
   # List PDP Decisions
   data, status_code, headers = api_instance.list_pdp_decision_logs_with_http_info(proj_id, env_id, pdp_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <PaginatedResultOPADecisionLog>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DecisionLogsApi->list_pdp_decision_logs_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -72,9 +63,9 @@ end
 | **proj_id** | **String** | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \&quot;slug\&quot;). |  |
 | **env_id** | **String** | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \&quot;slug\&quot;). |  |
 | **pdp_id** | **String** | The unique id of the pdp |  |
-| **users** | [**Array&lt;String&gt;**](String.md) | List of user IDs to filter by | [optional] |
+| **users** | **Array&lt;String&gt;** | List of user IDs to filter by | [optional] |
 | **approved** | **Boolean** | Filter by approved decisions | [optional] |
-| **resources** | [**Array&lt;String&gt;**](String.md) | Filter by resources | [optional] |
+| **resources** | **Array&lt;String&gt;** | Filter by resources | [optional] |
 | **timestamp_from** | **Integer** | Filter by timestamp from | [optional] |
 | **timestamp_to** | **Integer** | Filter by timestamp to | [optional] |
 | **page** | **Integer** | Page number of the results to fetch, starting at 1. | [optional][default to 1] |
@@ -86,7 +77,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

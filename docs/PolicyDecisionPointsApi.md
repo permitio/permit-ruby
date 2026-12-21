@@ -1,6 +1,6 @@
 # OpenapiClient::PolicyDecisionPointsApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -23,22 +23,15 @@ Gets the configuration values for the currently authenticated PDP container.  Th
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyDecisionPointsApi.new
+api_instance = OpenapiClient::PolicyDecisionPointsApi.new(permit.api.client)
 pdp_state_update = OpenapiClient::PDPStateUpdate.new({pdp_instance_id: 'pdp_instance_id_example', state: OpenapiClient::PDPState.new({api_version: 37})}) # PDPStateUpdate | 
 
 begin
   # Get connected PDP configuration and push state
   result = api_instance.get_authenticating_pdp_config_values(pdp_state_update)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyDecisionPointsApi->get_authenticating_pdp_config_values: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -53,10 +46,8 @@ begin
   # Get connected PDP configuration and push state
   data, status_code, headers = api_instance.get_authenticating_pdp_config_values_with_http_info(pdp_state_update)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <RemoteConfig>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyDecisionPointsApi->get_authenticating_pdp_config_values_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -72,7 +63,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -92,21 +83,14 @@ Gets the configuration values for the currently authenticated PDP container.  Th
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyDecisionPointsApi.new
+api_instance = OpenapiClient::PolicyDecisionPointsApi.new(permit.api.client)
 
 begin
   # Get connected PDP configuration
   result = api_instance.get_authenticating_pdp_config_values_legacy
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyDecisionPointsApi->get_authenticating_pdp_config_values_legacy: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -121,10 +105,8 @@ begin
   # Get connected PDP configuration
   data, status_code, headers = api_instance.get_authenticating_pdp_config_values_legacy_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <RemoteConfig>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyDecisionPointsApi->get_authenticating_pdp_config_values_legacy_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -138,7 +120,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -158,14 +140,8 @@ Gets the configuration values for the PDP container with id `pdp_id`.  The confi
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyDecisionPointsApi.new
+api_instance = OpenapiClient::PolicyDecisionPointsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 pdp_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | The unique id of the pdp
@@ -173,9 +149,8 @@ pdp_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | The unique id of the 
 begin
   # Get PDP configuration
   result = api_instance.get_pdp_config_values(proj_id, env_id, pdp_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyDecisionPointsApi->get_pdp_config_values: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -190,10 +165,8 @@ begin
   # Get PDP configuration
   data, status_code, headers = api_instance.get_pdp_config_values_with_http_info(proj_id, env_id, pdp_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <RemoteConfig>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyDecisionPointsApi->get_pdp_config_values_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -211,7 +184,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -229,14 +202,8 @@ List PDP configurations
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyDecisionPointsApi.new
+api_instance = OpenapiClient::PolicyDecisionPointsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 opts = {
@@ -247,9 +214,8 @@ opts = {
 begin
   # List PDP configurations
   result = api_instance.list_pdp_configs(proj_id, env_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyDecisionPointsApi->list_pdp_configs: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -264,10 +230,8 @@ begin
   # List PDP configurations
   data, status_code, headers = api_instance.list_pdp_configs_with_http_info(proj_id, env_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<PDPConfigRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyDecisionPointsApi->list_pdp_configs_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -286,7 +250,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -306,14 +270,8 @@ Rotates the API key of the PDP container with id `pdp_id`.  The rotation of the 
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyDecisionPointsApi.new
+api_instance = OpenapiClient::PolicyDecisionPointsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 pdp_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | The unique id of the pdp
@@ -321,9 +279,8 @@ pdp_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | The unique id of the 
 begin
   # Rotate PDP API Key
   result = api_instance.rotate_pdp_api_key(proj_id, env_id, pdp_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyDecisionPointsApi->rotate_pdp_api_key: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -338,10 +295,8 @@ begin
   # Rotate PDP API Key
   data, status_code, headers = api_instance.rotate_pdp_api_key_with_http_info(proj_id, env_id, pdp_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <PDPConfigRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyDecisionPointsApi->rotate_pdp_api_key_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -359,7 +314,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

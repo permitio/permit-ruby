@@ -19,7 +19,7 @@ module OpenapiClient
 
     attr_accessor :client_id
 
-    attr_accessor :backend_tier
+    attr_reader :backend_tier
 
     attr_accessor :component
 

@@ -15,7 +15,7 @@ require 'time'
 
 module OpenapiClient
   class AuthnMeMemberRead
-    attr_accessor :actor_type
+    attr_reader :actor_type
 
     attr_accessor :id
 

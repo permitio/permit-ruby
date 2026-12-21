@@ -16,10 +16,10 @@ require 'time'
 module OpenapiClient
   class ProjectCreate
     # A URL-friendly name of the project (i.e: slug). You will be able to query later using this key instead of the id (UUID) of the project.
-    attr_accessor :key
+    attr_reader :key
 
     # Optional namespace for URNs. If empty, URNs will be generated from project key.
-    attr_accessor :urn_namespace
+    attr_reader :urn_namespace
 
     # The name of the project
     attr_accessor :name

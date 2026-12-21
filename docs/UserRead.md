@@ -15,22 +15,4 @@
 | **last_name** | **String** | Last name of the user. | [optional] |
 | **attributes** | **Object** | Arbitraty user attributes that will be used to enforce attribute-based access control policies. | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::UserRead.new(
-  key: null,
-  id: null,
-  organization_id: null,
-  project_id: null,
-  environment_id: null,
-  roles: null,
-  email: null,
-  first_name: null,
-  last_name: null,
-  attributes: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

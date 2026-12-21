@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class ResourceCreate
     # A URL-friendly name of the resource (i.e: slug). You will be able to query later using this key instead of the id (UUID) of the resource.
-    attr_accessor :key
+    attr_reader :key
 
     # The name of the resource
     attr_accessor :name

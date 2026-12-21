@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class OrganizationUpdate
     # The name of the organization, usually it's your company's name.
-    attr_accessor :name
+    attr_reader :name
 
     # the settings for this project
     attr_accessor :settings

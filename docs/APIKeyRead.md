@@ -16,23 +16,4 @@
 | **created_by_member** | [**OrgMemberRead**](OrgMemberRead.md) |  | [optional] |
 | **last_used_at** | **Time** |  | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::APIKeyRead.new(
-  organization_id: null,
-  project_id: null,
-  environment_id: null,
-  object_type: null,
-  access_level: null,
-  owner_type: null,
-  id: null,
-  secret: null,
-  created_at: null,
-  created_by_member: null,
-  last_used_at: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

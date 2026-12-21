@@ -94,7 +94,7 @@ module OpenapiClient
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [grants].hash
+      grants.hash
     end
 
     # Builds the object from hash

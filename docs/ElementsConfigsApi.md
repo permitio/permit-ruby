@@ -1,6 +1,6 @@
 # OpenapiClient::ElementsConfigsApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -26,14 +26,8 @@ Creates a new elements_config under the active organization.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ElementsConfigsApi.new
+api_instance = OpenapiClient::ElementsConfigsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 elements_config_create = OpenapiClient::ElementsConfigCreate.new({key: 'key_example', name: 'name_example', elements_type: OpenapiClient::ElementsType::USER_MANAGEMENT, settings: { key: OpenapiClient::Settings.new}, roles_to_levels: { key: ['inner_example']}}) # ElementsConfigCreate | 
@@ -41,9 +35,8 @@ elements_config_create = OpenapiClient::ElementsConfigCreate.new({key: 'key_exam
 begin
   # Create Elements Config
   result = api_instance.create_elements_config(proj_id, env_id, elements_config_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->create_elements_config: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -58,10 +51,8 @@ begin
   # Create Elements Config
   data, status_code, headers = api_instance.create_elements_config_with_http_info(proj_id, env_id, elements_config_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ElementsConfigRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->create_elements_config_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -79,7 +70,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -99,14 +90,8 @@ Deletes the elements_config and all its related data.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ElementsConfigsApi.new
+api_instance = OpenapiClient::ElementsConfigsApi.new(permit.api.client)
 elements_config_id = 'elements_config_id_example' # String | Either the unique id of the elements_config, or the URL-friendly key of the elements_config (i.e: the \"slug\").
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
@@ -115,7 +100,7 @@ begin
   # Delete Elements Config
   api_instance.delete_elements_config(elements_config_id, proj_id, env_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->delete_elements_config: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -130,10 +115,8 @@ begin
   # Delete Elements Config
   data, status_code, headers = api_instance.delete_elements_config_with_http_info(elements_config_id, proj_id, env_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->delete_elements_config_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -151,7 +134,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -171,14 +154,8 @@ Gets a single elements_config matching the given elements_config_id, if such ele
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ElementsConfigsApi.new
+api_instance = OpenapiClient::ElementsConfigsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 elements_config_id = 'elements_config_id_example' # String | Either the unique id of the elements_config, or the URL-friendly key of the elements_config (i.e: the \"slug\").
@@ -186,9 +163,8 @@ elements_config_id = 'elements_config_id_example' # String | Either the unique i
 begin
   # Get Elements Config
   result = api_instance.get_elements_config(proj_id, env_id, elements_config_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->get_elements_config: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -203,10 +179,8 @@ begin
   # Get Elements Config
   data, status_code, headers = api_instance.get_elements_config_with_http_info(proj_id, env_id, elements_config_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ElementsConfigRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->get_elements_config_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -224,7 +198,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -244,14 +218,8 @@ Gets a single elements_config matching the given elements_config_id, if such ele
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ElementsConfigsApi.new
+api_instance = OpenapiClient::ElementsConfigsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 elements_config_id = 'elements_config_id_example' # String | Either the unique id of the elements_config, or the URL-friendly key of the elements_config (i.e: the \"slug\").
@@ -259,9 +227,8 @@ elements_config_id = 'elements_config_id_example' # String | Either the unique i
 begin
   # Get Elements Config Runtime
   result = api_instance.get_elements_config_runtime(proj_id, env_id, elements_config_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->get_elements_config_runtime: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -276,10 +243,8 @@ begin
   # Get Elements Config Runtime
   data, status_code, headers = api_instance.get_elements_config_runtime_with_http_info(proj_id, env_id, elements_config_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ElementsConfigRuntimeRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->get_elements_config_runtime_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -297,7 +262,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -315,14 +280,8 @@ Get Elements Type Config
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ElementsConfigsApi.new
+api_instance = OpenapiClient::ElementsConfigsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 element_type = OpenapiClient::ElementsType::USER_MANAGEMENT # ElementsType | Either the unique id of the elements_type, or the URL-friendly key of the elements_type (i.e: the \"slug\").
@@ -330,9 +289,8 @@ element_type = OpenapiClient::ElementsType::USER_MANAGEMENT # ElementsType | Eit
 begin
   # Get Elements Type Config
   result = api_instance.get_elements_type_config(proj_id, env_id, element_type)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->get_elements_type_config: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -347,10 +305,8 @@ begin
   # Get Elements Type Config
   data, status_code, headers = api_instance.get_elements_type_config_with_http_info(proj_id, env_id, element_type)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ElementsEnvTypeRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->get_elements_type_config_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -360,7 +316,7 @@ end
 | ---- | ---- | ----------- | ----- |
 | **proj_id** | **String** | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \&quot;slug\&quot;). |  |
 | **env_id** | **String** | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \&quot;slug\&quot;). |  |
-| **element_type** | [**ElementsType**](.md) | Either the unique id of the elements_type, or the URL-friendly key of the elements_type (i.e: the \&quot;slug\&quot;). |  |
+| **element_type** | [**ElementsType**](ElementsType.md) | Either the unique id of the elements_type, or the URL-friendly key of the elements_type (i.e: the \&quot;slug\&quot;). |  |
 
 ### Return type
 
@@ -368,7 +324,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -388,14 +344,8 @@ Lists all the elements_configs under the active organization.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ElementsConfigsApi.new
+api_instance = OpenapiClient::ElementsConfigsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 opts = {
@@ -406,9 +356,8 @@ opts = {
 begin
   # List Elements Configs
   result = api_instance.list_elements_configs(proj_id, env_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->list_elements_configs: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -423,10 +372,8 @@ begin
   # List Elements Configs
   data, status_code, headers = api_instance.list_elements_configs_with_http_info(proj_id, env_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <PaginatedResultElementsConfigRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->list_elements_configs_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -445,7 +392,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -465,14 +412,8 @@ Updates the elements_config.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ElementsConfigsApi.new
+api_instance = OpenapiClient::ElementsConfigsApi.new(permit.api.client)
 elements_config_id = 'elements_config_id_example' # String | Either the unique id of the elements_config, or the URL-friendly key of the elements_config (i.e: the \"slug\").
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
@@ -481,9 +422,8 @@ elements_config_update = OpenapiClient::ElementsConfigUpdate.new({roles_to_level
 begin
   # Update Elements Config
   result = api_instance.update_elements_config(elements_config_id, proj_id, env_id, elements_config_update)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->update_elements_config: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -498,10 +438,8 @@ begin
   # Update Elements Config
   data, status_code, headers = api_instance.update_elements_config_with_http_info(elements_config_id, proj_id, env_id, elements_config_update)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ElementsConfigRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->update_elements_config_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -520,7 +458,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -538,14 +476,8 @@ Update Elements Type Permissions
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ElementsConfigsApi.new
+api_instance = OpenapiClient::ElementsConfigsApi.new(permit.api.client)
 element_type = OpenapiClient::ElementsType::USER_MANAGEMENT # ElementsType | Either the unique id of the elements_type, or the URL-friendly key of the elements_type (i.e: the \"slug\").
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
@@ -554,9 +486,8 @@ elements_env_type_update = OpenapiClient::ElementsEnvTypeUpdate.new # ElementsEn
 begin
   # Update Elements Type Permissions
   result = api_instance.update_elements_type_permissions(element_type, proj_id, env_id, elements_env_type_update)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->update_elements_type_permissions: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -571,10 +502,8 @@ begin
   # Update Elements Type Permissions
   data, status_code, headers = api_instance.update_elements_type_permissions_with_http_info(element_type, proj_id, env_id, elements_env_type_update)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ElementsEnvTypeRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ElementsConfigsApi->update_elements_type_permissions_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -582,7 +511,7 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **element_type** | [**ElementsType**](.md) | Either the unique id of the elements_type, or the URL-friendly key of the elements_type (i.e: the \&quot;slug\&quot;). |  |
+| **element_type** | [**ElementsType**](ElementsType.md) | Either the unique id of the elements_type, or the URL-friendly key of the elements_type (i.e: the \&quot;slug\&quot;). |  |
 | **proj_id** | **String** | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \&quot;slug\&quot;). |  |
 | **env_id** | **String** | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \&quot;slug\&quot;). |  |
 | **elements_env_type_update** | [**ElementsEnvTypeUpdate**](ElementsEnvTypeUpdate.md) |  |  |
@@ -593,7 +522,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

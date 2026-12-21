@@ -1,6 +1,6 @@
 # OpenapiClient::DecisionLogsIngressApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -19,21 +19,15 @@ This ingress endpoint captures OPA decision logs.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::DecisionLogsIngressApi.new
+api_instance = OpenapiClient::DecisionLogsIngressApi.new(permit.api.client)
 request_body = [3.56] # Array<Object> | 
 
 begin
   # OPA Decision Logs Ingress
   api_instance.insert_opa_decision_logs(request_body)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DecisionLogsIngressApi->insert_opa_decision_logs: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -48,10 +42,8 @@ begin
   # OPA Decision Logs Ingress
   data, status_code, headers = api_instance.insert_opa_decision_logs_with_http_info(request_body)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DecisionLogsIngressApi->insert_opa_decision_logs_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -59,7 +51,7 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **request_body** | [**Array&lt;Object&gt;**](Object.md) |  |  |
+| **request_body** | **Array&lt;Object&gt;** |  |  |
 
 ### Return type
 
@@ -67,7 +59,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

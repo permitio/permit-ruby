@@ -1,6 +1,6 @@
 # OpenapiClient::ProjectsApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -23,22 +23,15 @@ Creates a new project under the active organization.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ProjectsApi.new
+api_instance = OpenapiClient::ProjectsApi.new(permit.api.client)
 project_create = OpenapiClient::ProjectCreate.new({key: 'key_example', name: 'name_example'}) # ProjectCreate | 
 
 begin
   # Create Project
   result = api_instance.create_project(project_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ProjectsApi->create_project: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -53,10 +46,8 @@ begin
   # Create Project
   data, status_code, headers = api_instance.create_project_with_http_info(project_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ProjectRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ProjectsApi->create_project_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -72,7 +63,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -92,21 +83,15 @@ Deletes the project and all its related data.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ProjectsApi.new
+api_instance = OpenapiClient::ProjectsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 
 begin
   # Delete Project
   api_instance.delete_project(proj_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ProjectsApi->delete_project: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -121,10 +106,8 @@ begin
   # Delete Project
   data, status_code, headers = api_instance.delete_project_with_http_info(proj_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ProjectsApi->delete_project_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -140,7 +123,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -160,22 +143,15 @@ Gets a single project matching the given proj_id, if such project exists.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ProjectsApi.new
+api_instance = OpenapiClient::ProjectsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 
 begin
   # Get Project
   result = api_instance.get_project(proj_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ProjectsApi->get_project: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -190,10 +166,8 @@ begin
   # Get Project
   data, status_code, headers = api_instance.get_project_with_http_info(proj_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ProjectRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ProjectsApi->get_project_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -209,7 +183,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -229,14 +203,8 @@ Lists all the projects under the active organization.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ProjectsApi.new
+api_instance = OpenapiClient::ProjectsApi.new(permit.api.client)
 opts = {
   page: 56, # Integer | Page number of the results to fetch, starting at 1.
   per_page: 56 # Integer | The number of results per page (max 100).
@@ -245,9 +213,8 @@ opts = {
 begin
   # List Projects
   result = api_instance.list_projects(opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ProjectsApi->list_projects: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -262,10 +229,8 @@ begin
   # List Projects
   data, status_code, headers = api_instance.list_projects_with_http_info(opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<ProjectRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ProjectsApi->list_projects_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -282,7 +247,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -302,23 +267,16 @@ Updates the project.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ProjectsApi.new
+api_instance = OpenapiClient::ProjectsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 project_update = OpenapiClient::ProjectUpdate.new # ProjectUpdate | 
 
 begin
   # Update Project
   result = api_instance.update_project(proj_id, project_update)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ProjectsApi->update_project: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -333,10 +291,8 @@ begin
   # Update Project
   data, status_code, headers = api_instance.update_project_with_http_info(proj_id, project_update)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ProjectRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ProjectsApi->update_project_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -353,7 +309,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

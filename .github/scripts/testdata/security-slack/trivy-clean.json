@@ -1,0 +1,44 @@
+{
+  "SchemaVersion": 2,
+  "Results": [
+    {
+      "Target": "Gemfile.lock",
+      "Type": "bundler",
+      "Packages": [
+        {
+          "Name": "typhoeus"
+        },
+        {
+          "Name": "rubocop"
+        }
+      ]
+    },
+    {
+      "Target": ".github/scripts/pnpm-lock.yaml",
+      "Type": "pnpm",
+      "Packages": [
+        {
+          "Name": "typescript"
+        }
+      ]
+    },
+    {
+      "Type": "bundler",
+      "Target": "highest/Gemfile.lock",
+      "Packages": [
+        {
+          "Name": "typhoeus"
+        }
+      ]
+    },
+    {
+      "Type": "bundler",
+      "Target": "lowest-direct/Gemfile.lock",
+      "Packages": [
+        {
+          "Name": "typhoeus"
+        }
+      ]
+    }
+  ]
+}

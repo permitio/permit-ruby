@@ -1,6 +1,6 @@
 # OpenapiClient::InstructionsApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -19,23 +19,16 @@ Lists pending organization invites
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::InstructionsApi.new
+api_instance = OpenapiClient::InstructionsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 
 begin
   # List Language Instructions
   result = api_instance.list_language_instructions(proj_id, env_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling InstructionsApi->list_language_instructions: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -50,10 +43,8 @@ begin
   # List Language Instructions
   data, status_code, headers = api_instance.list_language_instructions_with_http_info(proj_id, env_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<LanguageInstructions>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling InstructionsApi->list_language_instructions_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -70,7 +61,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

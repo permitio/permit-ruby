@@ -13,20 +13,4 @@
 | **resource_type_object** | [**ResourceTypeObject**](ResourceTypeObject.md) |  | [optional] |
 | **tenant_object** | [**TenantObject**](TenantObject.md) |  | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::AuditLogObjects.new(
-  organization_object: null,
-  project_object: null,
-  environment_object: null,
-  pdp_config_object: null,
-  user_object: null,
-  action_object: null,
-  resource_type_object: null,
-  tenant_object: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

@@ -6,13 +6,4 @@
 | ---- | ---- | ----------- | ----- |
 | **username** | **String** | an email address from which to create a DEV MODE session |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::DevLogin.new(
-  username: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

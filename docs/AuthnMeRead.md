@@ -6,13 +6,4 @@
 | ---- | ---- | ----------- | ----- |
 | **actor** | [**Actor**](Actor.md) |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::AuthnMeRead.new(
-  actor: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

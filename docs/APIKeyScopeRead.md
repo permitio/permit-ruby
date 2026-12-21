@@ -8,15 +8,4 @@
 | **project_id** | **String** | Unique id of the project that the api_key belongs to. | [optional] |
 | **environment_id** | **String** | Unique id of the environment that the api_key belongs to. | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::APIKeyScopeRead.new(
-  organization_id: null,
-  project_id: null,
-  environment_id: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

@@ -16,23 +16,4 @@
 | **pdp_configs** | [**Array&lt;PDPConfigRead&gt;**](PDPConfigRead.md) |  |  |
 | **stats** | [**Statistics**](Statistics.md) |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::EnvironmentStats.new(
-  key: null,
-  id: null,
-  organization_id: null,
-  project_id: null,
-  created_at: null,
-  updated_at: null,
-  name: null,
-  description: null,
-  custom_branch_name: null,
-  pdp_configs: null,
-  stats: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

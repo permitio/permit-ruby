@@ -11,18 +11,4 @@
 | **attributes** | **Object** | Arbitraty user attributes that will be used to enforce attribute-based access control policies. | [optional] |
 | **role** | **String** |  | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ElementsUserCreate.new(
-  key: null,
-  email: null,
-  first_name: null,
-  last_name: null,
-  attributes: null,
-  role: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

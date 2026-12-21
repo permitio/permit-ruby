@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class ElementsConfigCreate
     # A URL-friendly name of the elements_config (i.e: slug). You will be able to query later using this key instead of the id (UUID) of the elements_config.
-    attr_accessor :key
+    attr_reader :key
 
     # The name of the elements_config
     attr_accessor :name

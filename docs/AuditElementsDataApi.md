@@ -1,6 +1,6 @@
 # OpenapiClient::AuditElementsDataApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -19,14 +19,8 @@ Lists audit logs for for specific elements config (tenant scope)
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::AuditElementsDataApi.new
+api_instance = OpenapiClient::AuditElementsDataApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 elements_config_id = 'elements_config_id_example' # String | Either the unique id of the elements_config, or the URL-friendly key of the elements_config (i.e: the \"slug\").
@@ -39,9 +33,8 @@ opts = {
 begin
   # List audit logs
   result = api_instance.elements_list_audit_logs(proj_id, env_id, elements_config_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuditElementsDataApi->elements_list_audit_logs: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -56,10 +49,8 @@ begin
   # List audit logs
   data, status_code, headers = api_instance.elements_list_audit_logs_with_http_info(proj_id, env_id, elements_config_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <PaginatedResultAuditLog>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuditElementsDataApi->elements_list_audit_logs_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -80,7 +71,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

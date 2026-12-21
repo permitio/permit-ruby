@@ -1,6 +1,6 @@
 # OpenapiClient::AuthenticationApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -26,16 +26,15 @@ The dev-login endpoints allows a developer inside permit.io to log in with an em
 
 ```ruby
 require 'time'
-require 'openapi_client'
 
-api_instance = OpenapiClient::AuthenticationApi.new
+api_instance = OpenapiClient::AuthenticationApi.new(permit.api.client)
 dev_login = OpenapiClient::DevLogin.new({username: 'username_example'}) # DevLogin | 
 
 begin
   # (DEV MODE) Login
   api_instance.dev_login(dev_login)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->dev_login: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -50,10 +49,8 @@ begin
   # (DEV MODE) Login
   data, status_code, headers = api_instance.dev_login_with_http_info(dev_login)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->dev_login_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -87,22 +84,15 @@ Elements Login As
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::AuthenticationApi.new
+api_instance = OpenapiClient::AuthenticationApi.new(permit.api.client)
 user_login_request_input = OpenapiClient::UserLoginRequestInput.new({user_id: 'user_id_example', tenant_id: 'tenant_id_example'}) # UserLoginRequestInput | 
 
 begin
   # Elements Login As
   result = api_instance.elements_login_as(user_login_request_input)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->elements_login_as: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -117,10 +107,8 @@ begin
   # Elements Login As
   data, status_code, headers = api_instance.elements_login_as_with_http_info(user_login_request_input)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <EmbeddedLoginRequestOutput>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->elements_login_as_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -136,7 +124,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -156,14 +144,8 @@ The login endpoint allows the frontend app to exchange a user JWT with a user se
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::AuthenticationApi.new
+api_instance = OpenapiClient::AuthenticationApi.new(permit.api.client)
 opts = {
   invite_code: '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | An optional invite code to an existing organization. If the invite code is provided and is valid, the member will gain access to that organization.
 }
@@ -171,9 +153,8 @@ opts = {
 begin
   # Login
   result = api_instance.login(opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->login: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -188,10 +169,8 @@ begin
   # Login
   data, status_code, headers = api_instance.login_with_http_info(opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <LoginResult>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->login_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -207,7 +186,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -227,17 +206,15 @@ The login endpoint allows the frontend app to exchange a user JWT with a user se
 
 ```ruby
 require 'time'
-require 'openapi_client'
 
-api_instance = OpenapiClient::AuthenticationApi.new
+api_instance = OpenapiClient::AuthenticationApi.new(permit.api.client)
 token = 'token_example' # String | 
 
 begin
   # Login Elements
   result = api_instance.login_elements(token)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->login_elements: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -252,10 +229,8 @@ begin
   # Login Elements
   data, status_code, headers = api_instance.login_elements_with_http_info(token)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <LoginResult>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->login_elements_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -291,15 +266,14 @@ The logout endpoint deletes the session cookie of a logged in user and invalidat
 
 ```ruby
 require 'time'
-require 'openapi_client'
 
-api_instance = OpenapiClient::AuthenticationApi.new
+api_instance = OpenapiClient::AuthenticationApi.new(permit.api.client)
 
 begin
   # Logout Get
   api_instance.logout_get
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->logout_get: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -314,10 +288,8 @@ begin
   # Logout Get
   data, status_code, headers = api_instance.logout_get_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->logout_get_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -351,15 +323,14 @@ The logout endpoint deletes the session cookie of a logged in user and invalidat
 
 ```ruby
 require 'time'
-require 'openapi_client'
 
-api_instance = OpenapiClient::AuthenticationApi.new
+api_instance = OpenapiClient::AuthenticationApi.new(permit.api.client)
 
 begin
   # Logout Post
   api_instance.logout_post
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->logout_post: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -374,10 +345,8 @@ begin
   # Logout Post
   data, status_code, headers = api_instance.logout_post_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->logout_post_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -409,21 +378,14 @@ Me
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::AuthenticationApi.new
+api_instance = OpenapiClient::AuthenticationApi.new(permit.api.client)
 
 begin
   # Me
   result = api_instance.me
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->me: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -438,10 +400,8 @@ begin
   # Me
   data, status_code, headers = api_instance.me_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <AuthnMeRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->me_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -455,7 +415,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -475,17 +435,15 @@ Allows the user to switch his active organization (manipulates the user's login 
 
 ```ruby
 require 'time'
-require 'openapi_client'
 
-api_instance = OpenapiClient::AuthenticationApi.new
+api_instance = OpenapiClient::AuthenticationApi.new(permit.api.client)
 org_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | the organization id the user wishes to switch to as the active org on the session
 
 begin
   # Switch Organization
   result = api_instance.switch_organization(org_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->switch_organization: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -500,10 +458,8 @@ begin
   # Switch Organization
   data, status_code, headers = api_instance.switch_organization_with_http_info(org_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <LoginResult>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuthenticationApi->switch_organization_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 

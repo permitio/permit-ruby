@@ -9,16 +9,4 @@
 | **resource** | **String** | the *key* of the resource (type) of this resource instance. For example: if this resource instance is the annual budget document, the key of the resource might be &#x60;document&#x60;. |  |
 | **attributes** | **Object** | Arbitraty resource attributes that will be used to enforce attribute-based access control policies. | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ResourceInstanceCreate.new(
-  key: null,
-  tenant: null,
-  resource: null,
-  attributes: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

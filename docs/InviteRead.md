@@ -13,20 +13,4 @@
 | **status** | [**InviteStatus**](InviteStatus.md) | The status of the invite (pending, failed, etc) |  |
 | **failed_reason** | **String** | if failed, the reason the invitation failed | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::InviteRead.new(
-  email: null,
-  role: null,
-  id: null,
-  organization_id: null,
-  invite_code: null,
-  created_at: null,
-  status: null,
-  failed_reason: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

@@ -17,9 +17,9 @@ module OpenapiClient
   class PaginatedResultUserRead
     attr_accessor :data
 
-    attr_accessor :total_count
+    attr_reader :total_count
 
-    attr_accessor :page_count
+    attr_reader :page_count
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map

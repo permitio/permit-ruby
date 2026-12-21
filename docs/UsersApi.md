@@ -1,6 +1,6 @@
 # OpenapiClient::UsersApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -26,14 +26,8 @@ Assigns a role to the user within the tenant.  The tenant defines the scope of t
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UsersApi.new
+api_instance = OpenapiClient::UsersApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 user_id = 'user_id_example' # String | Either the unique id of the user, or the URL-friendly key of the user (i.e: the \"slug\").
@@ -42,9 +36,8 @@ user_role_create = OpenapiClient::UserRoleCreate.new({role: 'role_example', tena
 begin
   # Assign Role To User
   result = api_instance.assign_role_to_user(proj_id, env_id, user_id, user_role_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->assign_role_to_user: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -59,10 +52,8 @@ begin
   # Assign Role To User
   data, status_code, headers = api_instance.assign_role_to_user_with_http_info(proj_id, env_id, user_id, user_role_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <RoleAssignmentRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->assign_role_to_user_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -81,7 +72,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -101,14 +92,8 @@ Creates a new user inside the Permit.io system, from that point forward you may 
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UsersApi.new
+api_instance = OpenapiClient::UsersApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 user_create = OpenapiClient::UserCreate.new({key: 'key_example'}) # UserCreate | 
@@ -116,9 +101,8 @@ user_create = OpenapiClient::UserCreate.new({key: 'key_example'}) # UserCreate |
 begin
   # Create User
   result = api_instance.create_user(proj_id, env_id, user_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->create_user: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -133,10 +117,8 @@ begin
   # Create User
   data, status_code, headers = api_instance.create_user_with_http_info(proj_id, env_id, user_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <UserRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->create_user_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -154,7 +136,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -174,14 +156,8 @@ Deletes the user and all its related data.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UsersApi.new
+api_instance = OpenapiClient::UsersApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 user_id = 'user_id_example' # String | Either the unique id of the user, or the URL-friendly key of the user (i.e: the \"slug\").
@@ -190,7 +166,7 @@ begin
   # Delete User
   api_instance.delete_user(proj_id, env_id, user_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->delete_user: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -205,10 +181,8 @@ begin
   # Delete User
   data, status_code, headers = api_instance.delete_user_with_http_info(proj_id, env_id, user_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->delete_user_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -226,7 +200,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -246,14 +220,8 @@ Gets a user, if such user exists. Otherwise returns 404.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UsersApi.new
+api_instance = OpenapiClient::UsersApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 user_id = 'user_id_example' # String | Either the unique id of the user, or the URL-friendly key of the user (i.e: the \"slug\").
@@ -261,9 +229,8 @@ user_id = 'user_id_example' # String | Either the unique id of the user, or the 
 begin
   # Get User
   result = api_instance.get_user(proj_id, env_id, user_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->get_user: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -278,10 +245,8 @@ begin
   # Get User
   data, status_code, headers = api_instance.get_user_with_http_info(proj_id, env_id, user_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <UserRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->get_user_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -299,7 +264,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -319,14 +284,8 @@ Lists all the users defined within an environment.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UsersApi.new
+api_instance = OpenapiClient::UsersApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 opts = {
@@ -338,9 +297,8 @@ opts = {
 begin
   # List Users
   result = api_instance.list_users(proj_id, env_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->list_users: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -355,10 +313,8 @@ begin
   # List Users
   data, status_code, headers = api_instance.list_users_with_http_info(proj_id, env_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <PaginatedResultUserRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->list_users_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -378,7 +334,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -396,14 +352,8 @@ Replace User
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UsersApi.new
+api_instance = OpenapiClient::UsersApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 user_id = 'user_id_example' # String | Either the unique id of the user, or the URL-friendly key of the user (i.e: the \"slug\").
@@ -412,9 +362,8 @@ user_create = OpenapiClient::UserCreate.new({key: 'key_example'}) # UserCreate |
 begin
   # Replace User
   result = api_instance.replace_user(proj_id, env_id, user_id, user_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->replace_user: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -429,10 +378,8 @@ begin
   # Replace User
   data, status_code, headers = api_instance.replace_user_with_http_info(proj_id, env_id, user_id, user_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <UserRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->replace_user_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -451,7 +398,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -471,14 +418,8 @@ Unassigns the role from the user within the tenant.  The tenant defines the scop
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UsersApi.new
+api_instance = OpenapiClient::UsersApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 user_id = 'user_id_example' # String | Either the unique id of the user, or the URL-friendly key of the user (i.e: the \"slug\").
@@ -487,9 +428,8 @@ user_role_remove = OpenapiClient::UserRoleRemove.new({role: 'role_example', tena
 begin
   # Unassign Role From User
   result = api_instance.unassign_role_from_user(proj_id, env_id, user_id, user_role_remove)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->unassign_role_from_user: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -504,10 +444,8 @@ begin
   # Unassign Role From User
   data, status_code, headers = api_instance.unassign_role_from_user_with_http_info(proj_id, env_id, user_id, user_role_remove)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <UserRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->unassign_role_from_user_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -526,7 +464,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -546,14 +484,8 @@ Partially updates the user definition. Fields that will be provided will be comp
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UsersApi.new
+api_instance = OpenapiClient::UsersApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 user_id = 'user_id_example' # String | Either the unique id of the user, or the URL-friendly key of the user (i.e: the \"slug\").
@@ -562,9 +494,8 @@ user_update = OpenapiClient::UserUpdate.new # UserUpdate |
 begin
   # Update User
   result = api_instance.update_user(proj_id, env_id, user_id, user_update)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->update_user: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -579,10 +510,8 @@ begin
   # Update User
   data, status_code, headers = api_instance.update_user_with_http_info(proj_id, env_id, user_id, user_update)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <UserRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UsersApi->update_user_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -601,7 +530,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

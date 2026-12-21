@@ -1,0 +1,12 @@
+# Generated code keeps the generator's layout and quoted symbols. Run all security and
+# correctness checks here and the full ruleset on handwritten SDK code.
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+  DisabledByDefault: true
+Security:
+  Enabled: true
+Lint:
+  Enabled: true
+Lint/SymbolConversion:
+  Enabled: false

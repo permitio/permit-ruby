@@ -1,6 +1,6 @@
 # OpenapiClient::OPALDataApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -20,14 +20,8 @@ Get All Data
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OPALDataApi.new
+api_instance = OpenapiClient::OPALDataApi.new(permit.api.client)
 org_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the organization, or the URL-friendly key of the organization (i.e: the \"slug\").
 proj_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
@@ -38,9 +32,8 @@ opts = {
 begin
   # Get All Data
   result = api_instance.get_all_data(org_id, proj_id, env_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OPALDataApi->get_all_data: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -55,10 +48,8 @@ begin
   # Get All Data
   data, status_code, headers = api_instance.get_all_data_with_http_info(org_id, proj_id, env_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <FullData>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OPALDataApi->get_all_data_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -77,7 +68,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -95,14 +86,8 @@ Get Data For Role
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OPALDataApi.new
+api_instance = OpenapiClient::OPALDataApi.new(permit.api.client)
 org_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the organization, or the URL-friendly key of the organization (i.e: the \"slug\").
 proj_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
@@ -111,9 +96,8 @@ role_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String |
 begin
   # Get Data For Role
   result = api_instance.get_data_for_role(org_id, proj_id, env_id, role_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OPALDataApi->get_data_for_role: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -128,10 +112,8 @@ begin
   # Get Data For Role
   data, status_code, headers = api_instance.get_data_for_role_with_http_info(org_id, proj_id, env_id, role_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <RoleData>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OPALDataApi->get_data_for_role_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -150,7 +132,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -170,14 +152,8 @@ return permission assignment data between user sets and resource sets (i.e: cond
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OPALDataApi.new
+api_instance = OpenapiClient::OPALDataApi.new(permit.api.client)
 org_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the organization, or the URL-friendly key of the organization (i.e: the \"slug\").
 proj_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
@@ -187,9 +163,8 @@ resource_set_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String |
 begin
   # Get Data For Set Rule
   result = api_instance.get_data_for_set_rule(org_id, proj_id, env_id, user_set_id, resource_set_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OPALDataApi->get_data_for_set_rule: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -204,10 +179,8 @@ begin
   # Get Data For Set Rule
   data, status_code, headers = api_instance.get_data_for_set_rule_with_http_info(org_id, proj_id, env_id, user_set_id, resource_set_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => Hash&lt;String, Array&lt;String&gt;&gt;
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OPALDataApi->get_data_for_set_rule_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -227,7 +200,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -245,14 +218,8 @@ Get Data For User
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OPALDataApi.new
+api_instance = OpenapiClient::OPALDataApi.new(permit.api.client)
 org_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the organization, or the URL-friendly key of the organization (i.e: the \"slug\").
 proj_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
@@ -261,9 +228,8 @@ user_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String |
 begin
   # Get Data For User
   result = api_instance.get_data_for_user(org_id, proj_id, env_id, user_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OPALDataApi->get_data_for_user: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -278,10 +244,8 @@ begin
   # Get Data For User
   data, status_code, headers = api_instance.get_data_for_user_with_http_info(org_id, proj_id, env_id, user_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <UserData>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OPALDataApi->get_data_for_user_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -300,7 +264,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

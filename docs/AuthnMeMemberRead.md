@@ -14,21 +14,4 @@
 | **is_onboarding** | **Boolean** |  |  |
 | **onboarding_step** | [**OnboardingStep**](OnboardingStep.md) |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::AuthnMeMemberRead.new(
-  actor_type: null,
-  id: null,
-  email: null,
-  name: null,
-  given_name: null,
-  family_name: null,
-  picture: null,
-  is_onboarding: null,
-  onboarding_step: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

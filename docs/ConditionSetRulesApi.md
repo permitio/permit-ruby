@@ -1,6 +1,6 @@
 # OpenapiClient::ConditionSetRulesApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -21,14 +21,8 @@ Grant permissions to a user set *on* a resource set.  If the permission is alrea
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ConditionSetRulesApi.new
+api_instance = OpenapiClient::ConditionSetRulesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 condition_set_rule_create = OpenapiClient::ConditionSetRuleCreate.new({user_set: 'user_set_example', permission: 'permission_example', resource_set: 'resource_set_example'}) # ConditionSetRuleCreate | 
@@ -36,9 +30,8 @@ condition_set_rule_create = OpenapiClient::ConditionSetRuleCreate.new({user_set:
 begin
   # Assign Set Permissions
   result = api_instance.assign_set_permissions(proj_id, env_id, condition_set_rule_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ConditionSetRulesApi->assign_set_permissions: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -53,10 +46,8 @@ begin
   # Assign Set Permissions
   data, status_code, headers = api_instance.assign_set_permissions_with_http_info(proj_id, env_id, condition_set_rule_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<ConditionSetRuleRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ConditionSetRulesApi->assign_set_permissions_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -74,7 +65,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -94,14 +85,8 @@ Lists the condition set rules matching the filter. - If the `user_set` filter is
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ConditionSetRulesApi.new
+api_instance = OpenapiClient::ConditionSetRulesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 opts = {
@@ -115,9 +100,8 @@ opts = {
 begin
   # List Set Permissions
   result = api_instance.list_set_permissions(proj_id, env_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ConditionSetRulesApi->list_set_permissions: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -132,10 +116,8 @@ begin
   # List Set Permissions
   data, status_code, headers = api_instance.list_set_permissions_with_http_info(proj_id, env_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<ConditionSetRuleRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ConditionSetRulesApi->list_set_permissions_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -157,7 +139,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -177,14 +159,8 @@ Revokes permissions to a user set *on* a resource set.  If the permission is not
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ConditionSetRulesApi.new
+api_instance = OpenapiClient::ConditionSetRulesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 condition_set_rule_remove = OpenapiClient::ConditionSetRuleRemove.new({user_set: 'user_set_example', permission: 'permission_example', resource_set: 'resource_set_example'}) # ConditionSetRuleRemove | 
@@ -193,7 +169,7 @@ begin
   # Unassign Set Permissions
   api_instance.unassign_set_permissions(proj_id, env_id, condition_set_rule_remove)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ConditionSetRulesApi->unassign_set_permissions: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -208,10 +184,8 @@ begin
   # Unassign Set Permissions
   data, status_code, headers = api_instance.unassign_set_permissions_with_http_info(proj_id, env_id, condition_set_rule_remove)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ConditionSetRulesApi->unassign_set_permissions_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -229,7 +203,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

@@ -14,11 +14,5 @@
 ```ruby
 require 'openapi_client'
 
-instance = OpenapiClient::UserUpdate.new(
-  email: null,
-  first_name: null,
-  last_name: null,
-  attributes: null
-)
+instance = OpenapiClient::UserUpdate.new(first_name: 'Alex')
 ```
-

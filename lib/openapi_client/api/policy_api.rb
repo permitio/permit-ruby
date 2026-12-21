@@ -72,7 +72,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyApi#get_opal_data_sources\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyApi#get_opal_data_sources returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -130,7 +130,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyApi#get_opal_data_sources_opal_data_config_get\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyApi#get_opal_data_sources_opal_data_config_get returned #{status_code}"
       end
       return data, status_code, headers
     end

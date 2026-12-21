@@ -16,10 +16,10 @@ require 'time'
 module OpenapiClient
   class OrganizationCreate
     # A URL-friendly name of the organization (i.e: slug). You will be able to query later using this key instead of the id (UUID) of the organization.
-    attr_accessor :key
+    attr_reader :key
 
     # The name of the organization, usually it's your company's name.
-    attr_accessor :name
+    attr_reader :name
 
     # the settings for this project
     attr_accessor :settings

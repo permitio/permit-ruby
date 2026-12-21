@@ -12,13 +12,14 @@ OpenAPI Generator version: 6.2.1
 
 require 'date'
 require 'time'
+require 'permit/repository_url'
 
 module OpenapiClient
   class PolicyRepoCreate
     # A URL-friendly name of the policy repo (i.e: slug). You will be able to query later using this key instead of the id (UUID) of the policy repo.
-    attr_accessor :key
+    attr_reader :key
 
-    attr_accessor :url
+    attr_reader :url
 
     attr_accessor :main_branch_name
 
@@ -108,7 +109,7 @@ module OpenapiClient
         invalid_properties.push('invalid value for "key", key cannot be nil.')
       end
 
-      pattern = Regexp.new(/^[A-Za-z0-9\-_]+$/)
+      pattern = /\A[A-Za-z0-9_-]+\z/
       if @key !~ pattern
         invalid_properties.push("invalid value for \"key\", must conform to the pattern #{pattern}.")
       end
@@ -117,9 +118,8 @@ module OpenapiClient
         invalid_properties.push('invalid value for "url", url cannot be nil.')
       end
 
-      pattern = Regexp.new(/^(.+@)*([\w\d\.]+):(.*)?.git$/)
-      if @url !~ pattern
-        invalid_properties.push("invalid value for \"url\", must conform to the pattern #{pattern}.")
+      unless RepositoryUrl.valid?(@url)
+        invalid_properties.push("invalid value for \"url\", expected a Git repository URL ending in .git.")
       end
 
       if @credentials.nil?
@@ -133,9 +133,9 @@ module OpenapiClient
     # @return true if the model is valid
     def valid?
       return false if @key.nil?
-      return false if @key !~ Regexp.new(/^[A-Za-z0-9\-_]+$/)
+      return false if @key !~ /\A[A-Za-z0-9_-]+\z/
       return false if @url.nil?
-      return false if @url !~ Regexp.new(/^(.+@)*([\w\d\.]+):(.*)?.git$/)
+      return false unless RepositoryUrl.valid?(@url)
       return false if @credentials.nil?
       true
     end
@@ -147,7 +147,7 @@ module OpenapiClient
         fail ArgumentError, 'key cannot be nil'
       end
 
-      pattern = Regexp.new(/^[A-Za-z0-9\-_]+$/)
+      pattern = /\A[A-Za-z0-9_-]+\z/
       if key !~ pattern
         fail ArgumentError, "invalid value for \"key\", must conform to the pattern #{pattern}."
       end
@@ -162,9 +162,8 @@ module OpenapiClient
         fail ArgumentError, 'url cannot be nil'
       end
 
-      pattern = Regexp.new(/^(.+@)*([\w\d\.]+):(.*)?.git$/)
-      if url !~ pattern
-        fail ArgumentError, "invalid value for \"url\", must conform to the pattern #{pattern}."
+      unless RepositoryUrl.valid?(url)
+        fail ArgumentError, "invalid value for \"url\", expected a Git repository URL ending in .git."
       end
 
       @url = url

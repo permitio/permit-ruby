@@ -8,15 +8,4 @@
 | **name** | **String** | The name of the organization, usually it&#39;s your company&#39;s name. |  |
 | **settings** | **Object** | the settings for this project | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::OrganizationCreate.new(
-  key: null,
-  name: null,
-  settings: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

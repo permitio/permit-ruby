@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class ElementsUserCreate
     # A unique id by which Permit will identify the user for permission checks.
-    attr_accessor :key
+    attr_reader :key
 
     # The email of the user. If synced, will be unique inside the environment.
     attr_accessor :email

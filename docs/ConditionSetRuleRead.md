@@ -15,22 +15,4 @@
 | **created_at** | **Time** | Date and time when the condition set rule was created (ISO_8601 format). |  |
 | **updated_at** | **Time** | Date and time when the condition set rule was last updated/modified (ISO_8601 format). |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ConditionSetRuleRead.new(
-  id: null,
-  key: null,
-  user_set: null,
-  permission: null,
-  resource_set: null,
-  organization_id: null,
-  project_id: null,
-  environment_id: null,
-  created_at: null,
-  updated_at: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

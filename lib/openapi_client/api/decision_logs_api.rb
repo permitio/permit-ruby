@@ -120,7 +120,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: DecisionLogsApi#list_pdp_decision_logs\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "DecisionLogsApi#list_pdp_decision_logs returned #{status_code}"
       end
       return data, status_code, headers
     end

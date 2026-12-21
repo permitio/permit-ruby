@@ -1,6 +1,6 @@
 # OpenapiClient::PolicyGitRepositoriesApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -25,23 +25,16 @@ Disable the currently active policy repo, this action means to turn off the gito
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyGitRepositoriesApi.new
+api_instance = OpenapiClient::PolicyGitRepositoriesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 repo_id = 'repo_id_example' # String | Either the unique id of the policy repo, or the URL-friendly key of the policy repo (i.e: the \"slug\").
 
 begin
   # Activate Policy Repo
   result = api_instance.activate_policy_repo(proj_id, repo_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->activate_policy_repo: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -56,10 +49,8 @@ begin
   # Activate Policy Repo
   data, status_code, headers = api_instance.activate_policy_repo_with_http_info(proj_id, repo_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ProjectRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->activate_policy_repo_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -76,7 +67,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -96,23 +87,22 @@ Creates a new policy repository configuration under a given project. The given r
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyGitRepositoriesApi.new
+api_instance = OpenapiClient::PolicyGitRepositoriesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
-policy_repo_create = OpenapiClient::PolicyRepoCreate.new({key: 'key_example', url: 'url_example', credentials: OpenapiClient::SSHAuthData.new({username: 'username_example', private_key: 'private_key_example'})}) # PolicyRepoCreate | 
+credentials = OpenapiClient::SSHAuthData.new(username: 'git', private_key: 'example-only')
+policy_repo_create = OpenapiClient::PolicyRepoCreate.new(
+  key: 'policies',
+  url: 'git@example.com:team/policies.git',
+  credentials: credentials
+)
+
 
 begin
   # Create Policy Repo
   result = api_instance.create_policy_repo(proj_id, policy_repo_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->create_policy_repo: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -127,10 +117,8 @@ begin
   # Create Policy Repo
   data, status_code, headers = api_instance.create_policy_repo_with_http_info(proj_id, policy_repo_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <PolicyRepoRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->create_policy_repo_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -147,7 +135,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -167,14 +155,8 @@ Deletes an environment and all its related data.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyGitRepositoriesApi.new
+api_instance = OpenapiClient::PolicyGitRepositoriesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 repo_id = 'repo_id_example' # String | Either the unique id of the policy repo, or the URL-friendly key of the policy repo (i.e: the \"slug\").
 
@@ -182,7 +164,7 @@ begin
   # Delete Policy Repo
   api_instance.delete_policy_repo(proj_id, repo_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->delete_policy_repo: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -197,10 +179,8 @@ begin
   # Delete Policy Repo
   data, status_code, headers = api_instance.delete_policy_repo_with_http_info(proj_id, repo_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->delete_policy_repo_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -217,7 +197,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -237,22 +217,15 @@ Disable the currently active policy repo, this action means to turn off the gito
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyGitRepositoriesApi.new
+api_instance = OpenapiClient::PolicyGitRepositoriesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 
 begin
   # Disable Active Policy Repo
   result = api_instance.disable_active_policy_repo(proj_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->disable_active_policy_repo: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -267,10 +240,8 @@ begin
   # Disable Active Policy Repo
   data, status_code, headers = api_instance.disable_active_policy_repo_with_http_info(proj_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ProjectRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->disable_active_policy_repo_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -286,7 +257,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -306,22 +277,15 @@ Gets the currently active repository, if such repository exists.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyGitRepositoriesApi.new
+api_instance = OpenapiClient::PolicyGitRepositoriesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 
 begin
   # Get Active Policy Repo
   result = api_instance.get_active_policy_repo(proj_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->get_active_policy_repo: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -336,10 +300,8 @@ begin
   # Get Active Policy Repo
   data, status_code, headers = api_instance.get_active_policy_repo_with_http_info(proj_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <PolicyRepoRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->get_active_policy_repo_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -355,7 +317,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -375,23 +337,16 @@ Gets a single repository matching the given repo_id, if such repository exists.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyGitRepositoriesApi.new
+api_instance = OpenapiClient::PolicyGitRepositoriesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 repo_id = 'repo_id_example' # String | Either the unique id of the policy repo, or the URL-friendly key of the policy repo (i.e: the \"slug\").
 
 begin
   # Get Policy Repo
   result = api_instance.get_policy_repo(proj_id, repo_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->get_policy_repo: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -406,10 +361,8 @@ begin
   # Get Policy Repo
   data, status_code, headers = api_instance.get_policy_repo_with_http_info(proj_id, repo_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <PolicyRepoRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->get_policy_repo_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -426,7 +379,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -446,14 +399,8 @@ Lists all the policy repositories under a given project.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::PolicyGitRepositoriesApi.new
+api_instance = OpenapiClient::PolicyGitRepositoriesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 opts = {
   page: 56, # Integer | Page number of the results to fetch, starting at 1.
@@ -463,9 +410,8 @@ opts = {
 begin
   # List Policy Repos
   result = api_instance.list_policy_repos(proj_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->list_policy_repos: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -480,10 +426,8 @@ begin
   # List Policy Repos
   data, status_code, headers = api_instance.list_policy_repos_with_http_info(proj_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<PolicyRepoRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyGitRepositoriesApi->list_policy_repos_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -501,7 +445,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

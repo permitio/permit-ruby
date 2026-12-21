@@ -90,7 +90,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: OPALDataApi#get_all_data\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "OPALDataApi#get_all_data returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -169,7 +169,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: OPALDataApi#get_data_for_role\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "OPALDataApi#get_data_for_role returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -256,7 +256,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: OPALDataApi#get_data_for_set_rule\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "OPALDataApi#get_data_for_set_rule returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -335,7 +335,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: OPALDataApi#get_data_for_user\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "OPALDataApi#get_data_for_user returned #{status_code}"
       end
       return data, status_code, headers
     end

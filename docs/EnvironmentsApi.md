@@ -1,6 +1,6 @@
 # OpenapiClient::EnvironmentsApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -24,23 +24,16 @@ Creates a new environment under a given project.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::EnvironmentsApi.new
+api_instance = OpenapiClient::EnvironmentsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 environment_create = OpenapiClient::EnvironmentCreate.new({key: 'key_example', name: 'name_example'}) # EnvironmentCreate | 
 
 begin
   # Create Environment
   result = api_instance.create_environment(proj_id, environment_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->create_environment: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -55,10 +48,8 @@ begin
   # Create Environment
   data, status_code, headers = api_instance.create_environment_with_http_info(proj_id, environment_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <EnvironmentRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->create_environment_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -75,7 +66,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -95,14 +86,8 @@ Deletes an environment and all its related data.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::EnvironmentsApi.new
+api_instance = OpenapiClient::EnvironmentsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 
@@ -110,7 +95,7 @@ begin
   # Delete Environment
   api_instance.delete_environment(proj_id, env_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->delete_environment: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -125,10 +110,8 @@ begin
   # Delete Environment
   data, status_code, headers = api_instance.delete_environment_with_http_info(proj_id, env_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->delete_environment_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -145,7 +128,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -165,23 +148,16 @@ Gets a single environment matching the given env_id, if such environment exists.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::EnvironmentsApi.new
+api_instance = OpenapiClient::EnvironmentsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 
 begin
   # Get Environment
   result = api_instance.get_environment(proj_id, env_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->get_environment: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -196,10 +172,8 @@ begin
   # Get Environment
   data, status_code, headers = api_instance.get_environment_with_http_info(proj_id, env_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <EnvironmentRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->get_environment_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -216,7 +190,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -236,14 +210,8 @@ Lists all the environments under a given project.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::EnvironmentsApi.new
+api_instance = OpenapiClient::EnvironmentsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 opts = {
   page: 56, # Integer | Page number of the results to fetch, starting at 1.
@@ -253,9 +221,8 @@ opts = {
 begin
   # List Environments
   result = api_instance.list_environments(proj_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->list_environments: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -270,10 +237,8 @@ begin
   # List Environments
   data, status_code, headers = api_instance.list_environments_with_http_info(proj_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<EnvironmentRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->list_environments_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -291,7 +256,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -309,23 +274,16 @@ Stats Environments
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::EnvironmentsApi.new
+api_instance = OpenapiClient::EnvironmentsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 
 begin
   # Stats Environments
   result = api_instance.stats_environments(proj_id, env_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->stats_environments: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -340,10 +298,8 @@ begin
   # Stats Environments
   data, status_code, headers = api_instance.stats_environments_with_http_info(proj_id, env_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <EnvironmentStats>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->stats_environments_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -360,7 +316,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -380,14 +336,8 @@ Updates the environment.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::EnvironmentsApi.new
+api_instance = OpenapiClient::EnvironmentsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 environment_update = OpenapiClient::EnvironmentUpdate.new # EnvironmentUpdate | 
@@ -395,9 +345,8 @@ environment_update = OpenapiClient::EnvironmentUpdate.new # EnvironmentUpdate |
 begin
   # Update Environment
   result = api_instance.update_environment(proj_id, env_id, environment_update)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->update_environment: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -412,10 +361,8 @@ begin
   # Update Environment
   data, status_code, headers = api_instance.update_environment_with_http_info(proj_id, env_id, environment_update)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <EnvironmentRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling EnvironmentsApi->update_environment_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -433,7 +380,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

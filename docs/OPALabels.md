@@ -7,14 +7,4 @@
 | **id** | **String** |  |  |
 | **version** | **String** |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::OPALabels.new(
-  id: null,
-  version: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

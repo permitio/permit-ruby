@@ -6,13 +6,4 @@
 | ---- | ---- | ----------- | ----- |
 | **grants** | **Hash&lt;String, Array&lt;String&gt;&gt;** |  | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::RoleData.new(
-  grants: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

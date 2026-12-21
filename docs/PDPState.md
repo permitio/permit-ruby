@@ -6,13 +6,4 @@
 | ---- | ---- | ----------- | ----- |
 | **api_version** | **Integer** |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::PDPState.new(
-  api_version: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

@@ -8,15 +8,4 @@
 | **key** | **String** | A URL-friendly name of the elements_env (i.e: slug). You will be able to query later using this key instead of the id (UUID) of the elements_env. |  |
 | **name** | **String** |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::PermissionLevelRoleRead.new(
-  id: null,
-  key: null,
-  name: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

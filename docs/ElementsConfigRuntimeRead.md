@@ -7,14 +7,4 @@
 | **config** | [**ElementsConfigRead**](ElementsConfigRead.md) |  |  |
 | **current_permission_level** | [**ElementsPermissionLevel**](ElementsPermissionLevel.md) |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ElementsConfigRuntimeRead.new(
-  config: null,
-  current_permission_level: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

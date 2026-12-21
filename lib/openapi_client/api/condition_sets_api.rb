@@ -94,7 +94,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ConditionSetsApi#create_condition_set\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ConditionSetsApi#create_condition_set returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -169,7 +169,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ConditionSetsApi#delete_condition_set\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ConditionSetsApi#delete_condition_set returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -244,7 +244,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ConditionSetsApi#get_condition_set\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ConditionSetsApi#get_condition_set returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -334,7 +334,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ConditionSetsApi#list_condition_sets\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ConditionSetsApi#list_condition_sets returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -420,7 +420,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:PATCH, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ConditionSetsApi#update_condition_set\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ConditionSetsApi#update_condition_set returned #{status_code}"
       end
       return data, status_code, headers
     end

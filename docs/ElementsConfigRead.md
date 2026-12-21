@@ -18,25 +18,4 @@
 | **roles_to_levels** | **Hash&lt;String, Array&lt;PermissionLevelRoleRead&gt;&gt;** | Obj with levels as keys and role ids as values |  |
 | **webhook** | [**WebhookRead**](WebhookRead.md) |  | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ElementsConfigRead.new(
-  key: null,
-  id: null,
-  organization_id: null,
-  project_id: null,
-  environment_id: null,
-  created_at: null,
-  updated_at: null,
-  is_active: null,
-  name: null,
-  elements_type: null,
-  settings: null,
-  roles_to_levels: null,
-  webhook: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

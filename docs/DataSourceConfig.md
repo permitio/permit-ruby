@@ -6,13 +6,4 @@
 | ---- | ---- | ----------- | ----- |
 | **entries** | [**Array&lt;DataSourceEntry&gt;**](DataSourceEntry.md) | list of data sources and how to fetch from them |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::DataSourceConfig.new(
-  entries: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

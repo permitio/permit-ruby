@@ -12,19 +12,4 @@
 | **project_id** | **String** |  | [optional] |
 | **env_id** | **String** |  | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::AuthnMeAPIKeyRead.new(
-  actor_type: null,
-  id: null,
-  object_type: null,
-  owner_type: null,
-  org_id: null,
-  project_id: null,
-  env_id: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

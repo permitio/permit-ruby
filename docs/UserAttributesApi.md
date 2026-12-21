@@ -1,6 +1,6 @@
 # OpenapiClient::UserAttributesApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -23,14 +23,8 @@ Creates a new attribute for the User resource.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UserAttributesApi.new
+api_instance = OpenapiClient::UserAttributesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 resource_attribute_create = OpenapiClient::ResourceAttributeCreate.new({key: 'key_example', type: OpenapiClient::AttributeType::BOOL}) # ResourceAttributeCreate | 
@@ -41,9 +35,8 @@ opts = {
 begin
   # Create User Attribute
   result = api_instance.create_user_attribute(proj_id, env_id, resource_attribute_create, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UserAttributesApi->create_user_attribute: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -58,10 +51,8 @@ begin
   # Create User Attribute
   data, status_code, headers = api_instance.create_user_attribute_with_http_info(proj_id, env_id, resource_attribute_create, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceAttributeRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UserAttributesApi->create_user_attribute_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -80,7 +71,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -100,14 +91,8 @@ Deletes the attribute and all its related data.  Note: If the attribute is used 
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UserAttributesApi.new
+api_instance = OpenapiClient::UserAttributesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 attribute_id = 'attribute_id_example' # String | Either the unique id of the attribute, or the URL-friendly key of the attribute (i.e: the \"slug\").
@@ -121,7 +106,7 @@ begin
   # Delete User Attribute
   api_instance.delete_user_attribute(proj_id, env_id, attribute_id, opts)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UserAttributesApi->delete_user_attribute: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -136,10 +121,8 @@ begin
   # Delete User Attribute
   data, status_code, headers = api_instance.delete_user_attribute_with_http_info(proj_id, env_id, attribute_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UserAttributesApi->delete_user_attribute_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -160,7 +143,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -180,14 +163,8 @@ Gets a single attribute defined on the User resource, if such attribute exists.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UserAttributesApi.new
+api_instance = OpenapiClient::UserAttributesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 attribute_id = 'attribute_id_example' # String | Either the unique id of the attribute, or the URL-friendly key of the attribute (i.e: the \"slug\").
@@ -198,9 +175,8 @@ opts = {
 begin
   # Get User Attribute
   result = api_instance.get_user_attribute(proj_id, env_id, attribute_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UserAttributesApi->get_user_attribute: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -215,10 +191,8 @@ begin
   # Get User Attribute
   data, status_code, headers = api_instance.get_user_attribute_with_http_info(proj_id, env_id, attribute_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceAttributeRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UserAttributesApi->get_user_attribute_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -237,7 +211,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -257,14 +231,8 @@ Lists all the attributes defined on the User resource.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UserAttributesApi.new
+api_instance = OpenapiClient::UserAttributesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 opts = {
@@ -276,9 +244,8 @@ opts = {
 begin
   # List User Attributes
   result = api_instance.list_user_attributes(proj_id, env_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UserAttributesApi->list_user_attributes: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -293,10 +260,8 @@ begin
   # List User Attributes
   data, status_code, headers = api_instance.list_user_attributes_with_http_info(proj_id, env_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<ResourceAttributeRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UserAttributesApi->list_user_attributes_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -316,7 +281,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -336,14 +301,8 @@ Partially updates the attribute defined on the User resource. Fields that will b
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::UserAttributesApi.new
+api_instance = OpenapiClient::UserAttributesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 attribute_id = 'attribute_id_example' # String | Either the unique id of the attribute, or the URL-friendly key of the attribute (i.e: the \"slug\").
@@ -355,9 +314,8 @@ opts = {
 begin
   # Update User Attribute
   result = api_instance.update_user_attribute(proj_id, env_id, attribute_id, resource_attribute_update, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UserAttributesApi->update_user_attribute: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -372,10 +330,8 @@ begin
   # Update User Attribute
   data, status_code, headers = api_instance.update_user_attribute_with_http_info(proj_id, env_id, attribute_id, resource_attribute_update, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceAttributeRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling UserAttributesApi->update_user_attribute_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -395,7 +351,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

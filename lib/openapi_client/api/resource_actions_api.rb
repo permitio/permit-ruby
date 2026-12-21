@@ -100,7 +100,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ResourceActionsApi#create_resource_action\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ResourceActionsApi#create_resource_action returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -181,7 +181,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ResourceActionsApi#delete_resource_action\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ResourceActionsApi#delete_resource_action returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -262,7 +262,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ResourceActionsApi#get_resource_action\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ResourceActionsApi#get_resource_action returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -355,7 +355,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ResourceActionsApi#list_resource_actions\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ResourceActionsApi#list_resource_actions returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -447,7 +447,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:PATCH, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ResourceActionsApi#update_resource_action\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ResourceActionsApi#update_resource_action returned #{status_code}"
       end
       return data, status_code, headers
     end

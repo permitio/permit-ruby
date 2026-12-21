@@ -16,23 +16,4 @@
 | **created_at** | **Time** | Date and time when the action was created (ISO_8601 format). |  |
 | **updated_at** | **Time** | Date and time when the action was last updated/modified (ISO_8601 format). |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ResourceActionRead.new(
-  name: null,
-  description: null,
-  key: null,
-  id: null,
-  permission_name: null,
-  organization_id: null,
-  project_id: null,
-  environment_id: null,
-  resource_id: null,
-  created_at: null,
-  updated_at: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

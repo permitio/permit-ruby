@@ -10,17 +10,4 @@
 | **credentials** | [**SSHAuthData**](SSHAuthData.md) |  |  |
 | **activate_when_validated** | **Boolean** | if you want to change your policy repository to this repo right after it is validated | [optional][default to false] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::PolicyRepoCreate.new(
-  key: null,
-  url: null,
-  main_branch_name: null,
-  credentials: null,
-  activate_when_validated: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

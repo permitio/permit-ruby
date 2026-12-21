@@ -1,6 +1,6 @@
 # OpenapiClient::APIKeysApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -24,22 +24,15 @@ Creates a new api_key under the active organization.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::APIKeysApi.new
+api_instance = OpenapiClient::APIKeysApi.new(permit.api.client)
 api_key_create = OpenapiClient::APIKeyCreate.new({organization_id: 'organization_id_example'}) # APIKeyCreate | 
 
 begin
   # Create Api Key
   result = api_instance.create_api_key(api_key_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->create_api_key: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -54,10 +47,8 @@ begin
   # Create Api Key
   data, status_code, headers = api_instance.create_api_key_with_http_info(api_key_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <APIKeyRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->create_api_key_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -73,7 +64,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -93,21 +84,15 @@ Deletes the api_key and all its related data.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::APIKeysApi.new
+api_instance = OpenapiClient::APIKeysApi.new(permit.api.client)
 api_key_id = 'api_key_id_example' # String | The unique id of the API key
 
 begin
   # Delete Api Key
   api_instance.delete_api_key(api_key_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->delete_api_key: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -122,10 +107,8 @@ begin
   # Delete Api Key
   data, status_code, headers = api_instance.delete_api_key_with_http_info(api_key_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->delete_api_key_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -141,7 +124,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -161,22 +144,15 @@ Gets a single api_key matching the given api_key_id, if such api_key exists.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::APIKeysApi.new
+api_instance = OpenapiClient::APIKeysApi.new(permit.api.client)
 api_key_id = 'api_key_id_example' # String | The unique id of the API key
 
 begin
   # Get Api Key
   result = api_instance.get_api_key(api_key_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->get_api_key: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -191,10 +167,8 @@ begin
   # Get Api Key
   data, status_code, headers = api_instance.get_api_key_with_http_info(api_key_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <APIKeyRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->get_api_key_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -210,7 +184,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -228,21 +202,14 @@ Get Api Key Scope
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::APIKeysApi.new
+api_instance = OpenapiClient::APIKeysApi.new(permit.api.client)
 
 begin
   # Get Api Key Scope
   result = api_instance.get_api_key_scope
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->get_api_key_scope: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -257,10 +224,8 @@ begin
   # Get Api Key Scope
   data, status_code, headers = api_instance.get_api_key_scope_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <APIKeyScopeRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->get_api_key_scope_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -274,7 +239,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -292,23 +257,16 @@ Get Environment Api Key
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::APIKeysApi.new
+api_instance = OpenapiClient::APIKeysApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 
 begin
   # Get Environment Api Key
   result = api_instance.get_environment_api_key(proj_id, env_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->get_environment_api_key: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -323,10 +281,8 @@ begin
   # Get Environment Api Key
   data, status_code, headers = api_instance.get_environment_api_key_with_http_info(proj_id, env_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <APIKeyRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->get_environment_api_key_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -343,7 +299,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -363,14 +319,8 @@ Lists all the api_keys under the active organization.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::APIKeysApi.new
+api_instance = OpenapiClient::APIKeysApi.new(permit.api.client)
 opts = {
   page: 56, # Integer | Page number of the results to fetch, starting at 1.
   per_page: 56 # Integer | The number of results per page (max 100).
@@ -379,9 +329,8 @@ opts = {
 begin
   # List Api Keys
   result = api_instance.list_api_keys(opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->list_api_keys: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -396,10 +345,8 @@ begin
   # List Api Keys
   data, status_code, headers = api_instance.list_api_keys_with_http_info(opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <PaginatedResultAPIKeyRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling APIKeysApi->list_api_keys_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -416,7 +363,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

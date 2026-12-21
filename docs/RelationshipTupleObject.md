@@ -8,15 +8,4 @@
 | **relation_str** | **String** |  |  |
 | **object_str** | **String** |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::RelationshipTupleObject.new(
-  subject_str: null,
-  relation_str: null,
-  object_str: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

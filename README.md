@@ -1,67 +1,96 @@
-![Ruby.png](imgs/Ruby.png)
 # Permit.io Ruby SDK
 
-Instructions for installing Ruby SDK for interacting with Permit.io.
+Check what a user can do before your Ruby service reads or changes a resource. The
+`permit-sdk` gem asks a Policy Decision Point (PDP) for permission and uses the Permit API
+to sync users and look up resources and tenants.
 
-## Overview
+[![Gem version][gem-badge]][gem] · [CI][ci] · [API reference](docs/README.md) ·
+[Changelog](CHANGELOG.md)
 
-This guide will walk you through the steps of installing the Permit.io Ruby SDK and integrating it into your code.
+![Permit.io Ruby SDK](imgs/Ruby.png)
 
-## Installation
+## Try the SDK locally
 
-Install the SDK using the following command:
+This guide targets the source checkout. The [published 0.0.4 gem][v004] predates these
+dependency and loading fixes. On case-sensitive filesystems that gem can fail to load
+`Logger`. To try the updated SDK now, use a checkout with Ruby 3.3.14 or later and Bundler.
 
-```shell
-gem install permit-sdk
+```sh
+git clone https://github.com/permitio/permit-ruby.git
+cd permit-ruby
+bundle config set --local path vendor/bundle
+BUNDLE_FROZEN=true bundle install
+bundle exec ruby -rpermit -e 'puts Permit::DEFAULT_PDP_URL'
+bundle exec rspec
 ```
 
-Put the package under your project folder and add the following in import:
+The first command after installation prints `http://localhost:7766`. The tests use local
+fixtures and need no Permit credentials. To use the checkout in a neighboring application,
+put `gem 'permit-sdk', path: '../permit-ruby'` in its Gemfile and run `bundle install`.
+
+## Check a permission
+
+Set `PERMIT_API_KEY` in your server's environment. Run a PDP for the same Permit environment
+on port 7766, or set `PERMIT_PDP_URL` to a trusted PDP. Use HTTPS for remote connections.
+Keep the API key on the server and out of logs and source control.
+
+Save the following as `check.rb`. Use a user key, action and resource from your own policy.
 
 ```ruby
-require "permit-sdk"
+require 'permit'
+
+permit = Permit.new(
+  ENV.fetch('PERMIT_API_KEY'),
+  ENV.fetch('PERMIT_PDP_URL', Permit::DEFAULT_PDP_URL)
+)
+
+document = { type: 'document', key: 'quarterly-report', tenant: 'acme' }
+allowed = permit.check('alex', 'read', document)
+
+puts allowed ? 'Allowed' : 'Denied'
 ```
 
-## Usage
+```sh
+bundle exec ruby check.rb
+```
 
-### Init the SDK
+The result depends on the policy for `alex` in tenant `acme`. Only an explicit allow
+decision should authorize the operation. A network failure, non-200 response or malformed
+JSON can raise an exception. Keep the operation blocked if the PDP is unavailable.
 
-To init the SDK, you need to create a new Permit client with the API key you got from the Permit.io dashboard.
+For the default tenant, `permit.check('alex', 'read', 'document:quarterly-report')`
+uses the same resource type and key. A fourth argument can supply additional decision context.
 
-First we will create a new Config object so we can pass it to the Permit client.
+## Sync a user
 
-Second, we will create a new Permit client with the Config object we created.
+The following call writes to the Permit API. Use a test environment and the client created
+above. Supply a stable user key and the fields you want to create or update.
 
 ```ruby
-require "permit-sdk"
-permit = Permit.new('token')
+permit.sync_user({ key: 'alex', first_name: 'Alex', email: 'alex@example.com' })
 ```
 
-### Check for permissions
+Syncing user details does not assign roles. Use the same key in subsequent permission checks.
 
-To check permissions using our `Permit.check()` method.
-Follow the example below:
+| Task | SDK call |
+| --- | --- |
+| Look up a user | `permit.api.users.get('alex')` |
+| Look up a tenant | `permit.api.tenants.get('acme')` |
+| Look up a resource type | `permit.api.resources.get('document')` |
+| Create an Elements session | `permit.elements.login_as(user_id, tenant_id)` |
 
-```ruby
-require 'permit-sdk'
+Call `login_as` only after authenticating the user and verifying their tenant membership.
+Treat the returned session as a credential.
 
-permit = Permit.new("TOKEN")
-user = { id: "user@mail.io", first_name: "User", last_name: "Doe", email: "user@mail.io" }
-permitted = permit.check(user.id, "create", "Blog_Post")
-if permitted
-  # permit user to create blog post
-else
-  # deny user to create blog post
-end
-```
+## More resources
 
-### Sync users
+- [API reference and models](docs/README.md)
+- [Migration notes for 0.0.4 users](MIGRATION.md)
+- [Development, tests and publishing](CONTRIBUTING.md)
+- [Security reporting](SECURITY.md) and [code of conduct](CODE_OF_CONDUCT.md)
+- [Apache License 2.0](LICENSE)
 
-To sync users to the Permit.io API, using the `Permit.sync_user()` method.
-Follow the example below:
-
-```ruby
-require 'permit-sdk'
-
-permit = Permit.new("TOKEN")
-user = permit.sync_user({ key: "new_user_key", email: "user@mail.com", first_name: "User", last_name: "Doe" })
-```
+[gem]: https://rubygems.org/gems/permit-sdk
+[gem-badge]: https://img.shields.io/gem/v/permit-sdk
+[v004]: https://rubygems.org/gems/permit-sdk/versions/0.0.4
+[ci]: https://github.com/permitio/permit-ruby/actions/workflows/ci.yml

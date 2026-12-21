@@ -15,12 +15,5 @@
 ```ruby
 require 'openapi_client'
 
-instance = OpenapiClient::UserCreate.new(
-  key: null,
-  email: null,
-  first_name: null,
-  last_name: null,
-  attributes: null
-)
+instance = OpenapiClient::UserCreate.new(key: 'alex', first_name: 'Alex')
 ```
-

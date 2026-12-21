@@ -14,11 +14,5 @@
 ```ruby
 require 'openapi_client'
 
-instance = OpenapiClient::TenantCreate.new(
-  key: null,
-  name: null,
-  description: null,
-  attributes: null
-)
+instance = OpenapiClient::TenantCreate.new(key: 'acme', name: 'Acme')
 ```
-

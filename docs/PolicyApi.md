@@ -1,6 +1,6 @@
 # OpenapiClient::PolicyApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -18,9 +18,8 @@ Get Opal Data Sources
 
 ```ruby
 require 'time'
-require 'openapi_client'
 
-api_instance = OpenapiClient::PolicyApi.new
+api_instance = OpenapiClient::PolicyApi.new(permit.api.client)
 opts = {
   token: 'token_example' # String | 
 }
@@ -28,9 +27,8 @@ opts = {
 begin
   # Get Opal Data Sources
   result = api_instance.get_opal_data_sources(opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyApi->get_opal_data_sources: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -45,10 +43,8 @@ begin
   # Get Opal Data Sources
   data, status_code, headers = api_instance.get_opal_data_sources_with_http_info(opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <DataSourceConfig>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyApi->get_opal_data_sources_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -82,9 +78,8 @@ Get Opal Data Sources
 
 ```ruby
 require 'time'
-require 'openapi_client'
 
-api_instance = OpenapiClient::PolicyApi.new
+api_instance = OpenapiClient::PolicyApi.new(permit.api.client)
 opts = {
   token: 'token_example' # String | 
 }
@@ -92,9 +87,8 @@ opts = {
 begin
   # Get Opal Data Sources
   result = api_instance.get_opal_data_sources_opal_data_config_get(opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyApi->get_opal_data_sources_opal_data_config_get: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -109,10 +103,8 @@ begin
   # Get Opal Data Sources
   data, status_code, headers = api_instance.get_opal_data_sources_opal_data_config_get_with_http_info(opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <DataSourceConfig>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling PolicyApi->get_opal_data_sources_opal_data_config_get_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
