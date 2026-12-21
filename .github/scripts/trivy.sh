@@ -5,9 +5,7 @@ set -euo pipefail
 trap 'echo "Trivy could not finish the dependency scan." >&2; exit 2' ERR
 report="${1:?Pass the path for the Trivy JSON report}"
 scan=$(mktemp -d "$RUNNER_TEMP/locks.XXXXXXXX")
-mkdir -p "$scan/.github/scripts"
-cp Gemfile.lock "$scan/"
-cp .github/scripts/{pnpm-lock.yaml,package.json} "$scan/.github/scripts/"
+cp Gemfile.lock pnpm-lock.yaml package.json "$scan/"
 for resolution in lowest-direct highest; do
   mkdir "$scan/$resolution"
   ruby .github/scripts/resolve.rb "$resolution" >"$scan/$resolution/Gemfile"
@@ -21,7 +19,7 @@ if ! jq -e '
   ([.Results[] | select(.Type == "bundler" and any(.Packages[]; .Name == "typhoeus")) | .Target]
     | sort == ["Gemfile.lock", "highest/Gemfile.lock", "lowest-direct/Gemfile.lock"]) and
   any(.Results[]; .Target == "Gemfile.lock" and any(.Packages[]; .Name == "rubocop")) and
-  any(.Results[]; .Type == "pnpm" and .Target == ".github/scripts/pnpm-lock.yaml" and
+  any(.Results[]; .Type == "pnpm" and .Target == "pnpm-lock.yaml" and
     any(.Packages[]; .Name == "typescript")) and
   all(.Results[]; .Vulnerabilities == null or (.Vulnerabilities | type == "array"))
 ' "$report" >/dev/null; then

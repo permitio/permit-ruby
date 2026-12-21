@@ -8,16 +8,16 @@ Read [Contributing](CONTRIBUTING.md) for prerequisites and publishing. The gem i
 ```sh
 bundle config set --local path vendor/bundle
 BUNDLE_FROZEN=true bundle install
-pnpm --dir .github/scripts audit --audit-level=low
-pnpm --dir .github/scripts install --frozen-lockfile --ignore-scripts
-.github/scripts/node_modules/.bin/prek install
+pnpm audit --audit-level=low
+pnpm install --frozen-lockfile --ignore-scripts
+node_modules/.bin/prek install
 bundle exec rubocop
 bundle exec rspec
 bundle exec bundle-audit check --update
 gem build --strict permit-sdk.gemspec
-pnpm --dir .github/scripts run check
-pnpm --dir .github/scripts run test
-.github/scripts/node_modules/.bin/prek run --all-files
+pnpm run check
+pnpm run test
+node_modules/.bin/prek run --all-files
 ```
 
 ## Rules

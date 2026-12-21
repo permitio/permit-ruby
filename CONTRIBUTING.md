@@ -9,14 +9,14 @@ the [code of conduct](CODE_OF_CONDUCT.md).
 Use the Ruby version in [`.ruby-version`](.ruby-version) and the Bundler version under
 `BUNDLED WITH` in [Gemfile.lock](Gemfile.lock). Install Git, Bash, jq, Go for the hooks
 and libcurl for the API client. Node.js and pnpm are only needed for repository tooling.
-Their versions are pinned in [the workflow manifest](.github/scripts/package.json).
+Their versions are pinned in [the workflow manifest](package.json).
 
 ```sh
 bundle config set --local path vendor/bundle
 BUNDLE_FROZEN=true bundle install
-pnpm --dir .github/scripts audit --audit-level=low
-pnpm --dir .github/scripts install --frozen-lockfile --ignore-scripts
-.github/scripts/node_modules/.bin/prek install
+pnpm audit --audit-level=low
+pnpm install --frozen-lockfile --ignore-scripts
+node_modules/.bin/prek install
 ```
 
 ## Run the checks
@@ -27,7 +27,7 @@ bundle exec rubocop
 bundle exec rspec
 bundle exec bundle-audit check --update
 gem build --strict permit-sdk.gemspec
-.github/scripts/node_modules/.bin/prek run --all-files
+node_modules/.bin/prek run --all-files
 ```
 
 To run a single example, pass a file and line to `bundle exec rspec`. Use
@@ -41,8 +41,8 @@ For workflow changes, run the TypeScript checks and tests. Preview notifications
 synthetic inputs. The tests and previews make no Slack requests.
 
 ```sh
-pnpm --dir .github/scripts run check
-pnpm --dir .github/scripts run test
+pnpm run check
+pnpm run test
 node .github/scripts/slack-previews.ts
 ```
 

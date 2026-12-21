@@ -1,2 +1,2 @@
 [files]
-extend-exclude = ["Gemfile.lock", "vendor/bundle", "lib/openapi_client", "docs", ".github/scripts/pnpm-lock.yaml"]
+extend-exclude = ["Gemfile.lock", "vendor/bundle", "lib/openapi_client", "docs", "pnpm-lock.yaml"]

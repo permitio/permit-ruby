@@ -41,7 +41,7 @@ export function parseTrivy(value: unknown): Finding[] {
     ['Gemfile.lock', 'bundler'],
     ['lowest-direct/Gemfile.lock', 'bundler'],
     ['highest/Gemfile.lock', 'bundler'],
-    ['.github/scripts/pnpm-lock.yaml', 'pnpm'],
+    ['pnpm-lock.yaml', 'pnpm'],
   ]);
   const findings: Finding[] = [];
   for (const item of results) {
