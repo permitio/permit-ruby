@@ -9,16 +9,4 @@
 | **public_key** | **String** | SSH public key | [optional] |
 | **private_key** | **String** | SSH private key |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::SSHAuthData.new(
-  auth_type: null,
-  username: null,
-  public_key: null,
-  private_key: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

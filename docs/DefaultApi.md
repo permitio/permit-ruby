@@ -1,6 +1,6 @@
 # OpenapiClient::DefaultApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -21,16 +21,14 @@ Dummy
 
 ```ruby
 require 'time'
-require 'openapi_client'
 
-api_instance = OpenapiClient::DefaultApi.new
+api_instance = OpenapiClient::DefaultApi.new(permit.api.client)
 
 begin
   # Dummy
   result = api_instance.dummy
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DefaultApi->dummy: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -45,10 +43,8 @@ begin
   # Dummy
   data, status_code, headers = api_instance.dummy_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => Object
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DefaultApi->dummy_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -80,16 +76,14 @@ Dummy Db
 
 ```ruby
 require 'time'
-require 'openapi_client'
 
-api_instance = OpenapiClient::DefaultApi.new
+api_instance = OpenapiClient::DefaultApi.new(permit.api.client)
 
 begin
   # Dummy Db
   result = api_instance.dummy_db
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DefaultApi->dummy_db: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -104,10 +98,8 @@ begin
   # Dummy Db
   data, status_code, headers = api_instance.dummy_db_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => Object
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DefaultApi->dummy_db_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -139,16 +131,14 @@ Get Organization
 
 ```ruby
 require 'time'
-require 'openapi_client'
 
-api_instance = OpenapiClient::DefaultApi.new
+api_instance = OpenapiClient::DefaultApi.new(permit.api.client)
 
 begin
   # Get Organization
   result = api_instance.get_organization_v2_stress_db_organization_get
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DefaultApi->get_organization_v2_stress_db_organization_get: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -163,10 +153,8 @@ begin
   # Get Organization
   data, status_code, headers = api_instance.get_organization_v2_stress_db_organization_get_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <OrganizationRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DefaultApi->get_organization_v2_stress_db_organization_get_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -198,21 +186,14 @@ Get Organization With Authn
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::DefaultApi.new
+api_instance = OpenapiClient::DefaultApi.new(permit.api.client)
 
 begin
   # Get Organization With Authn
   result = api_instance.get_organization_with_authn
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DefaultApi->get_organization_with_authn: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -227,10 +208,8 @@ begin
   # Get Organization With Authn
   data, status_code, headers = api_instance.get_organization_with_authn_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <OrganizationRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DefaultApi->get_organization_with_authn_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -244,7 +223,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -262,21 +241,14 @@ Get Organization With Authz
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::DefaultApi.new
+api_instance = OpenapiClient::DefaultApi.new(permit.api.client)
 
 begin
   # Get Organization With Authz
   result = api_instance.get_organization_with_authz
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DefaultApi->get_organization_with_authz: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -291,10 +263,8 @@ begin
   # Get Organization With Authz
   data, status_code, headers = api_instance.get_organization_with_authz_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <OrganizationRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling DefaultApi->get_organization_with_authz_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -308,7 +278,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

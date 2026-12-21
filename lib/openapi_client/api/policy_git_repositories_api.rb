@@ -83,7 +83,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyGitRepositoriesApi#activate_policy_repo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyGitRepositoriesApi#activate_policy_repo returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -157,7 +157,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyGitRepositoriesApi#create_policy_repo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyGitRepositoriesApi#create_policy_repo returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -226,7 +226,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyGitRepositoriesApi#delete_policy_repo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyGitRepositoriesApi#delete_policy_repo returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -289,7 +289,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyGitRepositoriesApi#disable_active_policy_repo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyGitRepositoriesApi#disable_active_policy_repo returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -352,7 +352,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyGitRepositoriesApi#get_active_policy_repo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyGitRepositoriesApi#get_active_policy_repo returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -421,7 +421,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyGitRepositoriesApi#get_policy_repo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyGitRepositoriesApi#get_policy_repo returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -502,7 +502,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyGitRepositoriesApi#list_policy_repos\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyGitRepositoriesApi#list_policy_repos returned #{status_code}"
       end
       return data, status_code, headers
     end

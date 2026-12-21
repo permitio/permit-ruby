@@ -23,30 +23,4 @@
 | **project_id** | **String** |  |  |
 | **org_id** | **String** |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::AuditLog.new(
-  id: null,
-  input: null,
-  result: null,
-  context: null,
-  action: null,
-  timestamp: null,
-  query: null,
-  user_key: null,
-  user_email: null,
-  user_name: null,
-  resource_type: null,
-  tenant: null,
-  decision: null,
-  reason: null,
-  pdp_config_id: null,
-  env_id: null,
-  project_id: null,
-  org_id: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

@@ -25,32 +25,4 @@
 | **org_id** | **String** |  |  |
 | **objects** | [**AuditLogObjects**](AuditLogObjects.md) |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::DetailedAuditLog.new(
-  id: null,
-  raw_data: null,
-  input: null,
-  result: null,
-  context: null,
-  action: null,
-  timestamp: null,
-  query: null,
-  user_key: null,
-  user_email: null,
-  user_name: null,
-  resource_type: null,
-  tenant: null,
-  decision: null,
-  reason: null,
-  pdp_config_id: null,
-  env_id: null,
-  project_id: null,
-  org_id: null,
-  objects: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

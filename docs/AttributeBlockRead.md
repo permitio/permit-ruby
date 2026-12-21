@@ -9,16 +9,4 @@
 | **id** | **String** | Unique id of the attribute |  |
 | **key** | **String** | action key | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::AttributeBlockRead.new(
-  type: null,
-  description: null,
-  id: null,
-  key: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

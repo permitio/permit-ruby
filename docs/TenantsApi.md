@@ -1,6 +1,6 @@
 # OpenapiClient::TenantsApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -25,14 +25,8 @@ Creates a new tenant inside the Permit.io system.  If the tenant is already crea
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::TenantsApi.new
+api_instance = OpenapiClient::TenantsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 tenant_create = OpenapiClient::TenantCreate.new({key: 'key_example', name: 'name_example'}) # TenantCreate | 
@@ -40,9 +34,8 @@ tenant_create = OpenapiClient::TenantCreate.new({key: 'key_example', name: 'name
 begin
   # Create Tenant
   result = api_instance.create_tenant(proj_id, env_id, tenant_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->create_tenant: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -57,10 +50,8 @@ begin
   # Create Tenant
   data, status_code, headers = api_instance.create_tenant_with_http_info(proj_id, env_id, tenant_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <TenantRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->create_tenant_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -78,7 +69,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -98,14 +89,8 @@ Deletes the tenant and all its related data.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::TenantsApi.new
+api_instance = OpenapiClient::TenantsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 tenant_id = 'tenant_id_example' # String | Either the unique id of the tenant, or the URL-friendly key of the tenant (i.e: the \"slug\").
@@ -114,7 +99,7 @@ begin
   # Delete Tenant
   api_instance.delete_tenant(proj_id, env_id, tenant_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->delete_tenant: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -129,10 +114,8 @@ begin
   # Delete Tenant
   data, status_code, headers = api_instance.delete_tenant_with_http_info(proj_id, env_id, tenant_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->delete_tenant_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -150,7 +133,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -170,14 +153,8 @@ Deletes a user under a tenant.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::TenantsApi.new
+api_instance = OpenapiClient::TenantsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 tenant_id = 'tenant_id_example' # String | Either the unique id of the tenant, or the URL-friendly key of the tenant (i.e: the \"slug\").
@@ -187,7 +164,7 @@ begin
   # Delete Tenant User
   api_instance.delete_tenant_user(proj_id, env_id, tenant_id, user_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->delete_tenant_user: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -202,10 +179,8 @@ begin
   # Delete Tenant User
   data, status_code, headers = api_instance.delete_tenant_user_with_http_info(proj_id, env_id, tenant_id, user_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->delete_tenant_user_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -224,7 +199,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -244,14 +219,8 @@ Gets a tenant, if such tenant exists. Otherwise returns 404.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::TenantsApi.new
+api_instance = OpenapiClient::TenantsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 tenant_id = 'tenant_id_example' # String | Either the unique id of the tenant, or the URL-friendly key of the tenant (i.e: the \"slug\").
@@ -259,9 +228,8 @@ tenant_id = 'tenant_id_example' # String | Either the unique id of the tenant, o
 begin
   # Get Tenant
   result = api_instance.get_tenant(proj_id, env_id, tenant_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->get_tenant: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -276,10 +244,8 @@ begin
   # Get Tenant
   data, status_code, headers = api_instance.get_tenant_with_http_info(proj_id, env_id, tenant_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <TenantRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->get_tenant_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -297,7 +263,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -315,14 +281,8 @@ List Tenant Users
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::TenantsApi.new
+api_instance = OpenapiClient::TenantsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 tenant_id = 'tenant_id_example' # String | Either the unique id of the tenant, or the URL-friendly key of the tenant (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
@@ -335,9 +295,8 @@ opts = {
 begin
   # List Tenant Users
   result = api_instance.list_tenant_users(proj_id, tenant_id, env_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->list_tenant_users: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -352,10 +311,8 @@ begin
   # List Tenant Users
   data, status_code, headers = api_instance.list_tenant_users_with_http_info(proj_id, tenant_id, env_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <PaginatedResultUserRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->list_tenant_users_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -376,7 +333,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -396,14 +353,8 @@ Lists all the tenants defined within an environment.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::TenantsApi.new
+api_instance = OpenapiClient::TenantsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 opts = {
@@ -415,9 +366,8 @@ opts = {
 begin
   # List Tenants
   result = api_instance.list_tenants(proj_id, env_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->list_tenants: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -432,10 +382,8 @@ begin
   # List Tenants
   data, status_code, headers = api_instance.list_tenants_with_http_info(proj_id, env_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<TenantRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->list_tenants_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -455,7 +403,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -475,14 +423,8 @@ Partially updates the tenant definition. Fields that will be provided will be co
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::TenantsApi.new
+api_instance = OpenapiClient::TenantsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 tenant_id = 'tenant_id_example' # String | Either the unique id of the tenant, or the URL-friendly key of the tenant (i.e: the \"slug\").
@@ -491,9 +433,8 @@ tenant_update = OpenapiClient::TenantUpdate.new # TenantUpdate |
 begin
   # Update Tenant
   result = api_instance.update_tenant(proj_id, env_id, tenant_id, tenant_update)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->update_tenant: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -508,10 +449,8 @@ begin
   # Update Tenant
   data, status_code, headers = api_instance.update_tenant_with_http_info(proj_id, env_id, tenant_id, tenant_update)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <TenantRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling TenantsApi->update_tenant_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -530,7 +469,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

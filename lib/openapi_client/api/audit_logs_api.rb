@@ -87,7 +87,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: AuditLogsApi#get_detailed_audit_log\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "AuditLogsApi#get_detailed_audit_log returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -196,7 +196,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: AuditLogsApi#list_audit_logs\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "AuditLogsApi#list_audit_logs returned #{status_code}"
       end
       return data, status_code, headers
     end

@@ -50,10 +50,6 @@ module OpenapiClient
       request = build_request(http_method, path, opts)
       response = request.run
 
-      if @config.debugging
-        @config.logger.debug "HTTP response body ~BEGIN~\n#{response.body}\n~END~\n"
-      end
-
       unless response.success?
         if response.timed_out?
           fail ApiError.new('Connection timed out')
@@ -93,12 +89,12 @@ module OpenapiClient
       header_params = @default_headers.merge(opts[:header_params] || {})
       query_params = opts[:query_params] || {}
       form_params = opts[:form_params] || {}
-      follow_location = opts[:follow_location] || true
+      follow_location = opts.fetch(:follow_location, false)
 
       update_params_for_auth! header_params, query_params, opts[:auth_names]
 
       # set ssl_verifyhosts option based on @config.verify_ssl_host (true/false)
-      _verify_ssl_host = @config.verify_ssl_host ? 2 : 0
+      verify_ssl_host = @config.verify_ssl_host ? 2 : 0
 
       req_opts = {
         :method => http_method,
@@ -107,10 +103,10 @@ module OpenapiClient
         :params_encoding => @config.params_encoding,
         :timeout => @config.timeout,
         :ssl_verifypeer => @config.verify_ssl,
-        :ssl_verifyhost => _verify_ssl_host,
+        :ssl_verifyhost => verify_ssl_host,
         :sslcert => @config.cert_file,
         :sslkey => @config.key_file,
-        :verbose => @config.debugging,
+        :verbose => false,
         :followlocation => follow_location
       }
 
@@ -120,9 +116,6 @@ module OpenapiClient
       if [:post, :patch, :put, :delete].include?(http_method)
         req_body = build_request_body(header_params, form_params, opts[:body])
         req_opts.update :body => req_body
-        if @config.debugging
-          @config.logger.debug "HTTP request body param ~BEGIN~\n#{req_body}\n~END~\n"
-        end
       end
 
       request = Typhoeus::Request.new(url, req_opts)
@@ -185,7 +178,7 @@ module OpenapiClient
         chunk.force_encoding(encoding)
         tempfile.write(chunk)
       end
-      request.on_complete do |response|
+      request.on_complete do |_response|
         if tempfile
           tempfile.close
           @config.logger.info "Temp file written to #{tempfile.path}, please copy the file to a proper folder "\
@@ -205,7 +198,10 @@ module OpenapiClient
     # @param [String] mime MIME
     # @return [Boolean] True if the MIME is application/json
     def json_mime?(mime)
-      (mime == '*/*') || !(mime =~ /Application\/.*json(?!p)(;.*)?/i).nil?
+      media_type = mime.to_s.partition(';').first.strip.downcase
+      return true if media_type == '*/*' || media_type == 'application/json'
+
+      media_type.start_with?('application/') && media_type.end_with?('+json')
     end
 
     # Deserialize the response to the given return type.
@@ -289,7 +285,10 @@ module OpenapiClient
     # @param [String] filename the filename to be sanitized
     # @return [String] the sanitized filename
     def sanitize_filename(filename)
-      filename.gsub(/.*[\/\\]/, '')
+      name = filename.to_s.tr('\\', '/').rpartition('/').last
+      return 'download' if name.empty? || %w[. ..].include?(name) || name.match?(/[[:cntrl:]]/)
+
+      name
     end
 
     def build_request_url(path, opts = {})

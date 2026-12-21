@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class ResourceInstanceCreate
     # A unique identifier by which Permit will identify the resource instance for permission checks. You will later pass this identifier to the `permit.check()` API. A key can be anything: for example the resource db id, a url slug, a UUID or anything else as long as it's unique on your end. The resource instance key must be url-friendly.
-    attr_accessor :key
+    attr_reader :key
 
     # the *key* of the tenant that this resource belongs to, used to enforce tenant boundaries in multi-tenant apps.
     attr_accessor :tenant

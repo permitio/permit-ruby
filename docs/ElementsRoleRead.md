@@ -17,24 +17,4 @@
 | **updated_at** | **Time** | Date and time when the role was last updated/modified (ISO_8601 format). |  |
 | **permission_level** | [**ElementsPermissionLevel**](ElementsPermissionLevel.md) |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ElementsRoleRead.new(
-  name: null,
-  description: null,
-  permissions: null,
-  extends: null,
-  key: null,
-  id: null,
-  organization_id: null,
-  project_id: null,
-  environment_id: null,
-  created_at: null,
-  updated_at: null,
-  permission_level: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

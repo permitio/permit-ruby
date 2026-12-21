@@ -1,6 +1,6 @@
 # OpenapiClient::RoleAssignmentsApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -21,14 +21,8 @@ Assigns a role to a user within a tenant.  The tenant defines the scope of the a
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::RoleAssignmentsApi.new
+api_instance = OpenapiClient::RoleAssignmentsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 role_assignment_create = OpenapiClient::RoleAssignmentCreate.new({role: 'role_example', tenant: 'tenant_example', user: 'user_example'}) # RoleAssignmentCreate | 
@@ -36,9 +30,8 @@ role_assignment_create = OpenapiClient::RoleAssignmentCreate.new({role: 'role_ex
 begin
   # Assign Role
   result = api_instance.assign_role(proj_id, env_id, role_assignment_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling RoleAssignmentsApi->assign_role: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -53,10 +46,8 @@ begin
   # Assign Role
   data, status_code, headers = api_instance.assign_role_with_http_info(proj_id, env_id, role_assignment_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <RoleAssignmentRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling RoleAssignmentsApi->assign_role_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -74,7 +65,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -94,14 +85,8 @@ Lists the role assignments defined within an environment.  - If the `user` filte
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::RoleAssignmentsApi.new
+api_instance = OpenapiClient::RoleAssignmentsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 opts = {
@@ -115,9 +100,8 @@ opts = {
 begin
   # List Role Assignments
   result = api_instance.list_role_assignments(proj_id, env_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling RoleAssignmentsApi->list_role_assignments: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -132,10 +116,8 @@ begin
   # List Role Assignments
   data, status_code, headers = api_instance.list_role_assignments_with_http_info(proj_id, env_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<RoleAssignmentRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling RoleAssignmentsApi->list_role_assignments_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -157,7 +139,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -177,14 +159,8 @@ Unassigns a user role within a tenant.  The tenant defines the scope of the assi
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::RoleAssignmentsApi.new
+api_instance = OpenapiClient::RoleAssignmentsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 role_assignment_remove = OpenapiClient::RoleAssignmentRemove.new({role: 'role_example', tenant: 'tenant_example', user: 'user_example'}) # RoleAssignmentRemove | 
@@ -193,7 +169,7 @@ begin
   # Unassign Role
   api_instance.unassign_role(proj_id, env_id, role_assignment_remove)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling RoleAssignmentsApi->unassign_role: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -208,10 +184,8 @@ begin
   # Unassign Role
   data, status_code, headers = api_instance.unassign_role_with_http_info(proj_id, env_id, role_assignment_remove)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling RoleAssignmentsApi->unassign_role_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -229,7 +203,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class ConditionSetUpdate
     # A descriptive name for the set, i.e: 'US based employees' or 'Users behind VPN'
-    attr_accessor :name
+    attr_reader :name
 
     # an optional longer description of the set
     attr_accessor :description

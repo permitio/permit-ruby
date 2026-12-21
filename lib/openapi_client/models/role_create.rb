@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class RoleCreate
     # A URL-friendly name of the role (i.e: slug). You will be able to query later using this key instead of the id (UUID) of the role.
-    attr_accessor :key
+    attr_reader :key
 
     # The name of the role
     attr_accessor :name

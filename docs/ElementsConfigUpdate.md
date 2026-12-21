@@ -10,17 +10,4 @@
 | **roles_to_levels** | **Hash&lt;String, Array&lt;String&gt;&gt;** | Obj with levels as keys and role ids as values |  |
 | **webhook** | [**WebhookUpdate**](WebhookUpdate.md) |  | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ElementsConfigUpdate.new(
-  name: null,
-  elements_type: null,
-  settings: null,
-  roles_to_levels: null,
-  webhook: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

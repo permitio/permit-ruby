@@ -16,23 +16,4 @@
 | **environment_id** | **String** | Unique id of the environment that the role assignment belongs to. |  |
 | **created_at** | **Time** | Date and time when the role assignment was created (ISO_8601 format). |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::RoleAssignmentRead.new(
-  id: null,
-  user: null,
-  role: null,
-  tenant: null,
-  user_id: null,
-  role_id: null,
-  tenant_id: null,
-  organization_id: null,
-  project_id: null,
-  environment_id: null,
-  created_at: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

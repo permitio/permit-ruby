@@ -17,24 +17,4 @@
 | **actions** | [**Hash&lt;String, ActionBlockRead&gt;**](ActionBlockRead.md) |          A actions definition block, typically contained within a resource type definition block.         The actions represents the ways you can interact with a protected resource.          | [optional] |
 | **attributes** | [**Hash&lt;String, AttributeBlockRead&gt;**](AttributeBlockRead.md) | Attributes that each resource of this type defines, and can be used in your ABAC policies. | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ResourceRead.new(
-  key: null,
-  id: null,
-  organization_id: null,
-  project_id: null,
-  environment_id: null,
-  created_at: null,
-  updated_at: null,
-  name: null,
-  urn: null,
-  description: null,
-  actions: null,
-  attributes: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

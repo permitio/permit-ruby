@@ -1,6 +1,6 @@
 # OpenapiClient::OrganizationsApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -27,14 +27,8 @@ Cancels an invite that was sent to a new member.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OrganizationsApi.new
+api_instance = OpenapiClient::OrganizationsApi.new(permit.api.client)
 org_id = 'org_id_example' # String | Either the unique id of the organization, or the URL-friendly key of the organization (i.e: the \"slug\").
 invite_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | Id of the invite to cancel
 
@@ -42,7 +36,7 @@ begin
   # Cancel Invite
   api_instance.cancel_invite(org_id, invite_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->cancel_invite: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -57,10 +51,8 @@ begin
   # Cancel Invite
   data, status_code, headers = api_instance.cancel_invite_with_http_info(org_id, invite_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->cancel_invite_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -77,7 +69,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -97,22 +89,15 @@ Creates a new organization that will be owned by the authenticated actor (i.e: h
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OrganizationsApi.new
+api_instance = OpenapiClient::OrganizationsApi.new(permit.api.client)
 organization_create = OpenapiClient::OrganizationCreate.new({key: 'key_example', name: 'name_example'}) # OrganizationCreate | 
 
 begin
   # Create Organization
   result = api_instance.create_organization(organization_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->create_organization: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -127,10 +112,8 @@ begin
   # Create Organization
   data, status_code, headers = api_instance.create_organization_with_http_info(organization_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <OrganizationReadWithAPIKey>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->create_organization_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -146,7 +129,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -166,21 +149,15 @@ Deletes an organization (Permit.io account) and all its related data.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OrganizationsApi.new
+api_instance = OpenapiClient::OrganizationsApi.new(permit.api.client)
 org_id = 'org_id_example' # String | Either the unique id of the organization, or the URL-friendly key of the organization (i.e: the \"slug\").
 
 begin
   # Delete Organization
   api_instance.delete_organization(org_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->delete_organization: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -195,10 +172,8 @@ begin
   # Delete Organization
   data, status_code, headers = api_instance.delete_organization_with_http_info(org_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->delete_organization_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -214,7 +189,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -234,21 +209,14 @@ Gets a single organization (Permit.io account) matching the given org_id, if suc
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OrganizationsApi.new
+api_instance = OpenapiClient::OrganizationsApi.new(permit.api.client)
 
 begin
   # Get Active Organization
   result = api_instance.get_active_organization
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->get_active_organization: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -263,10 +231,8 @@ begin
   # Get Active Organization
   data, status_code, headers = api_instance.get_active_organization_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <OrganizationRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->get_active_organization_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -280,7 +246,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -300,22 +266,15 @@ Gets a single organization (Permit.io account) matching the given org_id, if suc
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OrganizationsApi.new
+api_instance = OpenapiClient::OrganizationsApi.new(permit.api.client)
 org_id = 'org_id_example' # String | Either the unique id of the organization, or the URL-friendly key of the organization (i.e: the \"slug\").
 
 begin
   # Get Organization
   result = api_instance.get_organization(org_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->get_organization: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -330,10 +289,8 @@ begin
   # Get Organization
   data, status_code, headers = api_instance.get_organization_with_http_info(org_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <OrganizationRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->get_organization_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -349,7 +306,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -369,14 +326,8 @@ Invite new members into the organization.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OrganizationsApi.new
+api_instance = OpenapiClient::OrganizationsApi.new(permit.api.client)
 org_id = 'org_id_example' # String | Either the unique id of the organization, or the URL-friendly key of the organization (i.e: the \"slug\").
 invite_create = [OpenapiClient::InviteCreate.new({email: 'email_example', role: 'role_example'})] # Array<InviteCreate> | 
 opts = {
@@ -387,9 +338,8 @@ opts = {
 begin
   # Invite Members To Organization
   result = api_instance.invite_members_to_organization(org_id, invite_create, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->invite_members_to_organization: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -404,10 +354,8 @@ begin
   # Invite Members To Organization
   data, status_code, headers = api_instance.invite_members_to_organization_with_http_info(org_id, invite_create, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <MultiInviteResult>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->invite_members_to_organization_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -426,7 +374,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -446,14 +394,8 @@ Lists pending organization invites
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OrganizationsApi.new
+api_instance = OpenapiClient::OrganizationsApi.new(permit.api.client)
 org_id = 'org_id_example' # String | Either the unique id of the organization, or the URL-friendly key of the organization (i.e: the \"slug\").
 opts = {
   page: 56, # Integer | Page number of the results to fetch, starting at 1.
@@ -463,9 +405,8 @@ opts = {
 begin
   # List Organization Invites
   result = api_instance.list_organization_invites(org_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->list_organization_invites: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -480,10 +421,8 @@ begin
   # List Organization Invites
   data, status_code, headers = api_instance.list_organization_invites_with_http_info(org_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<InviteRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->list_organization_invites_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -501,7 +440,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -521,14 +460,8 @@ Lists all the organizations that can be accessed by the authenticated actor (i.e
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OrganizationsApi.new
+api_instance = OpenapiClient::OrganizationsApi.new(permit.api.client)
 opts = {
   page: 56, # Integer | Page number of the results to fetch, starting at 1.
   per_page: 56 # Integer | The number of results per page (max 100).
@@ -537,9 +470,8 @@ opts = {
 begin
   # List Organizations
   result = api_instance.list_organizations(opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->list_organizations: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -554,10 +486,8 @@ begin
   # List Organizations
   data, status_code, headers = api_instance.list_organizations_with_http_info(opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<OrganizationRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->list_organizations_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -574,7 +504,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -594,23 +524,16 @@ Updates the organization's profile.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::OrganizationsApi.new
+api_instance = OpenapiClient::OrganizationsApi.new(permit.api.client)
 org_id = 'org_id_example' # String | Either the unique id of the organization, or the URL-friendly key of the organization (i.e: the \"slug\").
 organization_update = OpenapiClient::OrganizationUpdate.new # OrganizationUpdate | 
 
 begin
   # Update Organization
   result = api_instance.update_organization(org_id, organization_update)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->update_organization: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -625,10 +548,8 @@ begin
   # Update Organization
   data, status_code, headers = api_instance.update_organization_with_http_info(org_id, organization_update)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <OrganizationRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling OrganizationsApi->update_organization_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -645,7 +566,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

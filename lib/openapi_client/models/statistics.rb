@@ -15,15 +15,15 @@ require 'time'
 
 module OpenapiClient
   class Statistics
-    attr_accessor :roles
+    attr_reader :roles
 
-    attr_accessor :users
+    attr_reader :users
 
-    attr_accessor :policies
+    attr_reader :policies
 
-    attr_accessor :resources
+    attr_reader :resources
 
-    attr_accessor :tenants
+    attr_reader :tenants
 
     attr_accessor :has_decision_logs
 

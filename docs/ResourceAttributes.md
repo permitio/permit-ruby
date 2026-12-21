@@ -7,14 +7,4 @@
 | **type** | [**AttributeType**](AttributeType.md) |  |  |
 | **key** | **String** |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ResourceAttributes.new(
-  type: null,
-  key: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

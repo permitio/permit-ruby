@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class ResourceActionCreate
     # A URL-friendly name of the action (i.e: slug). You will be able to query later using this key instead of the id (UUID) of the action.
-    attr_accessor :key
+    attr_reader :key
 
     # The name of the action
     attr_accessor :name

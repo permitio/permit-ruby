@@ -9,16 +9,4 @@
 | **backend_tier** | **String** |  |  |
 | **component** | **String** |  | [optional][default to &#39;sidecar&#39;] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::PDPContext.new(
-  customer_id: null,
-  client_id: null,
-  backend_tier: null,
-  component: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

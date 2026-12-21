@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class TenantCreate
     # A unique id by which Permit will identify the tenant. The tenant key must be url-friendly (slugified).
-    attr_accessor :key
+    attr_reader :key
 
     # A descriptive name for the tenant
     attr_accessor :name

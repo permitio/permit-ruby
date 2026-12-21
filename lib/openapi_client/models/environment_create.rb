@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class EnvironmentCreate
     # A URL-friendly name of the environment (i.e: slug). You will be able to query later using this key instead of the id (UUID) of the environment.
-    attr_accessor :key
+    attr_reader :key
 
     # The name of the environment
     attr_accessor :name

@@ -17,24 +17,4 @@
 | **tenant_id** | **String** | the id of the tenant of this resource instance. | [optional] |
 | **attributes** | **Object** | Arbitraty resource attributes that will be used to enforce attribute-based access control policies. | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ResourceInstanceRead.new(
-  key: null,
-  tenant: null,
-  resource: null,
-  id: null,
-  organization_id: null,
-  project_id: null,
-  environment_id: null,
-  created_at: null,
-  updated_at: null,
-  resource_id: null,
-  tenant_id: null,
-  attributes: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

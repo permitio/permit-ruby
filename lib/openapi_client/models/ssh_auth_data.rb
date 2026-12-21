@@ -15,7 +15,7 @@ require 'time'
 
 module OpenapiClient
   class SSHAuthData
-    attr_accessor :auth_type
+    attr_reader :auth_type
 
     # SSH username
     attr_accessor :username

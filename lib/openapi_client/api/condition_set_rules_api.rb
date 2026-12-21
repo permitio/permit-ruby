@@ -94,7 +94,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ConditionSetRulesApi#assign_set_permissions\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ConditionSetRulesApi#assign_set_permissions returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -190,7 +190,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ConditionSetRulesApi#list_set_permissions\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ConditionSetRulesApi#list_set_permissions returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -270,7 +270,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: ConditionSetRulesApi#unassign_set_permissions\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "ConditionSetRulesApi#unassign_set_permissions returned #{status_code}"
       end
       return data, status_code, headers
     end

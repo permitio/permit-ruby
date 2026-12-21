@@ -33,7 +33,7 @@ OpenapiClient::Actor.openapi_discriminator_name
 # => :'actor_type'
 ```
 
-### `openapi_discriminator_name`
+### `openapi_discriminator_mapping`
 
 Returns the discriminator's mapping.
 
@@ -53,17 +53,17 @@ OpenapiClient::Actor.openapi_discriminator_mapping
 
 ### build
 
-Find the appropriate object from the `openapi_one_of` list and casts the data into it.
+Build the matching model from the `actor_type` field.
 
 #### Example
 
 ```ruby
 require 'openapi_client'
 
-OpenapiClient::Actor.build(data)
-# => #<AuthnMeAPIKeyRead:0x00007fdd4aab02a0>
+OpenapiClient::Actor.build(actor_type: 'api_key').class
+# => OpenapiClient::AuthnMeAPIKeyRead
 
-OpenapiClient::Actor.build(data_that_doesnt_match)
+OpenapiClient::Actor.build(actor_type: 'unknown')
 # => nil
 ```
 

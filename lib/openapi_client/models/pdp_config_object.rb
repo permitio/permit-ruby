@@ -98,15 +98,15 @@ module OpenapiClient
     def valid?
       return false if @id.nil?
       return false if @name.nil?
-      _any_of_found = false
-      self.class.openapi_any_of.each do |_class|
-        _any_of = OpenapiClient.const_get(_class).build_from_hash(self.to_hash)
-        if _any_of.valid?
-          _any_of_found = true
+      any_of_found = false
+      self.class.openapi_any_of.each do |class_name|
+        any_of = OpenapiClient.const_get(class_name).build_from_hash(self.to_hash)
+        if any_of.valid?
+          any_of_found = true
         end
       end
 
-      if !_any_of_found
+      if !any_of_found
         return false
       end
 

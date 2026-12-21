@@ -8,15 +8,4 @@
 | **description** | **String** | an optional longer description of the tenant | [optional] |
 | **attributes** | **Object** | Arbitraty tenant attributes that will be used to enforce attribute-based access control policies. | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::TenantUpdate.new(
-  name: null,
-  description: null,
-  attributes: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

@@ -15,12 +15,5 @@
 ```ruby
 require 'openapi_client'
 
-instance = OpenapiClient::RoleCreate.new(
-  key: null,
-  name: null,
-  description: null,
-  permissions: null,
-  extends: null
-)
+instance = OpenapiClient::RoleCreate.new(key: 'reader', name: 'Reader')
 ```
-

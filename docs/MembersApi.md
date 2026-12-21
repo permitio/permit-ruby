@@ -1,6 +1,6 @@
 # OpenapiClient::MembersApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -23,21 +23,15 @@ Deletes an account member matching the given id or email address. The member wil
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::MembersApi.new
+api_instance = OpenapiClient::MembersApi.new(permit.api.client)
 member_id = 'member_id_example' # String | Either the unique id (UUID) of the account member, or the email address of the account member.
 
 begin
   # Delete Organization Member
   api_instance.delete_organization_member(member_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling MembersApi->delete_organization_member: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -52,10 +46,8 @@ begin
   # Delete Organization Member
   data, status_code, headers = api_instance.delete_organization_member_with_http_info(member_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling MembersApi->delete_organization_member_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -71,7 +63,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -91,21 +83,14 @@ Gets the authenticated account member's details.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::MembersApi.new
+api_instance = OpenapiClient::MembersApi.new(permit.api.client)
 
 begin
   # Get the authenticated account member
   result = api_instance.get_authenticated_member
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling MembersApi->get_authenticated_member: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -120,10 +105,8 @@ begin
   # Get the authenticated account member
   data, status_code, headers = api_instance.get_authenticated_member_with_http_info
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <OrgMemberRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling MembersApi->get_authenticated_member_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -137,7 +120,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -157,22 +140,15 @@ Gets a single account member by its id or email address. matching the given memb
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::MembersApi.new
+api_instance = OpenapiClient::MembersApi.new(permit.api.client)
 member_id = 'member_id_example' # String | Either the unique id (UUID) of the account member, or the email address of the account member.
 
 begin
   # Get Organization Member
   result = api_instance.get_organization_member(member_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling MembersApi->get_organization_member: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -187,10 +163,8 @@ begin
   # Get Organization Member
   data, status_code, headers = api_instance.get_organization_member_with_http_info(member_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <OrgMemberRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling MembersApi->get_organization_member_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -206,7 +180,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -226,14 +200,8 @@ Lists all the account members that have access to the current active account. Th
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::MembersApi.new
+api_instance = OpenapiClient::MembersApi.new(permit.api.client)
 opts = {
   page: 56, # Integer | Page number of the results to fetch, starting at 1.
   per_page: 56 # Integer | The number of results per page (max 100).
@@ -242,9 +210,8 @@ opts = {
 begin
   # List Organization Members
   result = api_instance.list_organization_members(opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling MembersApi->list_organization_members: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -259,10 +226,8 @@ begin
   # List Organization Members
   data, status_code, headers = api_instance.list_organization_members_with_http_info(opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<OrgMemberRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling MembersApi->list_organization_members_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -279,7 +244,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -299,23 +264,16 @@ Updates an account member's settings.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::MembersApi.new
+api_instance = OpenapiClient::MembersApi.new(permit.api.client)
 member_id = 'member_id_example' # String | Either the unique id (UUID) of the account member, or the email address of the account member.
 org_member_update = OpenapiClient::OrgMemberUpdate.new # OrgMemberUpdate | 
 
 begin
   # Update Organization Member
   result = api_instance.update_organization_member(member_id, org_member_update)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling MembersApi->update_organization_member: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -330,10 +288,8 @@ begin
   # Update Organization Member
   data, status_code, headers = api_instance.update_organization_member_with_http_info(member_id, org_member_update)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <OrgMemberRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling MembersApi->update_organization_member_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -350,7 +306,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

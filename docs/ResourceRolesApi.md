@@ -1,6 +1,6 @@
 # OpenapiClient::ResourceRolesApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -27,14 +27,8 @@ This endpoint is part of the role hierarchy feature.  Makes role with id `role_i
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceRolesApi.new
+api_instance = OpenapiClient::ResourceRolesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 resource_id = 'resource_id_example' # String | Either the unique id of the resource, or the URL-friendly key of the resource (i.e: the \"slug\").
@@ -44,9 +38,8 @@ parent_role_id = 'parent_role_id_example' # String | Either the unique id of the
 begin
   # Add Parent Role
   result = api_instance.add_parent_resource_role(proj_id, env_id, resource_id, role_id, parent_role_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->add_parent_resource_role: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -61,10 +54,8 @@ begin
   # Add Parent Role
   data, status_code, headers = api_instance.add_parent_resource_role_with_http_info(proj_id, env_id, resource_id, role_id, parent_role_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceRoleRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->add_parent_resource_role_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -84,7 +75,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -104,14 +95,8 @@ Assign permissions to role.  If some of the permissions specified are already un
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceRolesApi.new
+api_instance = OpenapiClient::ResourceRolesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 resource_id = 'resource_id_example' # String | Either the unique id of the resource, or the URL-friendly key of the resource (i.e: the \"slug\").
@@ -121,9 +106,8 @@ add_role_permissions = OpenapiClient::AddRolePermissions.new({permissions: ['per
 begin
   # Assign Permissions to Role
   result = api_instance.assign_permissions_to_resource_role(proj_id, env_id, resource_id, role_id, add_role_permissions)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->assign_permissions_to_resource_role: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -138,10 +122,8 @@ begin
   # Assign Permissions to Role
   data, status_code, headers = api_instance.assign_permissions_to_resource_role_with_http_info(proj_id, env_id, resource_id, role_id, add_role_permissions)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceRoleRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->assign_permissions_to_resource_role_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -161,7 +143,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -181,14 +163,8 @@ Creates a new role associated with the resource.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceRolesApi.new
+api_instance = OpenapiClient::ResourceRolesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 resource_id = 'resource_id_example' # String | Either the unique id of the resource, or the URL-friendly key of the resource (i.e: the \"slug\").
@@ -197,9 +173,8 @@ resource_role_create = OpenapiClient::ResourceRoleCreate.new({key: 'key_example'
 begin
   # Create Resource Role
   result = api_instance.create_resource_role(proj_id, env_id, resource_id, resource_role_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->create_resource_role: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -214,10 +189,8 @@ begin
   # Create Resource Role
   data, status_code, headers = api_instance.create_resource_role_with_http_info(proj_id, env_id, resource_id, resource_role_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceRoleRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->create_resource_role_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -236,7 +209,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -256,14 +229,8 @@ Deletes the role and all its related data. This includes any permissions granted
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceRolesApi.new
+api_instance = OpenapiClient::ResourceRolesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 resource_id = 'resource_id_example' # String | Either the unique id of the resource, or the URL-friendly key of the resource (i.e: the \"slug\").
@@ -273,7 +240,7 @@ begin
   # Delete Resource Role
   api_instance.delete_resource_role(proj_id, env_id, resource_id, role_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->delete_resource_role: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -288,10 +255,8 @@ begin
   # Delete Resource Role
   data, status_code, headers = api_instance.delete_resource_role_with_http_info(proj_id, env_id, resource_id, role_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->delete_resource_role_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -310,7 +275,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -330,14 +295,8 @@ Gets a single role defined on the resource, if such role exists.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceRolesApi.new
+api_instance = OpenapiClient::ResourceRolesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 resource_id = 'resource_id_example' # String | Either the unique id of the resource, or the URL-friendly key of the resource (i.e: the \"slug\").
@@ -346,9 +305,8 @@ role_id = 'role_id_example' # String | Either the unique id of the role, or the 
 begin
   # Get Resource Role
   result = api_instance.get_resource_role(proj_id, env_id, resource_id, role_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->get_resource_role: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -363,10 +321,8 @@ begin
   # Get Resource Role
   data, status_code, headers = api_instance.get_resource_role_with_http_info(proj_id, env_id, resource_id, role_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceRoleRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->get_resource_role_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -385,7 +341,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -405,14 +361,8 @@ Lists all the roles defined on the resource.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceRolesApi.new
+api_instance = OpenapiClient::ResourceRolesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 resource_id = 'resource_id_example' # String | Either the unique id of the resource, or the URL-friendly key of the resource (i.e: the \"slug\").
@@ -424,9 +374,8 @@ opts = {
 begin
   # List Resource Roles
   result = api_instance.list_resource_roles(proj_id, env_id, resource_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->list_resource_roles: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -441,10 +390,8 @@ begin
   # List Resource Roles
   data, status_code, headers = api_instance.list_resource_roles_with_http_info(proj_id, env_id, resource_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<ResourceRoleRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->list_resource_roles_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -464,7 +411,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -484,14 +431,8 @@ This endpoint is part of the role hierarchy feature.  Removes `parent_role_id` f
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceRolesApi.new
+api_instance = OpenapiClient::ResourceRolesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 resource_id = 'resource_id_example' # String | Either the unique id of the resource, or the URL-friendly key of the resource (i.e: the \"slug\").
@@ -501,9 +442,8 @@ parent_role_id = 'parent_role_id_example' # String | Either the unique id of the
 begin
   # Remove Parent Role
   result = api_instance.remove_parent_resource_role(proj_id, env_id, resource_id, role_id, parent_role_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->remove_parent_resource_role: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -518,10 +458,8 @@ begin
   # Remove Parent Role
   data, status_code, headers = api_instance.remove_parent_resource_role_with_http_info(proj_id, env_id, resource_id, role_id, parent_role_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceRoleRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->remove_parent_resource_role_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -541,7 +479,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -561,14 +499,8 @@ Remove permissions from role.  If some of the permissions specified are already 
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceRolesApi.new
+api_instance = OpenapiClient::ResourceRolesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 resource_id = 'resource_id_example' # String | Either the unique id of the resource, or the URL-friendly key of the resource (i.e: the \"slug\").
@@ -578,9 +510,8 @@ remove_role_permissions = OpenapiClient::RemoveRolePermissions.new({permissions:
 begin
   # Remove Permissions from Role
   result = api_instance.remove_permissions_from_resource_role(proj_id, env_id, resource_id, role_id, remove_role_permissions)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->remove_permissions_from_resource_role: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -595,10 +526,8 @@ begin
   # Remove Permissions from Role
   data, status_code, headers = api_instance.remove_permissions_from_resource_role_with_http_info(proj_id, env_id, resource_id, role_id, remove_role_permissions)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceRoleRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->remove_permissions_from_resource_role_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -618,7 +547,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -638,14 +567,8 @@ Partially updates the role defined on a resource. Fields that will be provided w
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceRolesApi.new
+api_instance = OpenapiClient::ResourceRolesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 resource_id = 'resource_id_example' # String | Either the unique id of the resource, or the URL-friendly key of the resource (i.e: the \"slug\").
@@ -655,9 +578,8 @@ resource_role_update = OpenapiClient::ResourceRoleUpdate.new # ResourceRoleUpdat
 begin
   # Update Resource Role
   result = api_instance.update_resource_role(proj_id, env_id, resource_id, role_id, resource_role_update)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->update_resource_role: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -672,10 +594,8 @@ begin
   # Update Resource Role
   data, status_code, headers = api_instance.update_resource_role_with_http_info(proj_id, env_id, resource_id, role_id, resource_role_update)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceRoleRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceRolesApi->update_resource_role_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -695,7 +615,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

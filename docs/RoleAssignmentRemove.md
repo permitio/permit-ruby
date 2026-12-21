@@ -8,15 +8,4 @@
 | **tenant** | **String** | the tenant the role is associated with (accepts either the tenant id or the tenant key) |  |
 | **user** | **String** | the user the role will be unassigned from (accepts either the user id or the user key) |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::RoleAssignmentRemove.new(
-  role: null,
-  tenant: null,
-  user: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

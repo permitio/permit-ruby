@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class ConditionSetCreate
     # A unique id by which Permit will identify the condition set. The key will be used as the generated rego rule name.
-    attr_accessor :key
+    attr_reader :key
 
     # the type of the set: UserSet or ResourceSet
     attr_accessor :type
@@ -27,7 +27,7 @@ module OpenapiClient
     attr_accessor :resource_id
 
     # A descriptive name for the set, i.e: 'US based employees' or 'Users behind VPN'
-    attr_accessor :name
+    attr_reader :name
 
     # an optional longer description of the set
     attr_accessor :description

@@ -7,14 +7,4 @@
 | **email** | **String** |  |  |
 | **reason** | **String** |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::FailedInvite.new(
-  email: null,
-  reason: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

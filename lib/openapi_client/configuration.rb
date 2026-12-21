@@ -13,13 +13,13 @@ OpenAPI Generator version: 6.2.1
 module OpenapiClient
   class Configuration
     # Defines url scheme
-    attr_accessor :scheme
+    attr_reader :scheme
 
     # Defines url host
-    attr_accessor :host
+    attr_reader :host
 
     # Defines url base path
-    attr_accessor :base_path
+    attr_reader :base_path
 
     # Define server configuration index
     attr_accessor :server_index
@@ -163,6 +163,11 @@ module OpenapiClient
       yield(self) if block_given?
     end
 
+    # The configuration may contain bearer tokens and private certificate paths.
+    def inspect
+      '#<OpenapiClient::Configuration credentials=[REDACTED]>'
+    end
+
     # The default Configuration object.
     def self.default
       @@default ||= Configuration.new
@@ -260,7 +265,7 @@ module OpenapiClient
       return url unless server.key? :variables
 
       # go through variable and assign a value
-      server[:variables].each do |name, variable|
+      server[:variables].each do |name, _variable|
         if variables.key?(name)
           if (!server[:variables][name].key?(:enum_values) || server[:variables][name][:enum_values].include?(variables[name]))
             url.gsub! "{" + name.to_s + "}", variables[name]

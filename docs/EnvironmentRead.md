@@ -14,21 +14,4 @@
 | **description** | **String** | an optional longer description of the environment | [optional] |
 | **custom_branch_name** | **String** | when using gitops feature, an optional branch name for the environment | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::EnvironmentRead.new(
-  key: null,
-  id: null,
-  organization_id: null,
-  project_id: null,
-  created_at: null,
-  updated_at: null,
-  name: null,
-  description: null,
-  custom_branch_name: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

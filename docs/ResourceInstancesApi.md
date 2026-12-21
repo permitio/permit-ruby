@@ -1,6 +1,6 @@
 # OpenapiClient::ResourceInstancesApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -23,14 +23,8 @@ Creates a new instance inside the Permit.io system.  If the instance is already 
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceInstancesApi.new
+api_instance = OpenapiClient::ResourceInstancesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 resource_instance_create = OpenapiClient::ResourceInstanceCreate.new({key: 'key_example', resource: 'resource_example'}) # ResourceInstanceCreate | 
@@ -38,9 +32,8 @@ resource_instance_create = OpenapiClient::ResourceInstanceCreate.new({key: 'key_
 begin
   # Create Resource Instance
   result = api_instance.create_resource_instance(proj_id, env_id, resource_instance_create)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceInstancesApi->create_resource_instance: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -55,10 +48,8 @@ begin
   # Create Resource Instance
   data, status_code, headers = api_instance.create_resource_instance_with_http_info(proj_id, env_id, resource_instance_create)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceInstanceRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceInstancesApi->create_resource_instance_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -76,7 +67,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -96,14 +87,8 @@ Deletes the instance and all its related data.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceInstancesApi.new
+api_instance = OpenapiClient::ResourceInstancesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 instance_id = 'instance_id_example' # String | Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").
@@ -112,7 +97,7 @@ begin
   # Delete Resource Instance
   api_instance.delete_resource_instance(proj_id, env_id, instance_id)
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceInstancesApi->delete_resource_instance: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -127,10 +112,8 @@ begin
   # Delete Resource Instance
   data, status_code, headers = api_instance.delete_resource_instance_with_http_info(proj_id, env_id, instance_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => nil
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceInstancesApi->delete_resource_instance_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -148,7 +131,7 @@ nil (empty response body)
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -168,14 +151,8 @@ Gets a instance, if such instance exists. Otherwise returns 404.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceInstancesApi.new
+api_instance = OpenapiClient::ResourceInstancesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 instance_id = 'instance_id_example' # String | Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").
@@ -183,9 +160,8 @@ instance_id = 'instance_id_example' # String | Either the unique id of the resou
 begin
   # Get Resource Instance
   result = api_instance.get_resource_instance(proj_id, env_id, instance_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceInstancesApi->get_resource_instance: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -200,10 +176,8 @@ begin
   # Get Resource Instance
   data, status_code, headers = api_instance.get_resource_instance_with_http_info(proj_id, env_id, instance_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceInstanceRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceInstancesApi->get_resource_instance_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -221,7 +195,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -241,14 +215,8 @@ Lists all the resource instances defined within an environment.
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceInstancesApi.new
+api_instance = OpenapiClient::ResourceInstancesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 opts = {
@@ -259,9 +227,8 @@ opts = {
 begin
   # List Resource Instances
   result = api_instance.list_resource_instances(proj_id, env_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceInstancesApi->list_resource_instances: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -276,10 +243,8 @@ begin
   # List Resource Instances
   data, status_code, headers = api_instance.list_resource_instances_with_http_info(proj_id, env_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <Array<ResourceInstanceRead>>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceInstancesApi->list_resource_instances_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -298,7 +263,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -318,14 +283,8 @@ Partially updates the instance definition. Fields that will be provided will be 
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::ResourceInstancesApi.new
+api_instance = OpenapiClient::ResourceInstancesApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 instance_id = 'instance_id_example' # String | Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").
@@ -334,9 +293,8 @@ resource_instance_update = OpenapiClient::ResourceInstanceUpdate.new # ResourceI
 begin
   # Update Resource Instance
   result = api_instance.update_resource_instance(proj_id, env_id, instance_id, resource_instance_update)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceInstancesApi->update_resource_instance: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -351,10 +309,8 @@ begin
   # Update Resource Instance
   data, status_code, headers = api_instance.update_resource_instance_with_http_info(proj_id, env_id, instance_id, resource_instance_update)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <ResourceInstanceRead>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling ResourceInstancesApi->update_resource_instance_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -373,7 +329,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

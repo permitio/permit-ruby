@@ -8,15 +8,4 @@
 | **description** | **String** | an optional longer description of the set | [optional] |
 | **conditions** | **Object** | a boolean expression that consists of multiple conditions, with and/or logic. | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ConditionSetUpdate.new(
-  name: null,
-  description: null,
-  conditions: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

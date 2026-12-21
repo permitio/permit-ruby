@@ -19,7 +19,7 @@ module OpenapiClient
     attr_accessor :key
 
     # Optional namespace for URNs. If empty, URNs will be generated from project key.
-    attr_accessor :urn_namespace
+    attr_reader :urn_namespace
 
     # Unique id of the project
     attr_accessor :id

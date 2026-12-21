@@ -16,7 +16,7 @@ require 'time'
 module OpenapiClient
   class ResourceAttributeCreate
     # A URL-friendly name of the attribute (i.e: slug). You will be able to query later using this key instead of the id (UUID) of the attribute.
-    attr_accessor :key
+    attr_reader :key
 
     # The type of the attribute, we currently support: `bool`, `number` (ints, floats), `time` (a timestamp), `string`, and `json`.
     attr_accessor :type

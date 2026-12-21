@@ -21,28 +21,4 @@
 | **identities** | [**Array&lt;IdentityRead&gt;**](IdentityRead.md) |  |  |
 | **settings** | **Object** | Custom permit.io dashboard settings, such as preferred theme, etc. |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::OrgMemberRead.new(
-  id: null,
-  email: null,
-  email_verified: null,
-  name: null,
-  given_name: null,
-  family_name: null,
-  picture: null,
-  is_superuser: null,
-  is_onboarding: null,
-  onboarding_step: null,
-  created_at: null,
-  last_login: null,
-  last_ip: null,
-  logins_count: null,
-  identities: null,
-  settings: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

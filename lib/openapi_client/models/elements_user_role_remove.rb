@@ -98,7 +98,7 @@ module OpenapiClient
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [role].hash
+      role.hash
     end
 
     # Builds the object from hash

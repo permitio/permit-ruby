@@ -82,7 +82,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyDecisionPointsApi#get_authenticating_pdp_config_values\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyDecisionPointsApi#get_authenticating_pdp_config_values returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -139,7 +139,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyDecisionPointsApi#get_authenticating_pdp_config_values_legacy\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyDecisionPointsApi#get_authenticating_pdp_config_values_legacy returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -214,7 +214,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyDecisionPointsApi#get_pdp_config_values\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyDecisionPointsApi#get_pdp_config_values returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -299,7 +299,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyDecisionPointsApi#list_pdp_configs\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyDecisionPointsApi#list_pdp_configs returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -374,7 +374,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: PolicyDecisionPointsApi#rotate_pdp_api_key\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "PolicyDecisionPointsApi#rotate_pdp_api_key returned #{status_code}"
       end
       return data, status_code, headers
     end

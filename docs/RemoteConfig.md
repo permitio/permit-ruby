@@ -9,16 +9,4 @@
 | **pdp** | [**Pdp**](Pdp.md) |  | [optional] |
 | **context** | [**PDPContext**](PDPContext.md) |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::RemoteConfig.new(
-  opal_common: null,
-  opal_client: null,
-  pdp: null,
-  context: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

@@ -15,7 +15,7 @@ require 'time'
 
 module OpenapiClient
   class OPAEngineDecisionLog
-    attr_accessor :engine
+    attr_reader :engine
 
     attr_accessor :decision_id
 

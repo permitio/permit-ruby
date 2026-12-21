@@ -55,7 +55,7 @@ module OpenapiClient
       end
 
       # check to see if the attribute exists and convert string to symbol for hash key
-      attributes = attributes.each_with_object({}) { |(k, v), h|
+      attributes.each_with_object({}) { |(k, v), h|
         if (!self.class.attribute_map.key?(k.to_sym))
           fail ArgumentError, "`#{k}` is not a valid attribute in `OpenapiClient::Settings`. Please check the name to make sure it's valid. List of attributes: " + self.class.attribute_map.keys.inspect
         end
@@ -73,15 +73,15 @@ module OpenapiClient
     # Check to see if the all the properties in the model are valid
     # @return true if the model is valid
     def valid?
-      _any_of_found = false
-      self.class.openapi_any_of.each do |_class|
-        _any_of = OpenapiClient.const_get(_class).build_from_hash(self.to_hash)
-        if _any_of.valid?
-          _any_of_found = true
+      any_of_found = false
+      self.class.openapi_any_of.each do |class_name|
+        any_of = OpenapiClient.const_get(class_name).build_from_hash(self.to_hash)
+        if any_of.valid?
+          any_of_found = true
         end
       end
 
-      if !_any_of_found
+      if !any_of_found
         return false
       end
 

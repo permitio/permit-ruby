@@ -13,20 +13,4 @@
 | **api_key_id** | **String** |  | [optional] |
 | **api_key_secret** | **String** |  | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::OrganizationReadWithAPIKey.new(
-  key: null,
-  id: null,
-  created_at: null,
-  updated_at: null,
-  name: null,
-  settings: null,
-  api_key_id: null,
-  api_key_secret: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

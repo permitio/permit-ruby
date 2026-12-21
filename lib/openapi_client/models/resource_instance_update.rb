@@ -93,7 +93,7 @@ module OpenapiClient
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [attributes].hash
+      attributes.hash
     end
 
     # Builds the object from hash

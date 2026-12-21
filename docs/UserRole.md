@@ -7,14 +7,4 @@
 | **role** | **String** | the role that is assigned |  |
 | **tenant** | **String** | the tenant the role is associated with |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::UserRole.new(
-  role: null,
-  tenant: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

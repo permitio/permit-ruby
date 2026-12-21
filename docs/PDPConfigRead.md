@@ -11,18 +11,4 @@
 | **environment_id** | **String** | Unique id of the environment that the pdp_config belongs to. |  |
 | **client_secret** | **String** |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::PDPConfigRead.new(
-  id: null,
-  name: null,
-  organization_id: null,
-  project_id: null,
-  environment_id: null,
-  client_secret: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

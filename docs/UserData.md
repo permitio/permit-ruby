@@ -7,14 +7,4 @@
 | **role_assignments** | **Hash&lt;String, Array&lt;String&gt;&gt;** |  | [optional] |
 | **attributes** | [**Hash&lt;String, Attributes&gt;**](Attributes.md) |  | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::UserData.new(
-  role_assignments: null,
-  attributes: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

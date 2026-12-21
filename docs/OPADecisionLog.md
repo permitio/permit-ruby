@@ -12,19 +12,4 @@
 | **input** | **Object** |  | [optional] |
 | **result** | **Object** |  | [optional] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::OPADecisionLog.new(
-  decision_id: null,
-  labels: null,
-  run_id: null,
-  timestamp: null,
-  path: null,
-  input: null,
-  result: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

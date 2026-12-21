@@ -1,6 +1,6 @@
 # OpenapiClient::AuditLogsApi
 
-All URIs are relative to *http://localhost*
+Use a [configured test client](README.md#set-up-the-client) for these examples.
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
@@ -18,14 +18,8 @@ Get detailed audit log
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::AuditLogsApi.new
+api_instance = OpenapiClient::AuditLogsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 log_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | The unique id of the audit log
@@ -33,9 +27,8 @@ log_id = '38400000-8cf0-11bd-b23e-10b96e4ef00d' # String | The unique id of the 
 begin
   # Get detailed audit log
   result = api_instance.get_detailed_audit_log(proj_id, env_id, log_id)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuditLogsApi->get_detailed_audit_log: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -50,10 +43,8 @@ begin
   # Get detailed audit log
   data, status_code, headers = api_instance.get_detailed_audit_log_with_http_info(proj_id, env_id, log_id)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <DetailedAuditLog>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuditLogsApi->get_detailed_audit_log_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -71,7 +62,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 
@@ -89,14 +80,8 @@ List Audit Logs
 
 ```ruby
 require 'time'
-require 'openapi_client'
-# setup authorization
-OpenapiClient.configure do |config|
-  # Configure Bearer authorization (JWT): HTTPBearer
-  config.access_token = 'YOUR_BEARER_TOKEN'
-end
 
-api_instance = OpenapiClient::AuditLogsApi.new
+api_instance = OpenapiClient::AuditLogsApi.new(permit.api.client)
 proj_id = 'proj_id_example' # String | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").
 env_id = 'env_id_example' # String | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").
 opts = {
@@ -115,9 +100,8 @@ opts = {
 begin
   # List Audit Logs
   result = api_instance.list_audit_logs(proj_id, env_id, opts)
-  p result
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuditLogsApi->list_audit_logs: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -132,10 +116,8 @@ begin
   # List Audit Logs
   data, status_code, headers = api_instance.list_audit_logs_with_http_info(proj_id, env_id, opts)
   p status_code # => 2xx
-  p headers # => { ... }
-  p data # => <PaginatedResultAuditLog>
 rescue OpenapiClient::ApiError => e
-  puts "Error when calling AuditLogsApi->list_audit_logs_with_http_info: #{e}"
+  warn "Permit API returned HTTP #{e.code}"
 end
 ```
 
@@ -146,9 +128,9 @@ end
 | **proj_id** | **String** | Either the unique id of the project, or the URL-friendly key of the project (i.e: the \&quot;slug\&quot;). |  |
 | **env_id** | **String** | Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \&quot;slug\&quot;). |  |
 | **pdp_id** | **String** | Filter by pdp config id | [optional] |
-| **users** | [**Array&lt;String&gt;**](String.md) | List of user keys or emails to filter by | [optional] |
+| **users** | **Array&lt;String&gt;** | List of user keys or emails to filter by | [optional] |
 | **decision** | **Boolean** | Filter by decision result | [optional] |
-| **resources** | [**Array&lt;String&gt;**](String.md) | Filter by resources | [optional] |
+| **resources** | **Array&lt;String&gt;** | Filter by resources | [optional] |
 | **tenant** | **String** | Filter by tenant | [optional] |
 | **action** | **String** | Filter by action | [optional] |
 | **timestamp_from** | **Integer** | Filter by timestamp from | [optional] |
@@ -162,7 +144,7 @@ end
 
 ### Authorization
 
-[HTTPBearer](../README.md#HTTPBearer)
+[Bearer token](README.md#set-up-the-client)
 
 ### HTTP request headers
 

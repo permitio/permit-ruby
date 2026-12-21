@@ -10,17 +10,4 @@
 | **dst_path** | **String** | OPA data api path to store the document at | [optional][default to &#39;&#39;] |
 | **save_method** | **String** | Method used to write into OPA - PUT/PATCH | [optional][default to &#39;PUT&#39;] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::DataSourceEntry.new(
-  url: null,
-  config: null,
-  topics: null,
-  dst_path: null,
-  save_method: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

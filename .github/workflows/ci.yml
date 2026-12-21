@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref ||
+    github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  candidate:
+    # The local path runs the caller's own commit. actionlint cannot parse the $/ form yet.
+    uses: ./.github/workflows/validate.yml # zizmor: ignore[self-repository]
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  secret-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash .github/scripts/install-gitleaks.sh
+      - name: Check every commit in the event
+        env:
+          SCAN_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          SCAN_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash .github/scripts/scan-commits.sh
+
+  gate:
+    name: CI
+    needs: [candidate, dependency-review, secret-scan]
+    if: always()
+    permissions: {}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every relevant check to pass
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: |
+          jq -e --arg event "$GITHUB_EVENT_NAME" '
+            length > 0 and all(to_entries[];
+              if .key == "dependency-review" and $event == "push"
+              then .value.result == "skipped" else .value.result == "success" end)
+          ' <<< "$JOBS"
+
+  alert:
+    needs: gate
+    if: >-
+      always() && needs.gate.result != 'success' && github.event_name == 'push' &&
+      github.repository == 'permitio/permit-ruby'
+    permissions: {}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Alert on a main branch failure
+        env:
+          WEBHOOK: ${{ secrets.PERMITIO_RND_SLACK_WEBHOOK_URL }}
+          RESULT: ${{ needs.gate.result }}
+        run: |
+          set -euo pipefail
+          if [[ -z $WEBHOOK ]]; then
+            echo '::error::PERMITIO_RND_SLACK_WEBHOOK_URL is not configured.'
+            exit 1
+          fi
+          [[ $WEBHOOK =~ ^https://hooks\.slack\.com/services/[A-Za-z0-9_/-]+$ ]]
+          case "$RESULT" in
+            failure) ended="failed" ;;
+            cancelled) ended="was cancelled" ;;
+            *) ended="did not run" ;;
+          esac
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg ended "$ended" --arg url "$url" \
+            '{text: ":rotating_light: \($repo) CI \($ended) on main. <\($url)|View run>"}' |
+            curl --fail --silent --show-error --max-time 10 --proto '=https' \
+              --header 'Content-Type: application/json' --data-binary @- \
+              --config <(printf 'url = "%s"\n' "$WEBHOOK") >/dev/null

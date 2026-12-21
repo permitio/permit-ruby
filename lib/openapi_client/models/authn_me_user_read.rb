@@ -15,7 +15,7 @@ require 'time'
 
 module OpenapiClient
   class AuthnMeUserRead
-    attr_accessor :actor_type
+    attr_reader :actor_type
 
     attr_accessor :id
 
@@ -44,9 +44,9 @@ module OpenapiClient
     # URL to picture, photo, or avatar of the user that controls this account.
     attr_accessor :picture
 
-    attr_accessor :is_onboarding
+    attr_reader :is_onboarding
 
-    attr_accessor :onboarding_step
+    attr_reader :onboarding_step
 
     class EnumAttributeValidator
       attr_reader :datatype

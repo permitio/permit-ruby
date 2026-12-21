@@ -106,7 +106,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: UsersElementsDataApi#elements_assign_role_to_user\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "UsersElementsDataApi#elements_assign_role_to_user returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -192,7 +192,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: UsersElementsDataApi#elements_create_user\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "UsersElementsDataApi#elements_create_user returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -271,7 +271,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: UsersElementsDataApi#elements_delete_user\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "UsersElementsDataApi#elements_delete_user returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -367,7 +367,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: UsersElementsDataApi#elements_list_roles\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "UsersElementsDataApi#elements_list_roles returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -463,7 +463,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: UsersElementsDataApi#elements_list_users\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "UsersElementsDataApi#elements_list_users returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -555,7 +555,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: UsersElementsDataApi#elements_unassign_role_from_user\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "UsersElementsDataApi#elements_unassign_role_from_user returned #{status_code}"
       end
       return data, status_code, headers
     end
@@ -630,7 +630,7 @@ module OpenapiClient
 
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: UsersElementsDataApi#set_config_active\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "UsersElementsDataApi#set_config_active returned #{status_code}"
       end
       return data, status_code, headers
     end

@@ -7,14 +7,4 @@
 | **pdp_instance_id** | **String** |  |  |
 | **state** | [**PDPState**](PDPState.md) |  |  |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::PDPStateUpdate.new(
-  pdp_instance_id: null,
-  state: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.

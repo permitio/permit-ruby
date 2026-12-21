@@ -10,17 +10,4 @@
 | **is_role** | **Boolean** | if True, will set the condition set rule to the role&#39;s autogen user-set. | [optional][default to false] |
 | **is_resource** | **Boolean** | if True, will set the condition set rule to the resource&#39;s autogen resource-set. | [optional][default to false] |
 
-## Example
-
-```ruby
-require 'openapi_client'
-
-instance = OpenapiClient::ConditionSetRuleCreate.new(
-  user_set: null,
-  permission: null,
-  resource_set: null,
-  is_role: null,
-  is_resource: null
-)
-```
-
+See [working with Ruby models](README.md#work-with-models) for construction and validation.
