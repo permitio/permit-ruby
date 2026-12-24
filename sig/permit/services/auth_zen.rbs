@@ -1,9 +1,43 @@
 module Permit
   module Services
     class AuthZen < Internal::Service
-      @config: Internal::Config
+      type subject = AuthZenSubject | Hash[String | Symbol, untyped]
+      type resource = AuthZenResource | Hash[String | Symbol, untyped]
+
+      @decisions: Internal::Decisions
 
       def initialize: (Internal::Caller api, Internal::Config config) -> void
+      def evaluation: (
+        ?AuthZenEvaluation | Hash[String | Symbol, untyped] | Internal::Unset evaluation,
+        **untyped fields
+      ) -> AuthZenDecision
+      def evaluations: (
+        Array[AuthZenEvaluation | Hash[String | Symbol, untyped]] evaluations
+      ) -> Array[AuthZenDecision]
+      def metadata: () -> Models::AuthZenMetadata
+      def search_subjects: (
+        String | Symbol subject_type,
+        String | Symbol action,
+        resource resource,
+        ?context: Checks::context
+      ) -> Array[AuthZenSubject]
+      def search_resources: (
+        subject subject,
+        String | Symbol action,
+        String | Symbol resource_type,
+        ?context: Checks::context
+      ) -> Array[AuthZenResource]
+      def search_actions: (
+        subject subject,
+        resource resource,
+        ?context: Checks::context
+      ) -> Array[String]
+
+      private
+
+      def subject_json: (untyped subject) -> Hash[String, json]
+      def action_json: (untyped action) -> Hash[String, json]
+      def resource_json: (untyped resource) -> Hash[String, json]
     end
   end
 end

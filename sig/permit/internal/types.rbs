@@ -39,7 +39,8 @@ module Permit
       def self.unexpected: (json json, String at) -> bot
       def self.kind: (untyped value) -> String
       def self.model: () { () -> untyped } -> Model
-      def self.list: [T] (_Type[T] item) -> List[T]
+      # An item that comes only from replies needs only `load`.
+      def self.list: [T] (_Loader[T] item) -> List[T]
       def self.map: [T] (_Type[T] values) -> Map[T]
       def self.nested: [T] (String name, _Loader[T] type) -> Nested[T]
       def self.rows: [T] (_Type[T] item) -> Rows[T]
@@ -100,9 +101,9 @@ module Permit
       end
 
       class List[T]
-        @item: _Type[T]
+        @item: untyped
 
-        def initialize: (_Type[T] item) -> void
+        def initialize: (_Loader[T] item) -> void
         def cast: (untyped value, String at) -> Array[T]
         def load: (json json, String at) -> Array[T]
         def dump: (Array[T] value) -> json
