@@ -39,6 +39,8 @@ module Permit
     class Connections
       include Quiet
 
+      type environment = Hash[String, String] | RBS::Unnamed::ENVClass
+
       IDLE: Integer
       MAX_BODY: Integer
       MAX_ERROR_BODY: Integer
@@ -48,7 +50,7 @@ module Permit
 
       @url: URI::Generic
       @store: OpenSSL::X509::Store?
-      @env: _Environment
+      @env: environment
       @mutex: Mutex
       @idle: Array[[Net::HTTP, Float]]
       @pid: Integer
@@ -56,7 +58,7 @@ module Permit
 
       def self.loopback?: (String host) -> bool
 
-      def initialize: (URI::Generic url, ?store: OpenSSL::X509::Store?, ?env: untyped) -> void
+      def initialize: (URI::Generic url, ?store: OpenSSL::X509::Store?, ?env: environment) -> void
       def exchange: (Request request, Deadline deadline) -> Reply
       def close: () -> void
 

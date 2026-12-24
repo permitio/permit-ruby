@@ -200,16 +200,14 @@ module Permit
       end
 
       def failure(error, sent, deadline)
-        if error.is_a?(Timeout::Error)
-          # Net::HTTP also raises one if the system gave up, with time left.
-          return late(sent) if deadline.left < 0.1
-        elsif deadline.passed?
-          return late(sent)
+        # If the system gives up, Net::HTTP raises a Timeout::Error too, with time left.
+        if deadline.passed? || (error.is_a?(Timeout::Error) && deadline.left < 0.1)
+          late(sent)
         elsif error.is_a?(Net::HTTPClientException) && error.response.code == '407'
-          return NoReply.new(:proxy_password, arrived: false)
+          NoReply.new(:proxy_password, arrived: false)
+        else
+          NoReply.new(:lost, "#{error.class}: #{error.message}", arrived: sent)
         end
-
-        NoReply.new(:lost, "#{error.class}: #{error.message}", arrived: sent)
       end
 
       def late(sent) = NoReply.new(:timeout, arrived: sent)

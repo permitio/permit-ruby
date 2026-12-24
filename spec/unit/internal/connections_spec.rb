@@ -132,6 +132,12 @@ RSpec.describe 'Permit::Internal::Connections' do
         .to raise_no_reply(:lost, /\AErrno::ECONNREFUSED: /, arrived: false)
     end
 
+    it 'is also one that the system gives up while there is time left' do
+      allow(TCPSocket).to receive(:open).and_raise(Errno::ETIMEDOUT)
+
+      expect { send_one }.to raise_no_reply(:lost, /timed out/, arrived: false)
+    end
+
     ["no HTTP\r\n\r\n", "HTTP/1.1 200 OK\r\nContent-Length: some\r\n\r\n",
      "HTTP/1.1 200 OK\r\nno header\r\n\r\n",
      "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nsome\r\n"].each do |bytes|
