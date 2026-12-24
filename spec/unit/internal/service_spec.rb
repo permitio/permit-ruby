@@ -139,6 +139,37 @@ RSpec.describe 'Permit::Internal::Service' do
     end
   end
 
+  describe 'a wait for a result' do
+    # What `wait:` adds to the query of a call for which 0 has a meaning, and of one for which not.
+    def queries(wait)
+      server.always { [422, ''] }
+      error_of { permit.environments.get_copy_result('p', 'e', 'task', wait: wait) }
+      error_of { permit.policy_guards.associate_project('s', wait: wait, project_id: 'p') }
+      asked.last(2).map { |line| line[/\?.*/] }
+    end
+
+    it 'is sent in seconds' do
+      expect(queries(1.5)).to eq(['?wait=1.5'] * 2)
+      expect(queries(0)).to eq(['?wait=0', nil])
+      expect(queries(Permit::UNSET)).to eq([nil, nil])
+    end
+
+    it 'adds to the time limit of the call' do
+      server.stall(5)
+      environments = permit.with_timeout(0.1).environments
+
+      expect { environments.get_copy_result('p', 'e', 'task', wait: 0.2) }
+        .to raise_error(Permit::TimeoutError, / within 0\.3 s\./)
+    end
+
+    it 'is refused above a minute and below 0' do
+      expect { permit.environments.get_copy_result('p', 'e', 'task', wait: 61) }
+        .to refuse('wait is 61. Use 0 to 60 seconds.')
+      expect { permit.environments.get_copy_result('p', 'e', 'task', wait: -1) }
+        .to refuse('wait is -1. Use a number of seconds from 0.')
+    end
+  end
+
   it 'does not print what it holds' do
     expect(permit.users.inspect).to eq('#<Permit::Services::Users>')
   end
