@@ -1,0 +1,34 @@
+module Permit
+  module Internal
+    class Core
+      include Quiet
+
+      attr_reader config: Config
+      attr_reader api: Caller
+      attr_reader pdp: Caller
+      attr_reader facts: Facts
+
+      @endpoints: [Endpoint, Endpoint]
+      @scope: ScopeSource
+      @gate: Gate
+      @scoped: bool
+      @view: bool
+
+      def self.open: (Config config) -> Core
+      def self.endpoint: (Config config, URI::HTTP url, pdp: bool) -> Endpoint
+      def self.warn: (Config config, Endpoint api, Endpoint pdp) -> void
+
+      def initialize: (
+        Config config,
+        [Endpoint, Endpoint] endpoints,
+        ScopeSource scope,
+        Gate gate,
+        ?scoped: bool,
+        ?view: bool
+      ) -> void
+      def with_scope: (untyped project, untyped environment) -> Core
+      def with_timeout: (untyped seconds) -> Core
+      def close: () -> void
+    end
+  end
+end

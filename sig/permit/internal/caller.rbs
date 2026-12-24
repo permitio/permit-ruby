@@ -1,0 +1,67 @@
+module Permit
+  module Internal
+    # What a service calls: a Caller, or the Facts in front of two of them.
+    interface _Api
+      def one: [T] (Call call, _Loader[T] type) -> T
+      def with_status: [T] (Call call, _Loader[T] type) -> [T, Integer]
+      def none: (Call call) -> nil
+      def page: [T] (Call call, _Loader[T] item, Integer number, Integer? size) -> Page[T]
+      def check: (Call call) -> nil
+    end
+
+    class Caller
+      include Quiet
+
+      FIRST_WAIT: Float
+      LONGEST_ASKED: Integer
+      NOT_IN_TENANT: String
+      SCOPE: Hash[Symbol, String]
+
+      @config: Config
+      @endpoint: Endpoint
+      @scope: ScopeSource
+      @gate: Gate
+      @limit: Float
+
+      def initialize: (
+        Config config,
+        Endpoint endpoint,
+        ScopeSource scope,
+        Gate gate,
+        Float limit
+      ) -> void
+      def deadline: (?Integer | Float extra) -> Deadline
+      def one: [T] (Call call, _Loader[T] type, ?deadline: Deadline?) -> T
+      def with_status: [T] (Call call, _Loader[T] type) -> [T, Integer]
+      def none: (Call call) -> nil
+      def page: [T] (Call call, _Loader[T] item, Integer number, Integer? size) -> Page[T]
+      def own_scope: () -> Scope
+      def check: (Call call) -> nil
+
+      private
+
+      def limit: (Integer | Float extra) -> Float
+      def exchange: (Call call, ?Deadline? deadline) -> Reply
+      def target: (Call call, Hash[Symbol, String] scope) -> String
+      def scope_keys: (Call call, Deadline deadline) -> Hash[Symbol, String]
+      def scope: (Call call, Deadline deadline) -> Scope
+      def headers: (Call call) -> Hash[String, String]
+      def attempts: (Call call, Request request, Deadline deadline) -> Reply
+      def attempt: (
+        Route route,
+        Request request,
+        Deadline deadline,
+        Integer number
+      ) -> (Reply | NoReply)
+      def done?: (Call call, Reply reply, bool unclear) -> bool
+      def again?: (Route::resend rule, Reply | NoReply outcome, bool unclear) -> bool
+      def unclear?: (Reply | NoReply outcome) -> bool
+      def gone?: (Call call, Reply reply) -> bool
+      def wait_after: (Reply | NoReply outcome, Integer number) -> (Integer | Float)?
+      def failure: (Call call, Reply | NoReply outcome) -> Error
+      def failures: (Call call) -> Failures
+      def decode: [T] (Call call, Reply reply) { (json json) -> T } -> T
+      def count: (json json, String name) -> Integer?
+    end
+  end
+end

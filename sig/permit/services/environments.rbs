@@ -1,0 +1,52 @@
+module Permit
+  module Services
+    class Environments < Internal::Service
+      def copy: (
+        String | Symbol project,
+        String | Symbol environment,
+        ?Models::EnvironmentCopy | Internal::hash | Internal::Unset copy,
+        **untyped fields
+      ) -> Models::EnvironmentRead
+      def create: (
+        String | Symbol project,
+        ?Models::EnvironmentCreate | Internal::hash | Internal::Unset environment,
+        **untyped fields
+      ) -> Models::EnvironmentRead
+      def delete: (String | Symbol project, String | Symbol environment) -> nil
+      def get: (String | Symbol project, String | Symbol environment) -> Models::EnvironmentRead
+      def get_copy_result: (
+        String | Symbol project,
+        String | Symbol environment,
+        String | Symbol task_id,
+        ?wait: Numeric | Internal::Unset
+      ) -> Models::TaskResultEnvironmentRead
+      def list: (
+        String | Symbol project,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::EnvironmentRead]
+      def all: (
+        String | Symbol project,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::EnvironmentRead]
+      def start_copy: (
+        String | Symbol project,
+        String | Symbol environment,
+        ?Models::EnvironmentCopy | Internal::hash | Internal::Unset copy,
+        ?wait: Numeric | Internal::Unset,
+        **untyped fields
+      ) -> Models::TaskResultEnvironmentRead
+      def stats: (
+        String | Symbol project,
+        String | Symbol environment
+      ) -> Models::EnvironmentWithStatistics
+      def update: (
+        String | Symbol project,
+        String | Symbol environment,
+        ?Models::EnvironmentUpdate | Internal::hash | Internal::Unset changes,
+        **untyped fields
+      ) -> Models::EnvironmentRead
+    end
+  end
+end

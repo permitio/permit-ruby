@@ -1,0 +1,4 @@
+module Permit
+  module Checks
+  end
+end

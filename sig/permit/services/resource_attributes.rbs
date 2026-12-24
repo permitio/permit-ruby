@@ -1,0 +1,32 @@
+module Permit
+  module Services
+    class ResourceAttributes < Internal::Service
+      def create: (
+        String | Symbol resource,
+        ?Models::ResourceAttributeCreate | Internal::hash | Internal::Unset attribute,
+        **untyped fields
+      ) -> Models::ResourceAttributeRead
+      def delete: (String | Symbol resource, String | Symbol attribute) -> nil
+      def get: (
+        String | Symbol resource,
+        String | Symbol attribute
+      ) -> Models::ResourceAttributeRead
+      def list: (
+        String | Symbol resource,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::ResourceAttributeRead]
+      def all: (
+        String | Symbol resource,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::ResourceAttributeRead]
+      def update: (
+        String | Symbol resource,
+        String | Symbol attribute,
+        ?Models::ResourceAttributeUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::ResourceAttributeRead
+    end
+  end
+end

@@ -1,0 +1,36 @@
+module Permit
+  module Internal
+    class Redactor
+      include Quiet
+
+      HIDDEN: String
+      CUT: String
+      MAX_TEXT: Integer
+      MAX_JSON: Integer
+      MAX_DEPTH: Integer
+      MIN_SECRET: Integer
+      KEY: Regexp
+      AUTHORIZATION: Regexp
+      AUTHORIZATION_NAME: Regexp
+      LINE_BREAKS: Regexp
+
+      @secrets: Regexp?
+
+      def self.long: (Array[String] secrets) -> Array[String]
+
+      def initialize: (Array[String] secrets) -> void
+      def clean: (String text) -> String
+      def clean_json: (json value) -> json
+
+      private
+
+      def one_line: (String text) -> String
+      def redact: (String text) -> String
+      def pattern: (Array[String] secrets) -> Regexp?
+      def copy: (json value, Integer depth, Array[Integer] left) -> json
+      def number: (Integer | Float value) -> json
+      def object: (Hash[String, json] members, Integer depth, Array[Integer] left) -> json
+      def list: (Array[json] items, Integer depth, Array[Integer] left) -> json
+    end
+  end
+end

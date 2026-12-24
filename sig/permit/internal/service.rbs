@@ -1,0 +1,64 @@
+module Permit
+  module Internal
+    # A class of models, as a service names it.
+    interface _Maker[out T]
+      def from: (untyped value, String at) -> T
+    end
+
+    class Service
+      include Quiet
+
+      Call: singleton(Internal::Call)
+      Filters: singleton(Internal::Filters)
+      Routes: singleton(Internal::Routes)
+      Types: singleton(Internal::Types)
+      MAX_WAIT: Integer
+
+      @api: untyped
+
+      def initialize: (_Api api) -> void
+
+      private
+
+      def one: [T] (Route route, _Loader[T] type, **untyped parts) -> T
+      def none: (Route route, **untyped parts) -> nil
+      def page: [T] (
+        Route route,
+        _Loader[T] item,
+        untyped number,
+        untyped size,
+        **untyped parts
+      ) -> Page[T]
+      def pages: [T] (
+        Route route,
+        _Loader[T] item,
+        untyped number,
+        untyped size,
+        **untyped parts
+      ) -> Pages[T]
+      def listed: (
+        Route route,
+        ?filters: Hash[Symbol, untyped],
+        ?attributes: untyped,
+        **untyped parts
+      ) -> Internal::Call
+      def first: (untyped number) -> Integer
+      def body: [T < Model] (
+        _Maker[T] model,
+        untyped value,
+        Hash[Symbol, untyped] fields,
+        String name
+      ) -> Hash[String, json]
+      def made: [T < Model] (
+        _Maker[T] model,
+        untyped value,
+        Hash[Symbol, untyped] fields,
+        String name
+      ) -> T
+      def bodies: [T < Model] (_Maker[T] model, untyped values, String name) -> Array[json]
+      def texts: (untyped values, String name) -> Array[String]
+      def token: (untyped value) -> Secret
+      def waiting: (untyped wait, ?zero: bool) -> Hash[Symbol, untyped]
+    end
+  end
+end

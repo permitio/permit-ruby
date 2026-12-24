@@ -1,0 +1,44 @@
+module Permit
+  module Services
+    class Roles < Internal::Service
+      def ancestors: (String | Symbol role) -> Array[Models::RoleRead]
+      def assign_permissions: (
+        String | Symbol role,
+        Array[String | Symbol] permissions
+      ) -> Models::RoleRead
+      def bulk_replace: (
+        Array[Models::RoleCreateBulk | Internal::hash] roles
+      ) -> Models::RoleCreateBulkOperationResult
+      def create: (
+        ?Models::RoleCreate | Internal::hash | Internal::Unset role,
+        **untyped fields
+      ) -> Models::RoleRead
+      def delete: (String | Symbol role) -> nil
+      def descendants: (String | Symbol role) -> Array[Models::RoleRead]
+      def get: (String | Symbol role) -> Models::RoleRead
+      def list: (
+        ?attributes: Internal::hash | Internal::Unset,
+        ?include_total_count: bool,
+        ?search: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::RoleRead]
+      def all: (
+        ?attributes: Internal::hash | Internal::Unset,
+        ?include_total_count: bool,
+        ?search: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::RoleRead]
+      def remove_permissions: (
+        String | Symbol role,
+        Array[String | Symbol] permissions
+      ) -> Models::RoleRead
+      def update: (
+        String | Symbol role,
+        ?Models::RoleUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::RoleRead
+    end
+  end
+end

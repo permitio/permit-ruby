@@ -1,0 +1,9 @@
+module Permit
+  module Services
+    class AuthZen < Internal::Service
+      @config: Internal::Config
+
+      def initialize: (Internal::Caller api, Internal::Config config) -> void
+    end
+  end
+end

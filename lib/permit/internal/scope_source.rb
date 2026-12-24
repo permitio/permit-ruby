@@ -1,0 +1,95 @@
+# frozen_string_literal: true
+
+require_relative 'quiet'
+
+module Permit
+  module Internal
+    # The {Scope} of a client: that of its settings, or that of its API key. The API is asked for it
+    # once, whatever the number of threads. A failed lookup is not kept.
+    class ScopeSource
+      include Quiet
+
+      # A lookup that other threads can wait for.
+      class Lookup
+        attr_accessor :done, :error
+      end
+
+      # What says something about the API key, and not about the thread that asked.
+      SHARED = [ApiError, UnexpectedResponseError].freeze
+
+      def initialize(fixed = nil)
+        @found = fixed
+        @mutex = Mutex.new
+        @changed = ConditionVariable.new
+        @running = nil #: Lookup?
+        @pid = Process.pid
+      end
+
+      # Returns the scope. The block asks the API, and runs in one thread at a time. The threads
+      # that wait for it get its result, or a copy of its error. If it told them nothing, such as
+      # after a timeout, the next of them asks. Returns nil if the time of the caller is over while
+      # another thread asks.
+      def get(deadline, &)
+        until @found
+          mine = Lookup.new
+          begin
+            running = join(mine)
+            return run(mine, &) if running.equal?(mine)
+            return unless wait(running, deadline)
+
+            error = running.error
+            raise error.dup, cause: nil if error
+          ensure # Also after Thread#kill, or the others would wait for nothing.
+            finish(mine)
+          end
+        end
+        @found
+      end
+
+      private
+
+      # Returns the running lookup, which is this one if there was none.
+      def join(lookup)
+        @mutex.synchronize do
+          forget_after_fork
+          @running ||= lookup
+        end
+      end
+
+      def run(lookup)
+        @found = yield
+      rescue *SHARED => e
+        lookup.error = e
+        raise
+      end
+
+      def finish(lookup)
+        @mutex.synchronize do
+          next unless @running.equal?(lookup)
+
+          lookup.done = true
+          @running = nil
+          @changed.broadcast
+        end
+      end
+
+      # Returns whether the lookup ended in time.
+      def wait(lookup, deadline)
+        @mutex.synchronize do
+          until lookup.done || (left = deadline.left) <= 0
+            @changed.wait(@mutex, left)
+          end
+          lookup.done
+        end
+      end
+
+      # The thread that asks is in the parent process.
+      def forget_after_fork
+        return if @pid == Process.pid
+
+        @running = nil
+        @pid = Process.pid
+      end
+    end
+  end
+end

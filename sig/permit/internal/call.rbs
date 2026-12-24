@@ -1,0 +1,44 @@
+module Permit
+  module Internal
+    # What a caller can give for an object.
+    type hash = Hash[String | Symbol, untyped]
+
+    class Call < Data
+      include Quiet
+
+      attr_reader route: Route
+      attr_reader keys: Hash[Symbol, untyped]
+      attr_reader query: Filters::query
+      attr_reader body: json
+      attr_reader headers: Hash[String, String]
+      attr_reader secrets: Array[String]
+      attr_reader possible_secrets: Array[String]
+      attr_reader bearer: Secret?
+      attr_reader extra_time: Integer | Float
+
+      def self.new: (
+        route: Route,
+        ?keys: Hash[Symbol, untyped],
+        ?query: Filters::query,
+        ?body: json,
+        ?headers: Hash[String, String],
+        ?secrets: Array[String],
+        ?possible_secrets: Array[String],
+        ?bearer: Secret?,
+        ?extra_time: Integer | Float
+      ) -> Call
+      def initialize: (
+        route: Route,
+        ?keys: Hash[Symbol, untyped],
+        ?query: Filters::query,
+        ?body: json,
+        ?headers: Hash[String, String],
+        ?secrets: Array[String],
+        ?possible_secrets: Array[String],
+        ?bearer: Secret?,
+        ?extra_time: Integer | Float
+      ) -> void
+      def with: (**untyped changes) -> Call
+    end
+  end
+end

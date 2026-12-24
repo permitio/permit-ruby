@@ -1,0 +1,41 @@
+module Permit
+  module Internal
+    class Wait < Data
+      attr_reader seconds: Float
+      attr_reader policy: String?
+      attr_reader demanded: bool
+
+      def self.new: (seconds: Float, policy: String?, demanded: bool) -> Wait
+      def self.of: (untyped seconds, untyped policy, name: String, ?demanded: bool) -> Wait
+      def headers: () -> Hash[String, String]
+    end
+
+    class Facts
+      include Quiet
+
+      attr_reader api: Caller
+
+      @pdp: Caller?
+      @scoped: bool
+      @wait: Wait?
+
+      def initialize: (Caller api, Caller? pdp, ?scoped: bool, ?wait: Wait?) -> void
+      def one: [T] (Call call, _Loader[T] type) -> T
+      def with_status: [T] (Call call, _Loader[T] type) -> [T, Integer]
+      def none: (Call call) -> nil
+      def page: [T] (Call call, _Loader[T] item, Integer number, Integer? size) -> Page[T]
+      def check: (Call call) -> nil
+      def waiting: (untyped seconds, untyped policy) -> Facts
+
+      private
+
+      def target: () -> Caller
+      def turned: (Call call) -> Call
+      def refuse: (Route route) -> void
+    end
+
+    module WaitsForSync : Service
+      def wait_for_sync: (Numeric seconds, ?policy: (String | Symbol)?) -> instance
+    end
+  end
+end

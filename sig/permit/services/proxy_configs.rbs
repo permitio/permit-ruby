@@ -1,0 +1,32 @@
+module Permit
+  module Services
+    class ProxyConfigs < Internal::Service
+      def create: (
+        ?Models::ProxyConfigCreate | Internal::hash | Internal::Unset proxy_config,
+        **untyped fields
+      ) -> Models::ProxyConfigRead
+      def delete: (String | Symbol proxy_config) -> nil
+      def get: (String | Symbol proxy_config) -> Models::ProxyConfigRead
+      def list: (?page: Integer, ?per_page: Integer?) -> Page[Models::ProxyConfigRead]
+      def all: (?page: Integer, ?per_page: Integer?) -> Pages[Models::ProxyConfigRead]
+      def update: (
+        String | Symbol proxy_config,
+        ?Models::ProxyConfigUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::ProxyConfigRead
+
+      private
+
+      def save: (
+        Internal::Route route,
+        Models::ProxyConfigCreate | Models::ProxyConfigUpdate config,
+        **untyped parts
+      ) -> Models::ProxyConfigRead
+      def refuse_unknown: (Models::ProxyConfigCreate config) -> void
+      def with_mechanism: (
+        Models::ProxyConfigCreate | Models::ProxyConfigUpdate config
+      ) -> (Models::ProxyConfigCreate | Models::ProxyConfigUpdate)
+      def credentials: (untyped secret) -> Array[String]
+    end
+  end
+end
