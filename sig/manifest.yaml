@@ -1,0 +1,10 @@
+# The libraries of Ruby that the types name. `rbs collection` reads this file in an application, and
+# the Steepfile and the Rakefile read it here.
+dependencies:
+  - name: ipaddr
+  - name: json
+  - name: net-http
+  - name: openssl
+  - name: time
+  - name: timeout
+  - name: uri

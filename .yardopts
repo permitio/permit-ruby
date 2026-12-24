@@ -1,0 +1,10 @@
+--title "Permit.io SDK for Ruby"
+--markup markdown
+--no-private
+--hide-api private
+--fail-on-warning
+lib/**/*.rb
+-
+CHANGELOG.md
+MIGRATION.md
+LICENSE
