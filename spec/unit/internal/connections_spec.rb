@@ -103,14 +103,21 @@ RSpec.describe 'Permit::Internal::Connections' do
       expect { send_one(seconds: 30) }.to raise_no_reply(:too_large, arrived: true)
     end
 
-    it 'is cut after 1 MiB if it is an error' do
-      server.reply(500, "#{'x' * 1024 * 1024}y")
+    it 'can have a body of 1 MiB if it is an error' do
       server.reply(500, 'x' * 1024 * 1024)
       server.reply(200, 'next')
 
-      expect(Array.new(2) { send_one.body.bytesize }).to eq([1024 * 1024, 1024 * 1024])
+      expect([send_one.body.bytesize, send_one.body]).to eq([1024 * 1024, 'next'])
+      expect(server.requests.map(&:connection)).to eq([1, 1])
+    end
+
+    it 'is cut after 1 MiB if it is an error, and its connection is closed' do
+      server.reply(500, "#{'x' * 1024 * 1024}y")
+      server.reply(200, 'next')
+
+      expect(send_one.body).to eq('x' * 1024 * 1024)
+      wait_until { server.connected.zero? }
       expect(send_one.body).to eq('next')
-      expect(server.requests.map(&:connection)).to eq([1, 2, 2])
     end
   end
 
@@ -166,7 +173,7 @@ RSpec.describe 'Permit::Internal::Connections' do
     end
 
     it 'ends a head that comes one byte at a time' do
-      server.drip(head, every: 0.02)
+      server.drip(head, every: 0.1) # Each byte is in time, and all of them take 4 seconds.
 
       expect(send_in_vain(0.2)).to be_between(0.2, 2)
     end
@@ -187,6 +194,18 @@ RSpec.describe 'Permit::Internal::Connections' do
       end
 
       expect(send_in_vain(0.2)).to be_between(0.2, 2)
+    end
+
+    it 'can be longer than the limits that Net::HTTP has by itself' do
+      made = []
+      allow(Net::HTTP).to(receive(:new).and_wrap_original do |new, *args|
+        new.call(*args).tap { |http| made << http }
+      end)
+      server.reply(200)
+      send_one(seconds: 300)
+
+      expect(made.flat_map { |http| [http.open_timeout, http.read_timeout, http.write_timeout] })
+        .to match([be_within(1).of(300)] * 3)
     end
 
     it 'sends nothing if it is over' do
@@ -229,7 +248,7 @@ RSpec.describe 'Permit::Internal::Connections' do
       end
       server.reply(200, 'second')
       send_one
-      sleep(0.05)
+      wait_until { server.connected.zero? }
 
       expect(send_one('POST', '/', body: '{}').body).to eq('second')
       expect(server.requests.map(&:connection)).to eq([1, 2])
@@ -251,6 +270,21 @@ RSpec.describe 'Permit::Internal::Connections' do
       expect(server.requests.map(&:connection)).to eq([1, 2])
     end
 
+    it 'is replaced if bytes come after the reply was read' do
+      read, sent = Array.new(2) { Queue.new }
+      server.answer do |socket|
+        socket.write(StubServer.http(200, 'first'))
+        read.pop
+        sent << socket.write(StubServer.http(200, 'wrong'))
+      end
+      server.reply(200, 'second')
+
+      expect(send_one.body).to eq('first')
+      read << true
+      sent.pop
+      expect(send_one.body).to eq('second')
+    end
+
     it 'is replaced after 30 seconds without a request' do
       server.always { [200] }
       send_one
@@ -260,6 +294,7 @@ RSpec.describe 'Permit::Internal::Connections' do
       end
 
       expect(server.requests.map(&:connection)).to eq([1, 1, 1, 2])
+      wait_until { server.connected == 1 }
     end
 
     it 'is closed after 30 seconds also if a newer one serves the requests' do

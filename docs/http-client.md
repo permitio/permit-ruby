@@ -50,8 +50,9 @@ The client sends a request again only if that is safe for the operation:
 | `users.sync` | As the first row, and status 409 |
 | `api_keys.rotate_secret` | Never |
 
-- After one of these failures the server can still be at work on the first request. So the client
-  then also repeats after status 409, and a delete of one object that finds nothing succeeds.
+- After a status from 500, or a connection that was lost during a request, the server may have done
+  the work. So the operations of the first row are then also sent again after status 409, and a
+  delete of one object that finds nothing succeeds.
 - `max_retries` is the number of further requests. The default is 3, and 0 turns them off.
 - The client waits as long as a `Retry-After` header asks. If that is more than a minute, or more
   than the time that is left, the call raises the error at once.

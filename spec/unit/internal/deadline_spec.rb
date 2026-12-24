@@ -24,5 +24,7 @@ RSpec.describe 'Permit::Internal::Deadline' do
     allow(Time).to receive(:now).and_return(Time.now + 3600)
 
     expect(limit).not_to be_passed
+    expect(internal('Deadline').now)
+      .to be_within(1).of(Process.clock_gettime(Process::CLOCK_MONOTONIC))
   end
 end

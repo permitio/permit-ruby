@@ -194,6 +194,8 @@ module Permit
           message.body = request.body
         elsif METHODS_WITH_BODY.include?(request.http_method)
           message['Content-Length'] = '0'
+          # Else some versions of Net::HTTP would send an empty form, with its Content-Type.
+          message.define_singleton_method(:request_body_permitted?) { false }
         end
         message
       end
