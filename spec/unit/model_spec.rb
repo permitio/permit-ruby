@@ -118,9 +118,9 @@ RSpec.describe Permit::Model do
 
   describe 'an unknown field' do
     it 'raises, and the message lists the fields' do
-      expect { Models::Change.new(emial: 'a') }.to raise_error(
+      expect { Models::Change.new(mail: 'a') }.to raise_error(
         ArgumentError,
-        'Change has no field "emial". It has email, name, notes, attributes, object_key.'
+        'Change has no field "mail". It has email, name, notes, attributes, object_key.'
       )
     end
 
@@ -259,7 +259,7 @@ RSpec.describe Permit::Model do
 
     it 'has the rules of a new model' do
       expect { Models::Change.new.with(name: nil) }.to raise_error(ArgumentError, /is nil/)
-      expect { Models::Change.new.with(nmae: 'a') }.to raise_error(ArgumentError, /no field "nmae"/)
+      expect { Models::Change.new.with(age: 'a') }.to raise_error(ArgumentError, /no field "age"/)
     end
   end
 
