@@ -1,0 +1,390 @@
+# frozen_string_literal: true
+
+require 'pp'
+require_relative '../../support/subprocess'
+require_relative '../../support/transport'
+
+RSpec.describe 'Permit::Internal::Connections' do
+  include Subprocess
+  include_context 'with connections'
+
+  describe 'a request' do
+    it 'goes out as it is, and its reply comes back' do
+      server.reply(201, '{"key":"jane"}', headers: { 'X-Request-ID' => 'r-1' })
+
+      reply = send_one('POST', '/users?page=2', body: '{"é":1}',
+                                                headers: { 'Content-Type' => 'application/json' })
+
+      expect(reply).to have_attributes(status: 201, body: '{"key":"jane"}')
+      expect(reply.headers).to include('x-request-id' => 'r-1')
+      expect(server.requests.first).to have_attributes(
+        http_method: 'POST', target: '/users?page=2', body: '{"é":1}'.b,
+        headers: include('authorization' => 'Bearer a-hidden-key', 'content-length' => '8',
+                         'content-type' => 'application/json')
+      )
+    end
+
+    it 'has a length of 0 if a method with a body has none' do
+      server.always { [200] }
+      %w[GET DELETE POST PUT PATCH].each { |http_method| send_one(http_method) }
+
+      expect(server.requests.map { |request| request.headers['content-length'] })
+        .to eq([nil, nil, '0', '0', '0'])
+      expect(server.requests.map { |request| request.headers['content-type'] }.compact).to eq([])
+    end
+
+    it 'can have a body for a DELETE' do
+      server.reply(204)
+      send_one('DELETE', '/', body: '{}', headers: { 'Content-Type' => 'application/json' })
+
+      expect(server.requests.first).to have_attributes(
+        http_method: 'DELETE', body: '{}', headers: include('content-length' => '2')
+      )
+    end
+
+    it 'prints nothing of itself or its reply' do
+      server.reply(200, 'a-hidden-body')
+      sent = request
+      texts = [sent, send_one, connections].flat_map do |object|
+        [object.inspect, "#{object}", PP.pp([object], +'')]
+      end
+
+      expect(texts.join).not_to include('hidden')
+      expect(sent.inspect).to eq('#<Permit::Internal::Request>')
+    end
+  end
+
+  describe 'a reply' do
+    it 'can have any status, and a redirect is not followed' do
+      other = stub_server
+      [301, 307, 404, 407, 503].each do |status|
+        server.reply(status, 'text', headers: { 'Location' => other.url })
+
+        expect(send_one).to have_attributes(status: status, body: 'text')
+      end
+      expect(other.requests).to be_empty
+    end
+
+    it 'comes after a reply that is only information' do
+      server.answer do |socket|
+        socket.write("HTTP/1.1 103 Early Hints\r\n\r\n#{StubServer.http(200, 'ok')}")
+      end
+
+      expect(send_one).to have_attributes(status: 200, body: 'ok')
+    end
+
+    it 'can come in chunks' do
+      server.answer do |socket|
+        socket.write("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n2\r\nab\r\n1\r\nc\r\n" \
+                     "0\r\n\r\n")
+      end
+
+      expect(send_one.body).to eq('abc')
+    end
+
+    it 'is not unpacked' do
+      packed = Zlib.gzip('{}')
+      server.reply(200, packed, headers: { 'Content-Encoding' => 'gzip' })
+
+      expect(send_one.body).to eq(packed)
+    end
+
+    it 'can have a body of 64 MiB' do
+      server.reply(200, 'x' * (64 * 1024 * 1024))
+
+      expect(send_one(seconds: 30).body.bytesize).to eq(64 * 1024 * 1024)
+    end
+
+    it 'cannot be larger if it is a success' do
+      server.reply(200, 'x' * ((64 * 1024 * 1024) + 1))
+
+      expect { send_one(seconds: 30) }.to raise_no_reply(:too_large, arrived: true)
+    end
+
+    it 'is cut after 1 MiB if it is an error' do
+      server.reply(500, "#{'x' * 1024 * 1024}y")
+      server.reply(500, 'x' * 1024 * 1024)
+      server.reply(200, 'next')
+
+      expect(Array.new(2) { send_one.body.bytesize }).to eq([1024 * 1024, 1024 * 1024])
+      expect(send_one.body).to eq('next')
+      expect(server.requests.map(&:connection)).to eq([1, 2, 2])
+    end
+  end
+
+  describe 'a lost connection' do
+    %w[GET PUT DELETE POST].each do |http_method|
+      it "does not make it send a #{http_method} twice" do
+        server.drop
+        server.cut
+
+        2.times { expect { send_one(http_method) }.to raise_no_reply(:lost, arrived: true) }
+        expect(server.requests.size).to eq(2)
+      end
+    end
+
+    it 'says that nothing arrived if there was no connection' do
+      free = TCPServer.new('127.0.0.1', 0)
+      port = free.addr[1]
+      free.close
+
+      expect { send_one(on: connect("http://127.0.0.1:#{port}")) }
+        .to raise_no_reply(:lost, /\AErrno::ECONNREFUSED: /, arrived: false)
+    end
+
+    ["no HTTP\r\n\r\n", "HTTP/1.1 200 OK\r\nContent-Length: some\r\n\r\n",
+     "HTTP/1.1 200 OK\r\nno header\r\n\r\n",
+     "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nsome\r\n"].each do |bytes|
+      it "is also a reply such as #{bytes.inspect}" do
+        server.stall(0, bytes)
+
+        expect { send_one }.to raise_no_reply(:lost, arrived: true)
+      end
+    end
+  end
+
+  describe 'the time limit' do
+    let(:head) { "HTTP/1.1 200 OK\r\nContent-Length: 200\r\n\r\n" }
+
+    # Sends a request that the server does not answer in time. Returns the seconds that it took.
+    def send_in_vain(seconds)
+      seconds { expect { send_one(seconds: seconds) }.to raise_no_reply(:timeout, arrived: true) }
+    end
+
+    it 'ends a call without a reply' do
+      server.stall(5)
+
+      expect(send_in_vain(0.2)).to be_between(0.2, 2)
+    end
+
+    it 'ends a head that comes one byte at a time' do
+      server.drip(head, every: 0.02)
+
+      expect(send_in_vain(0.2)).to be_between(0.2, 2)
+    end
+
+    it 'ends a body that stops' do
+      server.stall(5, "#{head}{\"allow\"")
+
+      expect(send_in_vain(0.2)).to be_between(0.2, 2)
+    end
+
+    it 'ends a body that comes one byte at a time' do
+      server.answer do |socket|
+        socket.write(head)
+        200.times do
+          socket.write('x')
+          sleep(0.02)
+        end
+      end
+
+      expect(send_in_vain(0.2)).to be_between(0.2, 2)
+    end
+
+    it 'sends nothing if it is over' do
+      server.reply(200)
+      send_one
+
+      [0, -1].each do |seconds|
+        expect { send_one(seconds: seconds) }.to raise_no_reply(:timeout, arrived: false)
+      end
+      expect(server.requests.size).to eq(1)
+    end
+
+    it 'is that of the call, also on a connection from a call with less time' do
+      server.reply(200)
+      server.reply(200, 'late', delay: 0.5)
+      send_one(seconds: 0.3)
+
+      expect(send_one.body).to eq('late')
+      expect(server.requests.map(&:connection)).to eq([1, 1])
+    end
+  end
+
+  describe 'a connection' do
+    it 'serves one request after the other' do
+      server.always { |request| [200, request.target] }
+
+      expect(Array.new(3) { |number| send_one('GET', "/#{number}").body }).to eq(%w[/0 /1 /2])
+      expect(server.requests.map(&:connection)).to eq([1, 1, 1])
+    end
+
+    it 'is replaced if the server closed it, and the request is sent once' do
+      server.answer do |socket|
+        socket.write(StubServer.http(200, 'first'))
+        :close
+      end
+      server.reply(200, 'second')
+      send_one
+      sleep(0.05)
+
+      expect(send_one('POST', '/', body: '{}').body).to eq('second')
+      expect(server.requests.map(&:connection)).to eq([1, 2])
+    end
+
+    it 'is replaced if the server said that it closes it' do
+      server.reply(200, headers: { 'Connection' => 'close' })
+      server.reply(200)
+      2.times { send_one }
+
+      expect(server.requests.map(&:connection)).to eq([1, 2])
+    end
+
+    it 'is replaced if there are bytes behind the reply' do
+      server.extra(StubServer.http(200, 'wrong'), 'first')
+      server.reply(200, 'second')
+
+      expect(Array.new(2) { send_one.body }).to eq(%w[first second])
+      expect(server.requests.map(&:connection)).to eq([1, 2])
+    end
+
+    it 'is replaced after 30 seconds without a request' do
+      server.always { [200] }
+      send_one
+      [29, 58, 89].each do |later|
+        allow(internal('Deadline')).to receive(:now).and_wrap_original { |now| now.call + later }
+        send_one
+      end
+
+      expect(server.requests.map(&:connection)).to eq([1, 1, 1, 2])
+    end
+
+    it 'is closed after 30 seconds also if a newer one serves the requests' do
+      3.times { server.reply(200, delay: 0.1) }
+      server.always { [200] }
+      Array.new(3) { Thread.new { send_one } }.each(&:join)
+      expect(server.connected).to eq(3)
+      [20, 40].each do |later|
+        allow(internal('Deadline')).to receive(:now).and_wrap_original { |now| now.call + later }
+        send_one
+      end
+
+      wait_until { server.connected == 1 }
+    end
+  end
+
+  describe 'an application that ends a call' do
+    before do
+      server.reply(200, 'first', delay: 0.4)
+      server.reply(200, 'second')
+    end
+
+    # The replies to the next call, and to the call before it, came on two connections.
+    def next_reply
+      body = send_one.body
+      [body, server.requests.map(&:connection)]
+    end
+
+    it 'gets its own Timeout::Error' do
+      expect { Timeout.timeout(0.1) { send_one } }
+        .to raise_error(Timeout::Error, 'execution expired')
+      expect(next_reply).to eq(['second', [1, 2]])
+    end
+
+    it 'gets its own class, also if that is Timeout::Error' do
+      expect { Timeout.timeout(0.1, Timeout::Error, 'mine') { send_one } }
+        .to raise_error(Timeout::Error, 'mine')
+      expect(next_reply).to eq(['second', [1, 2]])
+    end
+
+    it 'can raise in the thread' do
+      thread = Thread.new { send_one }
+      thread.report_on_exception = false
+      wait_until { server.requests.any? }
+      thread.raise(KeyError, 'mine')
+
+      expect { thread.value }.to raise_error(KeyError, 'mine')
+      expect(next_reply).to eq(['second', [1, 2]])
+    end
+
+    it 'can kill the thread' do
+      thread = Thread.new { send_one }
+      wait_until { server.requests.any? }
+      thread.kill.join
+
+      expect(next_reply).to eq(['second', [1, 2]])
+    end
+  end
+
+  describe '#close' do
+    it 'ends idle connections, and refuses the next request' do
+      server.reply(200)
+      send_one
+      connections.close
+
+      wait_until { server.connected.zero? }
+      expect { send_one }.to raise_no_reply(:closed, arrived: false)
+      expect { connections.close }.not_to raise_error
+    end
+
+    it 'lets a running request get its reply, and closes its connection then' do
+      server.reply(200, 'late', delay: 0.2)
+      thread = Thread.new { send_one }
+      wait_until { server.requests.any? }
+      connections.close
+
+      expect(server.connected).to eq(1)
+      expect(thread.value.body).to eq('late')
+      wait_until { server.connected.zero? }
+    end
+  end
+
+  it 'gives each of 32 threads its own replies' do
+    server.always { |request| [200, request.target] }
+    wrong = Array.new(32) do |thread|
+      Thread.new do
+        Array.new(20) { |number| "/#{thread}-#{number}" }
+             .reject { |target| send_one('GET', target).body == target }
+      end
+    end
+
+    expect(wrong.flat_map(&:value)).to eq([])
+    expect(server.requests.map(&:connection).uniq.size).to be <= 32
+  end
+
+  it 'opens a connection of its own in a forked process, and leaves that of the parent alone' do
+    server.always { |request| [200, request.target] }
+    send_one
+    pid = fork do
+      own = send_one('GET', '/child').body == '/child'
+      connections.close
+      exit!(own ? 0 : 1)
+    end
+
+    expect(Process.wait2(pid).last).to be_success
+    expect(send_one('GET', '/parent').body).to eq('/parent')
+    expect(server.requests.map(&:connection)).to eq([1, 2, 1])
+  end
+
+  it 'works with WebMock, which replaces Net::HTTP in the tests of an application' do
+    output = run_ruby(<<~RUBY)
+      $VERBOSE = false # The warnings of WebMock are not ours.
+      require 'permit-sdk'
+      require 'permit/internal/connections'
+      require 'webmock'
+      include WebMock::API
+      WebMock.enable!
+      stub_request(:post, 'http://pdp.test/allowed').with(body: '{}').to_return(body: 'stubbed')
+      request = Permit.const_get('Internal::Request')
+                      .new(http_method: 'POST', target: '/allowed', headers: {}, body: '{}')
+      connections = Permit.const_get('Internal::Connections').new(URI('http://pdp.test'), env: {})
+      2.times do
+        reply = connections.exchange(request, Permit.const_get('Internal::Deadline').new(2))
+        puts reply.status, reply.body
+      end
+    RUBY
+
+    expect(output).to eq("200\nstubbed\n200\nstubbed\n")
+  end
+
+  describe '.loopback?' do
+    %w[localhost LOCALHOST localhost. pdp.localhost 127.0.0.1 127.8.9.1 ::1
+       ::ffff:127.0.0.1].each do |host|
+      it("knows #{host}") { expect(internal('Connections').loopback?(host)).to be(true) }
+    end
+
+    %w[api.permit.io localhost.test notlocalhost 128.0.0.1 0.0.0.0 ::2 127.test 1].each do |host|
+      it("does not take #{host}") { expect(internal('Connections').loopback?(host)).to be(false) }
+    end
+  end
+end

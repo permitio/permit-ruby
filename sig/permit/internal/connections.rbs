@@ -1,0 +1,82 @@
+module Permit
+  module Internal
+    class Request < Data
+      include Quiet
+
+      attr_reader http_method: String
+      attr_reader target: String
+      attr_reader headers: Hash[String, String]
+      attr_reader body: String?
+
+      def self.new: (
+        http_method: String,
+        target: String,
+        headers: Hash[String, String],
+        body: String?
+      ) -> Request
+    end
+
+    class Reply < Data
+      include Quiet
+
+      attr_reader status: Integer
+      attr_reader headers: Hash[String, String]
+      attr_reader body: String
+
+      def self.new: (status: Integer, headers: Hash[String, String], body: String) -> Reply
+    end
+
+    class NoReply < StandardError
+      type reason =
+        :lost | :timeout | :too_large | :closed | :proxy_password | :proxy_setting
+
+      attr_reader reason: reason
+      attr_reader arrived: bool
+
+      def initialize: (reason reason, ?String text, arrived: bool) -> void
+    end
+
+    class Connections
+      include Quiet
+
+      IDLE: Integer
+      MAX_BODY: Integer
+      MAX_ERROR_BODY: Integer
+      METHODS: Hash[String, singleton(Net::HTTPRequest)]
+      METHODS_WITH_BODY: Array[String]
+      LOST: Array[singleton(StandardError)]
+
+      @url: URI::Generic
+      @store: OpenSSL::X509::Store?
+      @env: _Environment
+      @mutex: Mutex
+      @idle: Array[[Net::HTTP, Float]]
+      @pid: Integer
+      @closed: bool
+
+      def self.loopback?: (String host) -> bool
+
+      def initialize: (URI::Generic url, ?store: OpenSSL::X509::Store?, ?env: untyped) -> void
+      def exchange: (Request request, Deadline deadline) -> Reply
+      def close: () -> void
+
+      private
+
+      def connect: () -> Net::HTTP
+      def proxy: () -> [String?, ?Integer?, ?String?, ?String?]
+      def limit: (Net::HTTP http, Deadline deadline) -> void
+      def receive: (Net::HTTP http, Request request, Deadline deadline) -> [Reply, bool]
+      def message: (Request request) -> Net::HTTPRequest
+      def cut?: (Net::HTTPResponse head, String body) -> bool
+      def reply: (Net::HTTPResponse head, String body) -> Reply
+      def failure: (StandardError error, bool sent, Deadline deadline) -> NoReply
+      def late: (bool sent) -> NoReply
+      def checkout: () -> Net::HTTP?
+      def take: () -> [Net::HTTP, Float]?
+      def checkin: (Net::HTTP http) -> void
+      def forget_after_fork: () -> void
+      def discard: (Net::HTTP? http) -> void
+      def quiet?: (Net::HTTP http) -> bool
+    end
+  end
+end

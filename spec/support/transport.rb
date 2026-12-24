@@ -1,0 +1,51 @@
+# frozen_string_literal: true
+
+require_relative '../../lib/permit/internal/connections'
+require_relative 'stub_server'
+
+# Sends requests through the connections of the SDK, without a client.
+RSpec.shared_context 'with connections' do
+  include_context 'with stub servers'
+
+  let(:server) { stub_server }
+  let(:connections) { connect(server.url) }
+
+  # The environment is empty, so a proxy of this machine changes nothing.
+  def connect(url, env: {}, **) = internal('Connections').new(URI(url), env: env, **)
+
+  def request(http_method = 'GET', target = '/', headers: {}, body: nil)
+    headers = { 'Authorization' => 'Bearer a-hidden-key', 'Accept-Encoding' => 'identity' }
+              .merge(headers)
+    internal('Request').new(http_method: http_method, target: target, headers: headers, body: body)
+  end
+
+  def within(seconds) = internal('Deadline').new(seconds)
+
+  # Sends one request, and returns its reply.
+  def send_one(http_method = 'GET', target = '/', on: connections, seconds: 5, **)
+    on.exchange(request(http_method, target, **), within(seconds))
+  end
+
+  def raise_no_reply(reason, text = //, arrived:)
+    raise_error(internal('NoReply'), text) do |error|
+      expect(error).to have_attributes(reason: reason, arrived: arrived, cause: nil)
+    end
+  end
+
+  # Waits until the block returns true. Fails if that takes long.
+  def wait_until
+    limit = within(2)
+    until yield
+      raise 'nothing changed' if limit.passed?
+
+      sleep(0.01)
+    end
+  end
+
+  # How many seconds the block takes.
+  def seconds
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    yield
+    Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+  end
+end
