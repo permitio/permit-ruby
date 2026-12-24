@@ -32,8 +32,8 @@ RSpec.describe 'Permit::Internal::Service' do
     it 'cannot be missing, wrong or nil' do
       expect { permit.users.create }.to refuse('user: missing keyword: :key')
       expect { permit.users.create(nil) }.to refuse(/\Auser is nil/)
-      expect { permit.users.create(key: 'jane', emial: 'x') }
-        .to refuse(/\Auser has no field "emial"/)
+      expect { permit.users.create(key: 'jane', mail: 'x') }
+        .to refuse(/\Auser has no field "mail"/)
     end
 
     it 'can be a list, whose errors name the place' do
@@ -53,7 +53,7 @@ RSpec.describe 'Permit::Internal::Service' do
 
       expect { list.list(tenant: nil) }.to refuse(/\Atenant is nil/)
       expect { list.list(user: []) }.to refuse(/\Auser is empty/)
-      expect { list.list(tenent: 'acme') }.to refuse('unknown keyword: :tenent')
+      expect { list.list(tenants: 'acme') }.to refuse('unknown keyword: :tenants')
       expect { permit.api_keys.list(project: nil) }.to refuse(/\Aproject is nil/)
     end
 

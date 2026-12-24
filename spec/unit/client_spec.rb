@@ -27,8 +27,8 @@ RSpec.describe Permit::Client do
   it 'refuses a wrong setting when it is made' do
     expect { described_class.new(api_key: 'a-key', max_retries: -1) }
       .to raise_error(ArgumentError, 'max_retries is -1. Use an Integer from 0.')
-    expect { described_class.new(api_key: 'a-key', timeuot: 1) }
-      .to raise_error(ArgumentError, 'unknown keyword: :timeuot')
+    expect { described_class.new(api_key: 'a-key', time_out: 1) }
+      .to raise_error(ArgumentError, 'unknown keyword: :time_out')
   end
 
   it 'has a method for each service, whose class has the same name' do
