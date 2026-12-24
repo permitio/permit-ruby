@@ -83,11 +83,20 @@ module Permit
           text = clean(value).freeze
           left[0] -= text.length
           text
-        when Integer, Float then redact(value.to_s) == value.to_s ? value : HIDDEN
+        when Integer, Float then number(value, left)
         when Hash then depth == MAX_DEPTH ? CUT : object(value, depth + 1, left)
         when Array then depth == MAX_DEPTH ? CUT : list(value, depth + 1, left)
         else value
         end
+      end
+
+      def number(value, left)
+        text = value.to_s
+        left[0] -= text.length
+        # The text of 1234567 * 10**20 is 1.234567e+26, which would hide the digits.
+        mantissa, exponent = text.split('e')
+        digits = mantissa.to_s.delete('.').ljust(exponent.to_i + 1, '0')
+        [text, digits].all? { |form| redact(form) == form } ? value : HIDDEN
       end
 
       def object(members, depth, left)

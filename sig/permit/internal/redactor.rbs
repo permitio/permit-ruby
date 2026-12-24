@@ -28,7 +28,7 @@ module Permit
       def redact: (String text) -> String
       def pattern: (Array[String] secrets) -> Regexp?
       def copy: (json value, Integer depth, Array[Integer] left) -> json
-      def number: (Integer | Float value) -> json
+      def number: (Integer | Float value, Array[Integer] left) -> json
       def object: (Hash[String, json] members, Integer depth, Array[Integer] left) -> json
       def list: (Array[json] items, Integer depth, Array[Integer] left) -> json
     end
