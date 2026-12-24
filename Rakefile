@@ -21,7 +21,11 @@ task :doc do
   abort report unless report.include?('100.00% documented')
 end
 
-desc 'Check the spec kit'
-task(:kit) { sh 'python3', '-B', 'api-specs/kit.py', 'check' }
+desc 'Check the spec kit and its emitter, and that the generated files are current'
+task :kit do
+  sh 'python3', '-B', 'api-specs/kit.py', 'check'
+  sh 'python3', '-B', '-m', 'unittest', 'discover', '-s', 'api-specs/emitter_tests', '-t', 'api-specs'
+  sh 'python3', '-B', 'api-specs/kit.py', 'models', '--check'
+end
 
 task default: %i[rubocop types kit spec doc]

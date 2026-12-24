@@ -29,11 +29,11 @@ repos:
         pass_filenames: false
         files: ^lib/|^(Rakefile|\.yardopts)$|^[^/]+\.md$
       - id: spec-kit
-        name: Check the spec kit
-        entry: python3 -B api-specs/kit.py check
+        name: Check the spec kit and the generated files
+        entry: bundle exec rake kit
         language: system
         pass_filenames: false
-        files: ^api-specs/
+        files: ^(api-specs|lib/permit/generated|sig/permit/generated)/|^Rakefile$
       - id: workflow-scripts
         name: Check workflow scripts
         entry: pnpm run check
