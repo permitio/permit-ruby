@@ -1,15 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { Finding } from '#ci/pnpm-audit.ts';
-import { InputError } from '#ci/slack.ts';
+import { InputError } from '#ci/input-error.ts';
 
-const levels = {
-  critical: 'critical',
-  high: 'high',
-  medium: 'moderate',
-  low: 'low',
-  none: 'info',
-  unknown: 'unknown',
-} as const;
+const levels = new Set(['critical', 'high', 'medium', 'low', 'none', 'unknown']);
 
 function object(value: unknown): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
@@ -33,22 +25,22 @@ function reducedResult(value: unknown) {
   }
   const { id, criticality } = object(entry['advisory']);
   const level = criticality === null ? 'unknown' : text(criticality);
-  if (!Object.hasOwn(levels, level)) throw new InputError('Unknown gem advisory criticality.');
+  if (!levels.has(level)) throw new InputError('Unknown gem advisory criticality.');
   return {
     type: 'unpatched_gem',
     gem: { name: text(object(entry['gem'])['name']) },
-    advisory: { id: text(id), criticality: level as keyof typeof levels },
+    advisory: { id: text(id), criticality: level },
   } as const;
 }
 
 /** Omit raw advisory descriptions and source URIs before archiving a report. */
-export function reduceReport(value: unknown, status?: number) {
+export function reduceReport(value: unknown, status: number) {
   const report = object(value);
   const { version, created_at: created, results } = report;
   if ('error' in report || !Array.isArray(results)) {
     throw new InputError('Missing results from bundler-audit.');
   }
-  if (status !== undefined && status !== (results.length === 0 ? 0 : 1)) {
+  if (status !== (results.length === 0 ? 0 : 1)) {
     throw new InputError('The bundler-audit exit code disagrees with the report.');
   }
   return {
@@ -56,17 +48,6 @@ export function reduceReport(value: unknown, status?: number) {
     created_at: text(created),
     results: results.map((result) => reducedResult(result)),
   };
-}
-
-/** Map scanner criticality to the weekly report levels. Never expose a source URL. */
-export function parseRuby(value: unknown, status?: number): Finding[] {
-  return reduceReport(value, status).results.map((entry) => {
-    if (entry.type === 'insecure_source') {
-      return { name: 'Gemfile.lock', id: 'insecure_source', severity: 'high' };
-    }
-    const { id, criticality } = entry.advisory;
-    return { name: entry.gem.name, id, severity: levels[criticality] };
-  });
 }
 
 if (import.meta.main) {

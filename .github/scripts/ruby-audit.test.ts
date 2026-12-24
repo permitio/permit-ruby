@@ -4,36 +4,43 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { parseRuby, reduceReport } from '#ci/ruby-audit.ts';
-import { InputError } from '#ci/slack.ts';
+import { InputError } from '#ci/input-error.ts';
+import { reduceReport } from '#ci/ruby-audit.ts';
 
 const clean = { version: '0.9.3', created_at: '2026-03-01 11:22:33 UTC', results: [] };
 const gem = { name: 'example', version: '0.0.1' };
 const advisory = { id: 'CVE-2026-1111', description: 'omitted from report' };
 
 test('an empty scan needs valid metadata and a successful exit code', () => {
-  assert.deepEqual(parseRuby(clean, 0), []);
+  assert.deepEqual(reduceReport(clean, 0), clean);
   for (const report of [null, {}, { ...clean, error: 'offline' }, { ...clean, results: null }]) {
-    assert.throws(() => parseRuby(report), InputError);
+    assert.throws(() => reduceReport(report, 0), InputError);
   }
-  assert.throws(() => parseRuby(clean, 1), InputError);
+  assert.throws(() => reduceReport(clean, 1), InputError);
 });
 
-for (const [criticality, severity] of [
+for (const [criticality, level] of [
   [null, 'unknown'],
-  ['none', 'info'],
+  ['none', 'none'],
   ['low', 'low'],
-  ['medium', 'moderate'],
+  ['medium', 'medium'],
   ['high', 'high'],
   ['critical', 'critical'],
 ] as const) {
-  test(`preserves ${severity} findings without archiving the full advisory`, () => {
+  test(`preserves ${level} findings without archiving the full advisory`, () => {
     const result = { type: 'unpatched_gem', gem, advisory: { ...advisory, criticality } };
     const raw = { ...clean, results: [result] };
-    const reduced = reduceReport(raw, 1);
-    assert.doesNotMatch(JSON.stringify(reduced), /omitted/u);
-    assert.deepEqual(parseRuby(reduced), [{ name: 'example', id: advisory.id, severity }]);
-    assert.throws(() => parseRuby(raw, 0), InputError);
+    assert.deepEqual(reduceReport(raw, 1), {
+      ...clean,
+      results: [
+        {
+          type: 'unpatched_gem',
+          gem: { name: gem.name },
+          advisory: { id: advisory.id, criticality: level },
+        },
+      ],
+    });
+    assert.throws(() => reduceReport(raw, 0), InputError);
   });
 }
 
@@ -42,24 +49,23 @@ test('an insecure source is flagged without exposing the source URL', () => {
     ...clean,
     results: [{ type: 'insecure_source', source: 'http://private.example.invalid' }],
   };
-  const report = reduceReport(raw, 1);
-  assert.doesNotMatch(JSON.stringify(report), /private/u);
-  assert.deepEqual(parseRuby(report), [
-    { name: 'Gemfile.lock', id: 'insecure_source', severity: 'high' },
-  ]);
+  assert.deepEqual(reduceReport(raw, 1), { ...clean, results: [{ type: 'insecure_source' }] });
 });
 
 test('rejects unknown results and partial gem findings', () => {
-  const partial = { type: 'unpatched_gem', gem, advisory };
-  for (const result of [
+  const complete = { type: 'unpatched_gem', gem, advisory: { ...advisory, criticality: 'low' } };
+  const results: unknown[] = [
     null,
     { type: 'other' },
-    partial,
-    { ...partial, advisory: { ...advisory, criticality: 'unexpected' } },
-    { ...partial, advisory: { criticality: 'low' } },
-    { ...partial, advisory: { ...advisory, criticality: 'low' }, gem: {} },
-  ]) {
-    assert.throws(() => parseRuby({ ...clean, results: [result] }), InputError);
+    { ...complete, advisory },
+    { ...complete, gem: {} },
+  ];
+  for (const change of [{ criticality: 'unexpected' }, { id: undefined }]) {
+    results.push({ ...complete, advisory: { ...complete.advisory, ...change } });
+  }
+  assert.doesNotThrow(() => reduceReport({ ...clean, results: [complete] }, 1));
+  for (const result of results) {
+    assert.throws(() => reduceReport({ ...clean, results: [result] }, 1), InputError);
   }
 });
 

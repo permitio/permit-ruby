@@ -29,5 +29,6 @@ node_modules/.bin/prek run --all-files
 - Never turn a failed permission check into an allow. Keep clients' credentials isolated.
   Avoid logging authorization headers, user input or session data.
 - Match the Ruby floor in the gemspec. Preserve Bundler checksums and use the locked tools.
-- Test notification changes offline. Keep webhook values and generated previews out of Git.
+- Test notification changes with `dry-run: true` of the shared Slack action, without a post to
+  Slack. Keep webhook values out of Git.
 - Leave releases and registry configuration to maintainers.
