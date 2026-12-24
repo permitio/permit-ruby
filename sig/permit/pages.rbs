@@ -1,0 +1,12 @@
+module Permit
+  class Pages[out T]
+    include Enumerable[T]
+
+    @first: Integer
+    @load: ^(Integer number) -> Page[T]
+
+    def initialize: (Integer first) { (Integer number) -> Page[T] } -> void
+    def each: () { (T item) -> void } -> self
+            | () -> Enumerator[T, untyped]
+  end
+end

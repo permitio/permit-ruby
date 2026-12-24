@@ -1,0 +1,154 @@
+module Permit
+  module Internal
+    # A type of a field or a filter. T is the class of its values in Ruby.
+    interface _Type[out T]
+      def cast: (untyped value, String at) -> T
+      def load: (json json, String at) -> T
+      def dump: (untyped value) -> json
+    end
+
+    # What only a reply has.
+    interface _Loader[out T]
+      def load: (json json, String at) -> T
+    end
+
+    module Types
+      BLANK: Regexp
+      TEXT: Text
+      ENUM: Enum
+      INTEGER: Whole
+      BOOLEAN: Flag
+      TIME: Instant
+      ANY: Any
+      STORED: Any
+      LIST: List[String]
+      HEADERS: Map[String]
+      TEXTS: Texts
+      SECRET: Credential
+      PROXY_SECRET: ProxyCredential
+
+      def self.text: (untyped value, String at) -> String
+      def self.members: (Hash[untyped, untyped] hash, String at) -> Hash[String, untyped]
+      def self.refuse: (String value, Array[Symbol] rules, String at) -> String
+                     | (Array[String] value, Array[Symbol] rules, String at) -> Array[String]
+      def self.expect: (untyped json, singleton(String) type, String at) -> String
+                     | (untyped json, singleton(Integer) type, String at) -> Integer
+                     | (untyped json, singleton(Array) type, String at) -> Array[json]
+                     | (untyped json, singleton(Hash) type, String at) -> Hash[String, json]
+      def self.unexpected: (json json, String at) -> bot
+      def self.kind: (untyped value) -> String
+      def self.model: () { () -> untyped } -> Model
+      def self.list: [T] (_Type[T] item) -> List[T]
+      def self.map: [T] (_Type[T] values) -> Map[T]
+      def self.nested: [T] (String name, _Loader[T] type) -> Nested[T]
+      def self.rows: [T] (_Type[T] item) -> Rows[T]
+      def self.problem: (Symbol rule, Array[String] texts) -> String?
+
+      class Text
+        def cast: (untyped value, String at) -> String
+        def load: (json json, String at) -> String
+        def dump: (String value) -> json
+      end
+
+      class Enum < Text
+      end
+
+      class Whole
+        def cast: (untyped value, String at) -> Integer
+        def load: (json json, String at) -> Integer
+        def dump: (Integer value) -> json
+      end
+
+      class Flag
+        def cast: (untyped value, String at) -> bool
+        def load: (json json, String at) -> bool
+        def dump: (bool value) -> json
+      end
+
+      class Instant
+        ZONE: Regexp
+
+        def cast: (untyped value, String at) -> Time
+        def load: (json json, String at) -> Time
+        def dump: (Time value) -> json
+      end
+
+      class Any
+        MAX_DEPTH: Integer
+        STORED: Range[Integer]
+
+        @stored: bool
+
+        def initialize: (stored: bool) -> void
+        def cast: (untyped value, String at, ?Integer depth) -> json
+        def load: (json json, String at) -> json
+        def dump: (json value) -> json
+
+        private
+
+        def number: (Integer | Float value, String at) -> json
+      end
+
+      class Map[T]
+        @values: _Type[T]
+
+        def initialize: (_Type[T] values) -> void
+        def cast: (untyped value, String at) -> Hash[String, T]
+        def load: (json json, String at) -> Hash[String, T]
+        def dump: (Hash[String, T] value) -> json
+      end
+
+      class List[T]
+        @item: _Type[T]
+
+        def initialize: (_Type[T] item) -> void
+        def cast: (untyped value, String at) -> Array[T]
+        def load: (json json, String at) -> Array[T]
+        def dump: (Array[T] value) -> json
+      end
+
+      class Texts
+        def cast: (untyped value, String at) -> Array[String]
+        def load: (json json, String at) -> Array[String]
+        def dump: (Array[String] value) -> json
+      end
+
+      class Model
+        @model: ^() -> untyped
+
+        def initialize: () { () -> untyped } -> void
+        def cast: (untyped value, String at) -> untyped
+        def load: (json json, String at) -> untyped
+        def dump: (Permit::Model value) -> json
+      end
+
+      class Nested[T]
+        @name: String
+        @type: _Loader[T]
+
+        def initialize: (String name, _Loader[T] type) -> void
+        def load: (json json, String at) -> T
+      end
+
+      class Rows[T]
+        @list: List[T]
+        @page: Nested[Array[T]]
+
+        def initialize: (_Type[T] item) -> void
+        def load: (json json, String at) -> Array[T]
+      end
+
+      class Credential
+        def cast: (untyped value, String at) -> Secret
+        def load: (json json, String at) -> Secret
+        def dump: (Secret value) -> json
+      end
+
+      class ProxyCredential
+        def cast: (untyped value, String at) -> ProxyConfigSecret
+        def load: (json json, String at) -> ProxyConfigSecret
+        def dump: (ProxyConfigSecret value) -> json
+      end
+    end
+  end
+end

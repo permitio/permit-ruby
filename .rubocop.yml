@@ -11,6 +11,10 @@ AllCops:
     - 'vendor/**/*'
     - 'node_modules/**/*'
 
+# `#:` gives Steep the type of an empty Hash or Array.
+Layout/LeadingCommentSpace:
+  AllowRBSInlineAnnotation: true
+
 Layout/LineLength:
   Max: 100
   Exclude:

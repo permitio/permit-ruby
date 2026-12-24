@@ -1,16 +1,9 @@
 # frozen_string_literal: true
 
-require 'open3'
+require 'support/subprocess'
 
 RSpec.describe 'Permit' do
-  # The process of the specs has loaded much more than the SDK, so these examples start their own.
-  def run_ruby(code)
-    lib = File.expand_path('../../lib', __dir__)
-    output, status = Open3.capture2e(RbConfig.ruby, '-w', '-I', lib, '-e', code)
-    raise "ruby failed: #{output}" unless status.success?
-
-    output
-  end
+  include Subprocess
 
   %w[permit-sdk permit].each do |file|
     it "loads with require '#{file}', and Ruby warns about nothing" do

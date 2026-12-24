@@ -1,0 +1,9 @@
+module Permit
+  module Internal
+    module Quiet
+      def inspect: () -> String
+      def to_s: () -> String
+      def pretty_print: (untyped printer) -> void
+    end
+  end
+end

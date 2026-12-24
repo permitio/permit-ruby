@@ -1,0 +1,13 @@
+module Permit
+  module Internal
+    module Url
+      REFUSED_BY_CONTAINER: Regexp
+      DOTS: Array[String]
+
+      def self.path: (String template, Hash[Symbol, untyped] keys, ?container: bool) -> String
+      def self.key: (untyped value, String name, ?container: bool) -> String
+      def self.query: (Hash[String, String | Array[String]] pairs) -> String
+      def self.encode: (String text) -> String
+    end
+  end
+end

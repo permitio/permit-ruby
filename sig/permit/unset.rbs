@@ -1,0 +1,8 @@
+module Permit
+  module Internal
+    class Unset
+    end
+  end
+
+  UNSET: Internal::Unset
+end

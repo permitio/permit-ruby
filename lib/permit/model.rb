@@ -1,0 +1,199 @@
+# frozen_string_literal: true
+
+module Permit
+  # The base of the classes in `Permit::Models`: an object that the API takes or gives. It cannot
+  # change after it is made, and neither can the Hashes and Arrays in it.
+  #
+  #     user = Permit::Models::UserUpdate.new(email: nil, attributes: { level: 4 })
+  #     user.email            # => nil
+  #     user.key?(:email)     # => true: null is sent, which removes the e-mail
+  #     user.key?(:last_name) # => false: nothing is sent, and the name stays
+  #
+  # Where a method takes a model, it takes a Hash with the same fields too.
+  class Model
+    class << self
+      # The rule of each field by its name.
+      #
+      # @api private
+      def fields = const_get(:FIELDS)
+
+      # Makes the model from what a caller gives: a model or a Hash.
+      #
+      # @api private
+      def from(value, at)
+        return value if value.is_a?(self)
+        return build(value, at) if value.is_a?(Hash)
+
+        raise ArgumentError, "#{at} is #{Internal::Types.kind(value)}. Use a Hash or a #{self}."
+      end
+
+      # Makes the model from a reply.
+      #
+      # @api private
+      def load(json, at)
+        object = Internal::Types.expect(json, Hash, at)
+        values = {} #: Hash[Symbol, untyped]
+        fields.each do |name, field|
+          place = "#{at}.#{field.wire}"
+          if object.key?(field.wire)
+            values[name] = load_field(field, object[field.wire], place)
+          elsif field.required
+            raise Internal::Malformed, "#{place} is missing"
+          end
+        end
+        allocate.tap { |model| model.__send__(:fill, values) }
+      end
+
+      # The name of a field, from the text that a caller gives.
+      #
+      # @api private
+      def field_name(text, at)
+        name = fields.keys.find { |known| known.name == text }
+        return name if name
+
+        renamed, = fields.find { |_, field| field.wire == text }
+        hint = renamed ? "Use #{renamed}." : "It has #{fields.keys.join(', ')}."
+        raise ArgumentError, "#{at} has no field #{text.inspect}. #{hint}"
+      end
+
+      private
+
+      def build(hash, at)
+        given = Internal::Types.members(hash, at).transform_keys { |name| field_name(name, at) }
+        missing = fields.filter_map { |name, field| name if field.required && !given.key?(name) }
+        return new(**given) if missing.empty?
+
+        raise ArgumentError, "#{at}: missing keyword: :#{missing.join(', :')}"
+      end
+
+      def load_field(field, json, place)
+        return field.type.load(json, place) unless json.nil?
+
+        raise Internal::Malformed, "#{place} is null" if field.required && !field.nullable
+      end
+    end
+
+    # Makes a model from its fields. The class of a request names them, and what each one takes.
+    #
+    # @raise [ArgumentError] if there is no such field, or a value cannot be sent
+    def initialize(**given)
+      values = {} #: Hash[Symbol, untyped]
+      Internal::Types.members(given, short_name).each do |text, value|
+        name = self.class.field_name(text, short_name)
+        field = self.class.fields.fetch(name)
+        at = "#{short_name}.#{name}"
+        if UNSET.equal?(value)
+          raise ArgumentError, "#{at} is missing." if field.required
+        elsif value.nil?
+          values[name] = nil unless left_out?(field, at)
+        else
+          values[name] = Internal::Types.refuse(field.type.cast(value, at), field.refuses, at)
+        end
+      end
+      fill(values)
+    end
+
+    # Whether the caller or the reply gave the field, also if it is nil.
+    #
+    # @param name [Symbol, String]
+    # @return [Boolean]
+    def key?(name) = @values.key?(name.to_sym)
+
+    # Returns the fields that were given, by name. A model in it is a Hash too, and a {Secret} stays
+    # one.
+    #
+    # @return [Hash{Symbol => Object}]
+    def to_h = @values.transform_values { |value| plain(value) }
+
+    # Lets `case ... in { key: 'jane' }` read the fields that were given.
+    #
+    # @return [Hash{Symbol => Object}]
+    def deconstruct_keys(_names) = @values
+
+    # Returns a copy with other values.
+    #
+    # @param changes the fields to change. `Permit::UNSET` takes a field out.
+    # @return [Model]
+    # @raise [ArgumentError] if there is no such field, or a value cannot be sent
+    def with(**changes)
+      # A reply can have null where a caller cannot give nil.
+      kept = @values.reject { |name, value| value.nil? && self.class.fields.fetch(name).null.nil? }
+      self.class.new(**kept, **changes) #: self
+    end
+
+    # Whether the other object is of the same class and has the same values. A field that was not
+    # given is not equal to nil.
+    #
+    # @return [Boolean]
+    def ==(other)
+      other.instance_of?(self.class) && @values == other.deconstruct_keys(nil)
+    end
+
+    # The same as `==`, but 1 is not equal to 1.0. A Hash compares its keys with it.
+    #
+    # @return [Boolean]
+    def eql?(other)
+      other.instance_of?(self.class) && @values.eql?(other.deconstruct_keys(nil))
+    end
+
+    # @return [Integer] the same number for equal models
+    def hash = [self.class, @values].hash
+
+    # @return [String] the fields that were given, with a mark in place of credentials and personal
+    #   data
+    def inspect
+      shown = @values.map do |name, value|
+        hidden = self.class.fields.fetch(name).redacted && !value.nil?
+        " #{name}=#{hidden ? '[REDACTED]' : value.inspect}"
+      end
+      "#<#{self.class}#{shown.join(',')}>"
+    end
+    alias to_s inspect
+
+    # Returns the body of a request.
+    #
+    # @api private
+    def dump
+      json = {} #: Hash[String, json]
+      self.class.fields.each do |name, field|
+        value = @values[name]
+        if !value.nil?
+          json[field.wire] = field.type.dump(value)
+        elsif field.null == :always || (field.null == :clears && @values.key?(name))
+          json[field.wire] = nil
+        end
+      end
+      json
+    end
+
+    private
+
+    def fill(values)
+      @values = values.freeze
+      freeze
+    end
+
+    def read(name)
+      value = @values[name]
+      value.nil? ? self.class.fields.fetch(name).default : value
+    end
+
+    def short_name = self.class.to_s.split('::').last
+
+    # Whether nil counts as not given. It raises for a field where nil has no meaning.
+    def left_out?(field, at)
+      return field.null == :left_out if field.null
+
+      raise ArgumentError, "#{at} is nil. #{field.required ? 'It needs a value.' : 'Leave it out.'}"
+    end
+
+    def plain(value)
+      case value
+      when Model then value.to_h
+      when Array then value.map { |item| plain(item) }
+      when Hash then value.transform_values { |item| plain(item) }
+      else value
+      end
+    end
+  end
+end

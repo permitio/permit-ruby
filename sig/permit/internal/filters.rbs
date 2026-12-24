@@ -1,0 +1,19 @@
+module Permit
+  module Internal
+    module Filters
+      type query = Hash[String, String | Array[String]]
+
+      FIRST_WITHOUT_FRACTION: Float
+
+      def self.query: (Route route, Hash[Symbol, untyped] values) -> query
+      def self.attributes: (untyped values) -> query
+      def self.size: (String name, untyped value) -> Integer?
+      def self.seconds: (Integer | Float value) -> String
+      def self.filter: (Param param, untyped value, String name) -> (String | Array[String])?
+      def self.refuse_nothing: (untyped value, String name) -> void
+      def self.written: (Param param, untyped value, String name) -> String
+      def self.attribute: (untyped value) -> String
+      def self.decimal: (Float number) -> String
+    end
+  end
+end

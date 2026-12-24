@@ -1,0 +1,22 @@
+module Permit
+  # A value of JSON.
+  type json = nil | bool | Integer | Float | String | Array[json] | Hash[String, json]
+
+  module Internal
+    class Malformed < StandardError
+    end
+
+    module Json
+      MAX_DEPTH: Integer
+      REFUSED: Array[String]
+      CODER: JSON::Coder
+
+      def self.write: (json value) -> String
+      def self.read: (String body) -> json
+      def self.strict_coder: () -> JSON::Coder
+      def self.new_coder: () -> JSON::Coder
+      def self.refuses?: (JSON::Coder coder, String text) -> bool
+      def self.check: (json value) -> json
+    end
+  end
+end

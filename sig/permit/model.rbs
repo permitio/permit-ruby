@@ -1,0 +1,32 @@
+module Permit
+  class Model
+    type fields = Hash[Symbol, Internal::Field]
+
+    @values: Hash[Symbol, untyped]
+
+    def self.fields: () -> fields
+    def self.from: (untyped value, String at) -> instance
+    def self.load: (json json, String at) -> instance
+    def self.field_name: (String text, String at) -> Symbol
+    def self.build: (Hash[untyped, untyped] hash, String at) -> instance
+    def self.load_field: (Internal::Field field, json json, String place) -> untyped
+
+    def initialize: (**untyped given) -> void
+    def key?: (Symbol | String name) -> bool
+    def to_h: () -> Hash[Symbol, untyped]
+    def deconstruct_keys: (Array[Symbol]? names) -> Hash[Symbol, untyped]
+    def with: (**untyped changes) -> self
+    def ==: (untyped other) -> bool
+    def eql?: (untyped other) -> bool
+    def hash: () -> Integer
+    def dump: () -> Hash[String, json]
+
+    private
+
+    def fill: (Hash[Symbol, untyped] values) -> void
+    def read: (Symbol name) -> untyped
+    def short_name: () -> String
+    def left_out?: (Internal::Field field, String at) -> bool
+    def plain: (untyped value) -> untyped
+  end
+end
