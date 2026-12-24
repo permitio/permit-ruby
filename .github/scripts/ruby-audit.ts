@@ -23,13 +23,19 @@ function reducedResult(value: unknown) {
   if (entry['type'] !== 'unpatched_gem') {
     throw new InputError('Unexpected bundler-audit result type.');
   }
-  const { id, criticality } = object(entry['advisory']);
+  const { name, version } = object(entry['gem']);
+  const { id, criticality, patched_versions: patched } = object(entry['advisory']);
   const level = criticality === null ? 'unknown' : text(criticality);
   if (!levels.has(level)) throw new InputError('Unknown gem advisory criticality.');
+  if (!Array.isArray(patched)) throw new InputError('Missing patched versions of a gem.');
   return {
     type: 'unpatched_gem',
-    gem: { name: text(object(entry['gem'])['name']) },
-    advisory: { id: text(id), criticality: level },
+    gem: { name: text(name), version: text(version) },
+    advisory: {
+      id: text(id),
+      criticality: level,
+      patched_versions: patched.map((range) => text(range)),
+    },
   } as const;
 }
 

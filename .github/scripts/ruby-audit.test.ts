@@ -9,7 +9,8 @@ import { reduceReport } from '#ci/ruby-audit.ts';
 
 const clean = { version: '0.9.3', created_at: '2026-03-01 11:22:33 UTC', results: [] };
 const gem = { name: 'example', version: '0.0.1' };
-const advisory = { id: 'CVE-2026-1111', description: 'omitted from report' };
+const patched = { id: 'CVE-2026-1111', patched_versions: ['~> 0.0.2, >= 0.0.2.1', '>= 0.1.0'] };
+const advisory = { ...patched, description: 'omitted from report' };
 
 test('an empty scan needs valid metadata and a successful exit code', () => {
   assert.deepEqual(reduceReport(clean, 0), clean);
@@ -27,22 +28,22 @@ for (const [criticality, level] of [
   ['high', 'high'],
   ['critical', 'critical'],
 ] as const) {
-  test(`preserves ${level} findings without archiving the full advisory`, () => {
+  test(`preserves ${level} findings and their fix without archiving the full advisory`, () => {
     const result = { type: 'unpatched_gem', gem, advisory: { ...advisory, criticality } };
     const raw = { ...clean, results: [result] };
     assert.deepEqual(reduceReport(raw, 1), {
       ...clean,
-      results: [
-        {
-          type: 'unpatched_gem',
-          gem: { name: gem.name },
-          advisory: { id: advisory.id, criticality: level },
-        },
-      ],
+      results: [{ type: 'unpatched_gem', gem, advisory: { ...patched, criticality: level } }],
     });
     assert.throws(() => reduceReport(raw, 0), InputError);
   });
 }
+
+test('preserves a finding that no version fixes', () => {
+  const unfixed = { ...patched, criticality: 'low', patched_versions: [] };
+  const report = { ...clean, results: [{ type: 'unpatched_gem', gem, advisory: unfixed }] };
+  assert.deepEqual(reduceReport(report, 1), report);
+});
 
 test('an insecure source is flagged without exposing the source URL', () => {
   const raw = {
@@ -59,8 +60,14 @@ test('rejects unknown results and partial gem findings', () => {
     { type: 'other' },
     { ...complete, advisory },
     { ...complete, gem: {} },
+    { ...complete, gem: { name: 'example' } },
   ];
-  for (const change of [{ criticality: 'unexpected' }, { id: undefined }]) {
+  for (const change of [
+    { criticality: 'unexpected' },
+    { id: undefined },
+    { patched_versions: undefined },
+    { patched_versions: [null] },
+  ]) {
     results.push({ ...complete, advisory: { ...complete.advisory, ...change } });
   }
   assert.doesNotThrow(() => reduceReport({ ...clean, results: [complete] }, 1));
