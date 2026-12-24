@@ -37,14 +37,17 @@ The [CI workflow](.github/workflows/ci.yml) checks the locked dependencies and b
 the supported direct dependency ranges. It also builds the gem, verifies the packaged files
 and imports the installed gem in isolation.
 
-For workflow changes, run the TypeScript checks and tests. Preview notifications with
-synthetic inputs. The tests and previews make no Slack requests.
+For workflow changes, run the TypeScript checks and tests. The tests make no Slack requests.
 
 ```sh
 pnpm run check
 pnpm run test
-node .github/scripts/slack-previews.ts
 ```
+
+The workflows post to Slack with the shared action `slack-notify` of
+[permitio/actions](https://github.com/permitio/actions). The `config` of the step says what
+the message reports. With `dry-run: true` the action posts nothing and has the message in its
+output `payload`. Do not print the message of the security scan in a public log.
 
 ## Send a pull request
 
@@ -54,8 +57,8 @@ node .github/scripts/slack-previews.ts
   `lib/openapi_client/` aligned with the [API reference](docs/README.md).
 - Update the gemspec for runtime bounds and the Gemfile for development tools. Refresh
   `Gemfile.lock` with Bundler, preserve its checksums and review the resolved changes.
-- Use synthetic users, API keys and test responses. Keep credentials, personal information
-  and generated notification previews out of changes, logs and screenshots.
+- Use synthetic users, API keys and test responses. Keep credentials and personal information
+  out of changes, logs and screenshots.
 
 ## How maintainers publish
 

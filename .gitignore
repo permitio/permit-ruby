@@ -50,7 +50,6 @@ credentials*
 # Workflow tools
 .pnpm-store/
 node_modules/
-slack-previews/
 
 # Build and verification output
 /dist/
