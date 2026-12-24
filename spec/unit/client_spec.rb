@@ -1,11 +1,10 @@
 # frozen_string_literal: true
 
-require 'logger'
 require 'pp'
-require 'stringio'
 require 'support/error_helpers'
 require 'support/service_helpers'
 require 'support/subprocess'
+require 'support/test_logger'
 require 'yaml'
 
 RSpec.describe Permit::Client do
@@ -97,22 +96,22 @@ RSpec.describe Permit::Client do
   end
 
   describe 'the logger' do
-    let(:output) { StringIO.new }
-    let(:permit) { client(logger: Logger.new(output), max_backoff: 0) }
+    let(:logger) { TestLogger.new }
+    let(:permit) { client(logger: logger, max_backoff: 0) }
 
     it 'gets a line for each request, without a key, a query or a body' do
       server.reply(503, { message: 'hidden' })
       server.reply(200, [], headers: { 'X-Hidden' => 'hidden' })
       permit.users.list(search: 'hidden')
 
-      expect(output.string.lines.size).to eq(2)
-      expect(output.string)
+      expect(logger.lines.size).to eq(2)
+      expect(logger.lines.first)
         .to include('list_users GET /v2/facts/{proj_id}/{env_id}/users: status 503, attempt 1')
-      expect(output.string).not_to match(/hidden|permit_key/)
+      expect(logger.lines.join).not_to match(/hidden|permit_key/)
     end
 
     it 'changes nothing if it raises' do
-      logger = Logger.new(output, formatter: ->(*) { raise IOError, 'full' })
+      logger = TestLogger.new(failure: IOError)
       server.reply(200, jane)
 
       expect(client(logger: logger).users.get('jane').key).to eq(jane['key'])

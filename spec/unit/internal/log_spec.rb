@@ -1,11 +1,9 @@
 # frozen_string_literal: true
 
-require 'logger'
-require 'stringio'
+require 'support/test_logger'
 
 RSpec.describe 'Permit::Internal::Log' do
-  let(:output) { StringIO.new }
-  let(:logger) { Logger.new(output, formatter: ->(level, _, _, text) { "#{level} #{text}\n" }) }
+  let(:logger) { TestLogger.new }
   let(:log) { internal('Log').new(logger) }
   let(:route) { internal('Routes')::USERS_GET }
 
@@ -16,17 +14,18 @@ RSpec.describe 'Permit::Internal::Log' do
     attempt(internal('NoReply').new(:lost, 'hidden', arrived: true))
     attempt(nil)
 
-    line = 'DEBUG get_user GET /v2/facts/{proj_id}/{env_id}/users/{user_id}: %s, attempt 2, 13 ms'
-    expect(output.string.lines(chomp: true))
+    line = 'debug get_user GET /v2/facts/{proj_id}/{env_id}/users/{user_id}: %s, attempt 2, 13 ms'
+    expect(logger.lines)
       .to eq([format(line, 'status 503'), format(line, 'no reply (lost)'), format(line, 'stopped')])
   end
 
   it 'writes requests only at the level debug, and warnings always' do
-    logger.level = Logger::WARN
-    attempt(nil)
+    quiet = TestLogger.new(debug: false)
+    log = internal('Log').new(quiet)
+    log.attempt(route, 1, 0, nil)
     log.warn('Look at this.')
 
-    expect(output.string).to eq("WARN Look at this.\n")
+    expect(quiet.lines).to eq(['warn Look at this.'])
   end
 
   it 'does nothing without a logger' do
@@ -36,8 +35,8 @@ RSpec.describe 'Permit::Internal::Log' do
   end
 
   it 'survives a logger that raises' do
-    logger.formatter = ->(*) { raise IOError, 'full' }
+    log = internal('Log').new(TestLogger.new(failure: IOError))
 
-    expect { [attempt(nil), log.warn('x')] }.not_to raise_error
+    expect { [log.attempt(route, 1, 0, nil), log.warn('x')] }.not_to raise_error
   end
 end

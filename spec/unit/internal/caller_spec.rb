@@ -145,7 +145,8 @@ RSpec.describe 'Permit::Internal::Caller' do
     it 'does not happen for a creation whose connection broke' do
       server.drop
 
-      expect { permit.users.create(key: 'jane') }.to raise_error(Permit::ConnectionError)
+      expect { permit.users.create(key: 'jane') }
+        .to raise_error(Permit::ConnectionError) { |error| expect(error.cause).to be_nil }
     end
 
     it 'does not happen after another error or a reply that cannot be read' do

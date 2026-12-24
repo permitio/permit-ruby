@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
-require 'logger'
-require 'stringio'
 require 'support/service_helpers'
+require 'support/test_logger'
 
 RSpec.describe 'Permit::Internal::Core' do
   include_context 'with a stub server'
@@ -17,21 +16,20 @@ RSpec.describe 'Permit::Internal::Core' do
   end
 
   describe 'a warning at the start' do
-    let(:output) { StringIO.new }
-    let(:logger) { Logger.new(output, formatter: ->(level, _, _, text) { "#{level} #{text}\n" }) }
+    let(:logger) { TestLogger.new }
 
     it 'is about an API key that is sent without encryption' do
       client(api_url: 'http://api.example:81/base', logger: logger)
 
-      expect(output.string).to eq('WARN The API URL http://api.example:81 uses http, so the API ' \
-                                  "key is sent without encryption.\n")
+      expect(logger.lines).to eq(['warn The API URL http://api.example:81 uses http, so the API ' \
+                                  'key is sent without encryption.'])
     end
 
     it 'is about facts that go to the cloud PDP' do
       client(pdp_url: 'https://cloudpdp.api.permit.io', facts_via_pdp: true, logger: logger)
 
-      expect(output.string).to eq('WARN Facts go through the PDP, and the cloud PDP does not ' \
-                                  "serve them. Use the URL of a PDP container.\n")
+      expect(logger.lines).to eq(['warn Facts go through the PDP, and the cloud PDP does not ' \
+                                  'serve them. Use the URL of a PDP container.'])
     end
 
     it 'is not written if everything is right' do
@@ -39,7 +37,7 @@ RSpec.describe 'Permit::Internal::Core' do
       client(pdp_url: 'https://cloudpdp.api.permit.io', logger: logger)
       client(pdp_url: 'http://pdp:7000', facts_via_pdp: true, logger: logger)
 
-      expect(output.string).to be_empty
+      expect(logger.lines).to be_empty
     end
   end
 

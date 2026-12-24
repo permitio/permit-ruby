@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'logger'
 require 'support/test_authority'
+require 'support/test_logger'
 require 'tempfile'
 
 RSpec.describe 'Permit::Internal::Config' do
@@ -245,7 +245,7 @@ RSpec.describe 'Permit::Internal::Config' do
   end
 
   it 'refuses a logger that cannot log' do
-    expect(config(logger: Logger.new(nil)).log).to be_a(internal('Log'))
+    expect(config(logger: TestLogger.new).log).to be_a(internal('Log'))
     expect { config(logger: $stderr) }.to refuse('logger has no method debug?.')
   end
 end
