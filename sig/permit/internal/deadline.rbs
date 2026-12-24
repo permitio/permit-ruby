@@ -1,0 +1,13 @@
+module Permit
+  module Internal
+    class Deadline
+      @end: Float
+
+      def self.now: () -> Float
+
+      def initialize: (Integer | Float seconds) -> void
+      def left: () -> Float
+      def passed?: () -> bool
+    end
+  end
+end

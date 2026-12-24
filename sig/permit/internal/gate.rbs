@@ -1,0 +1,19 @@
+module Permit
+  module Internal
+    class Gate
+      include Quiet
+
+      @parent: Gate?
+      @closed: bool
+
+      def initialize: (?Gate? parent) -> void
+      def closed?: () -> bool
+      def check: () -> void
+      def close: () -> void
+      def sleep: (Integer | Float seconds) -> bool
+
+      attr_reader mutex: Mutex
+      attr_reader changed: ConditionVariable
+    end
+  end
+end
