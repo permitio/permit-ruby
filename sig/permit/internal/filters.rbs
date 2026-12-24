@@ -8,7 +8,7 @@ module Permit
       def self.query: (Route route, Hash[Symbol, untyped] values) -> query
       def self.attributes: (untyped values) -> query
       def self.size: (String name, untyped value) -> Integer?
-      def self.seconds: (Integer | Float value) -> String
+      def self.seconds: (Integer | Float | Rational value) -> String
       def self.filter: (Param param, untyped value, String name) -> (String | Array[String])?
       def self.refuse_nothing: (untyped value, String name) -> void
       def self.written: (Param param, untyped value, String name) -> String

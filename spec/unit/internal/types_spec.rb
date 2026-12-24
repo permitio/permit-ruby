@@ -245,7 +245,9 @@ RSpec.describe 'Permit::Internal::Types' do
     end
 
     it 'has only texts' do
-      expect { cast('TEXTS', nil) }.to refuse_input('user.x[0] is nil. Use a String.')
+      expect { cast('TEXTS', nil) }.to refuse_input('user.x is nil. Use a String.')
+      expect { cast('TEXTS', ['a', 1]) }
+        .to refuse_input('user.x[1] is an Integer. Use a String.')
       expect { load('TEXTS', 1) }.to refuse_reply('user.x is an Integer')
     end
   end

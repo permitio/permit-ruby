@@ -31,6 +31,7 @@ module Permit
       def self.members: (Hash[untyped, untyped] hash, String at) -> Hash[String, untyped]
       def self.refuse: (String value, Array[Symbol] rules, String at) -> String
                      | (Array[String] value, Array[Symbol] rules, String at) -> Array[String]
+                     | (untyped value, Array[Symbol] rules, String at) -> untyped
       def self.expect: (untyped json, singleton(String) type, String at) -> String
                      | (untyped json, singleton(Integer) type, String at) -> Integer
                      | (untyped json, singleton(Array) type, String at) -> Array[json]
@@ -42,7 +43,7 @@ module Permit
       def self.map: [T] (_Type[T] values) -> Map[T]
       def self.nested: [T] (String name, _Loader[T] type) -> Nested[T]
       def self.rows: [T] (_Type[T] item) -> Rows[T]
-      def self.problem: (Symbol rule, Array[String] texts) -> String?
+      def self.problem: (Symbol rule, Array[untyped] texts) -> String?
 
       class Text
         def cast: (untyped value, String at) -> String

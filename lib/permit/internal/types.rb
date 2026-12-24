@@ -227,8 +227,11 @@ module Permit
 
       # One text or several. It is always read and written as a list.
       class Texts
-        def cast(value, at) = LIST.cast(value.is_a?(Array) ? value : [value], at)
-        def load(json, at) = LIST.load(json.is_a?(String) ? [json] : json, at)
+        def cast(value, at)
+          value.is_a?(Array) ? LIST.cast(value, at) : [TEXT.cast(value, at)].freeze
+        end
+
+        def load(json, at) = json.is_a?(String) ? [json].freeze : LIST.load(json, at)
         def dump(value) = value
       end
 
