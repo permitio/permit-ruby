@@ -9,7 +9,7 @@ module SharedReplies
 
   # The body of the reply of a case, such as `users.get/all`.
   def reply_for(id)
-    cases = JSON.parse(File.read(File.join(FOLDER, "#{id[/\A\w+/]}.json")))
+    cases = JSON.parse(File.read(File.join(FOLDER, "#{id[/\A\w+/]}.json"))).fetch('cases')
     cases.find { |row| row['id'] == id }.fetch('reply').fetch('body')
   end
 end
