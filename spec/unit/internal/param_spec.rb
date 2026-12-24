@@ -5,6 +5,6 @@ RSpec.describe 'Permit::Internal::Param' do
     text = internal('Types')::TEXT
 
     expect(internal('Param').of(text))
-      .to have_attributes(type: text, repeated: false, filled: false, switch: false)
+      .to have_attributes(type: text, repeated: false, filled: false, switch: false, wire: nil)
   end
 end

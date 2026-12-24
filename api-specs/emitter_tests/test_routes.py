@@ -92,6 +92,10 @@ class RouteTest(unittest.TestCase):
             code,
         )
 
+    def test_a_filter_has_the_name_of_its_keyword(self) -> None:
+        code = _routes(query=[query("proj_id")])
+        self.assertIn("\n          project: Param.of(Types::TEXT, wire: 'proj_id')\n", code)
+
     def test_only_a_filter_with_a_name_is_a_filter(self) -> None:
         others = [
             query("page", "integer", source="paging", send="always"),

@@ -8,13 +8,14 @@ module Permit
       FIRST_WITHOUT_FRACTION = 1e16
 
       class << self
-        # The filters that the caller gave, by the rules of the route. A Hash of name to text, or to
-        # a list of texts.
+        # The filters that the caller gave, by the rules of the route. `values` has them by keyword.
+        # Returns a Hash of the name in the request to a text, or to a list of texts.
         def query(route, values)
           given = values.reject { |_, value| UNSET.equal?(value) }
           given.filter_map do |name, value|
-            text = filter(route.filters.fetch(name), value, name.to_s)
-            [name.to_s, text] if text
+            param = route.filters.fetch(name)
+            text = filter(param, value, name.to_s)
+            [param.wire || name.to_s, text] if text
           end.to_h
         end
 

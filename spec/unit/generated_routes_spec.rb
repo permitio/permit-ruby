@@ -51,6 +51,10 @@ RSpec.describe 'Permit::Internal::Routes' do
       .to eq('role' => '')
   end
 
+  it 'has a filter by the name of its keyword' do
+    expect(query(routes::API_KEYS_LIST, project: 'app')).to eq('proj_id' => 'app')
+  end
+
   it 'refuses a filter that would list everything' do
     list = routes::ROLE_ASSIGNMENTS_LIST
 

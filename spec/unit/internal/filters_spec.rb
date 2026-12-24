@@ -27,6 +27,11 @@ RSpec.describe 'Permit::Internal::Filters' do
       expect { query(%w[a b]) }.to raise_error(ArgumentError, 'role is an Array. Use a String.')
     end
 
+    it 'sends a filter with its name in the request, and names the keyword in an error' do
+      expect(query('a', wire: 'role_id')).to eq('role_id' => 'a')
+      expect { query(nil, wire: 'role_id') }.to raise_error(ArgumentError, /\Arole is nil/)
+    end
+
     it 'refuses nil, which would list everything' do
       message = 'role is nil, which would list everything. Leave it out.'
 

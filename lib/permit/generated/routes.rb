@@ -77,7 +77,7 @@ module Permit
         max_per_page: 100,
         filters: {
           object_type: Param.of(Types::TEXT),
-          proj_id: Param.of(Types::TEXT)
+          project: Param.of(Types::TEXT, wire: 'proj_id')
         }
       )
       API_KEYS_ROTATE_SECRET = Route.of(
