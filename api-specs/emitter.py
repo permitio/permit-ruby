@@ -596,8 +596,14 @@ def _call(start: str, items: list[str], end: str, indent: int) -> str:
     line = f"{lead}{start}{', '.join(items)}{end}"
     if len(line) < _WIDTH and "\n" not in line:  # A comma can follow.
         return line
-    inner = ",\n".join(f"{lead}  {item}" for item in items)
+    inner = ",\n".join(_broken(item, indent + 2) for item in items)
     return f"{lead}{start}\n{inner}\n{lead}{end}"
+
+
+def _broken(item: str, indent: int) -> str:
+    """Returns an argument, with the one of a list or a map on its own line if it is too long."""
+    nested = re.fullmatch(r"(Internal::Types\.\w+\()(.+)\)", item)
+    return _call(nested[1], [nested[2]], ")", indent) if nested else " " * indent + item
 
 
 def _spaced(blocks: list[list[str]]) -> list[str]:

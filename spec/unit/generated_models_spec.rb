@@ -7,19 +7,27 @@ require 'support/subprocess'
 RSpec.describe 'Permit::Models' do
   include Subprocess
 
-  by_hand = %w[AuthZenDecision AuthZenEvaluation AuthZenResource AuthZenSubject CheckRequest
-               Resource User UserPermissionsQuery]
-  ir = File.read(File.expand_path('../../api-specs/ir.json', __dir__))
-  models = JSON.parse(ir, symbolize_names: true)[:models]
-               .reject { |model| model[:internal] || by_hand.include?(model[:name]) }
-               .to_h { |model| [model[:name], model] }
-  objects = models.values.select { |model| model[:kind] == 'object' }
-  requests = objects.reject { |model| model[:direction] == 'reply' }
-  replies = objects.reject { |model| model[:direction] == 'request' }
+  # The models of the kit that are generated, by their names.
+  def self.models
+    @models ||= begin
+      by_hand = %w[AuthZenDecision AuthZenEvaluation AuthZenResource AuthZenSubject CheckRequest
+                   Resource User UserPermissionsQuery]
+      ir = File.read(File.expand_path('../../api-specs/ir.json', __dir__))
+      JSON.parse(ir, symbolize_names: true)[:models]
+          .reject { |model| model[:internal] || by_hand.include?(model[:name]) }
+          .to_h { |model| [model[:name], model] }
+    end
+  end
+
+  def self.objects(except: nil)
+    models.values.select { |model| model[:kind] == 'object' && model[:direction] != except }
+  end
+
+  let(:models) { self.class.models }
 
   # An object of JSON with every field of a model. The texts of a field that does not show are
   # 'hidden'.
-  define_method(:json_of) do |name, text = 'open'|
+  def json_of(name, text = 'open')
     models.fetch(name)[:fields].to_h do |field|
       [field[:name], value_of(field[:type], field[:secret] || field[:redacted] ? 'hidden' : text)]
     end
@@ -51,9 +59,10 @@ RSpec.describe 'Permit::Models' do
 
   it 'has no field with the name of a method that every model has' do
     taken = Permit::Model.instance_methods + Permit::Model.private_instance_methods
-    clashes = objects.to_h { |object| [object[:name], model(object[:name]).fields.keys & taken] }
+    names = self.class.objects.map { |object| object[:name] }
+    clashes = names.to_h { |name| [name, model(name).fields.keys & taken] }
 
-    expect(clashes.reject { |_, names| names.empty? }).to eq({})
+    expect(clashes.reject { |_, fields| fields.empty? }).to eq({})
   end
 
   objects.each do |object|
@@ -75,8 +84,8 @@ RSpec.describe 'Permit::Models' do
     end
   end
 
-  replies.each do |object|
-    it "refuses a #{object[:name]} without a field that a reply always has, but not without others" do
+  objects(except: 'request').each do |object|
+    it "refuses a #{object[:name]} only without a field that a reply always has" do
       always, others = object[:fields].partition { |field| field[:required] }
       json = json_of(object[:name]).except(*others.map { |field| field[:name] })
 
@@ -88,7 +97,7 @@ RSpec.describe 'Permit::Models' do
     end
   end
 
-  requests.each do |object|
+  objects(except: 'reply').each do |object|
     it "names in #{object[:name]} what a caller has to give" do
       fields = model(object[:name]).fields
       cleared = object[:fields].select { |field| field[:required] && field[:clears] }

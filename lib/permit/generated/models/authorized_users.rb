@@ -12,7 +12,9 @@ module Permit
         tenant: Internal::Field.of('tenant', Internal::Types::TEXT, required: true),
         users: Internal::Field.of(
           'users',
-          Internal::Types.map(Internal::Types.list(Internal::Types.model { AuthorizedUserAssignment })),
+          Internal::Types.map(
+            Internal::Types.list(Internal::Types.model { AuthorizedUserAssignment })
+          ),
           required: true
         )
       }.freeze

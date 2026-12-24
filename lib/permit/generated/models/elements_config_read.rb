@@ -31,7 +31,9 @@ module Permit
         project_id: Internal::Field.of('project_id', Internal::Types::TEXT, required: true),
         roles_to_levels: Internal::Field.of(
           'roles_to_levels',
-          Internal::Types.map(Internal::Types.list(Internal::Types.model { PermissionLevelRoleRead })),
+          Internal::Types.map(
+            Internal::Types.list(Internal::Types.model { PermissionLevelRoleRead })
+          ),
           required: true
         ),
         settings: Internal::Field.of(

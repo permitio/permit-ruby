@@ -17,9 +17,10 @@ RSpec.describe 'Permit::Internal::Routes' do
 
   it 'has a route for each operation of the kit' do
     found = routes.constants.map { |name| routes.const_get(name) }
+                  .map { |route| [route.operation, route.http_method, route.path] }
 
-    expect(found.map { |route| [route.operation, route.http_method, route.path] })
-      .to match_array(operations.map { |operation| operation.values_at(:name, :http_method, :path) })
+    expect(found)
+      .to match_array(operations.map { |route| route.values_at(:name, :http_method, :path) })
   end
 
   it 'loads without a warning' do

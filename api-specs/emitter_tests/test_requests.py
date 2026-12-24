@@ -70,6 +70,20 @@ class RequestTest(unittest.TestCase):
         keywords = ",\n        ".join(f"{name}: UNSET" for name in names)
         self.assertIn(f"def initialize(\n        {keywords}\n      )\n        super\n", code)
 
+    def test_breaks_a_type_that_does_not_fit_into_a_line(self) -> None:
+        name = "AModelWithALongNameThatStillFits"
+        parts = map_of(list_of({"kind": "model", "name": name}))
+        code = ruby(model("Pet", "request", field("parts", parts)))
+        self.assertIn(
+            "        parts: Internal::Field.of(\n"
+            "          'parts',\n"
+            "          Internal::Types.map(\n"
+            f"            Internal::Types.list(Internal::Types.model {{ {name} }})\n"
+            "          )\n"
+            "        )\n",
+            code,
+        )
+
     def test_says_what_nil_does(self) -> None:
         cases = {
             "`nil` removes the value.": ("null: :clears", {"clears": True}),
