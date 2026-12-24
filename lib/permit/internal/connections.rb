@@ -47,8 +47,11 @@ module Permit
     class Connections
       include Quiet
 
-      # Seconds that a connection stays open without a request.
-      IDLE = 30
+      # A connection without a request, and the time since when it has none.
+      Idle = Data.define(:http, :since) { include Quiet }
+
+      # Seconds after which an idle connection is not used again.
+      MAX_IDLE = 30
       # The largest body of a success, in bytes.
       MAX_BODY = 64 * 1024 * 1024
       # The part of the body of any other reply that is read.
@@ -77,10 +80,11 @@ module Permit
       # trust, in place of those of the system.
       def initialize(url, store: nil, env: ENV)
         @url = url
+        @host = url.hostname.to_s
         @store = store
         @env = env
         @mutex = Mutex.new
-        @idle = [] #: Array[[Net::HTTP, Float]]
+        @idle = [] #: Array[Idle]
         @pid = Process.pid
         @closed = false
       end
@@ -89,44 +93,48 @@ module Permit
       def exchange(request, deadline)
         http = checkout
         sent = whole = false
-        left = deadline.left
-        raise late(false) unless left.positive? # Timeout.timeout(0) would have no limit.
+        begin
+          left = deadline.left
+          raise late(false) unless left.positive? # Timeout.timeout(0) would have no limit.
 
-        reply, whole = Timeout.timeout(left) do
-          http ||= connect
-          limit(http, deadline)
-          http.start unless http.started?
-          sent = true
-          receive(http, request, deadline)
+          reply, whole = Timeout.timeout(left) do
+            used = http ||= connect
+            limit(used, deadline)
+            used.start unless used.started?
+            sent = true
+            receive(used, request, deadline)
+          end
+          reply
+        rescue *LOST => e
+          # With time left, a plain Timeout::Error comes from the application around this call.
+          raise if e.instance_of?(Timeout::Error) && !deadline.passed?
+
+          raise failure(e, sent, deadline), cause: nil
+        ensure
+          http && whole ? checkin(http) : discard(http)
         end
-        reply
-      rescue *LOST => e
-        # With time left, a plain Timeout::Error comes from the application around this call.
-        raise if e.instance_of?(Timeout::Error) && !deadline.passed?
-
-        raise failure(e, sent, deadline), cause: nil
-      ensure
-        whole ? checkin(http) : discard(http)
       end
 
-      # Closes the idle connections. A running request goes on, and its connection is closed after it.
+      # Closes the idle connections. A running request goes on, and then its connection is closed.
       def close
         idle = @mutex.synchronize do
           @closed = true
           forget_after_fork
           @idle
         end
-        idle.each { |http, _| discard(http) }
+        idle.each { |old| discard(old.http) }
       end
 
       private
 
       # Uses `Net::HTTP` itself and at the time of a call, so that tools which replace it work.
       def connect
-        http = Net::HTTP.new(@url.hostname, @url.port, *proxy)
+        host, port, user, password = proxy
+        http = Net::HTTP.new(@host, @url.port, host, port, user, password)
         http.max_retries = 0 # Net::HTTP would send some requests again by itself.
-        http.ignore_eof = false # A cut body would look complete.
-        http.keep_alive_timeout = 2 * IDLE # Only `checkout` decides whether a connection is too old.
+        # Else a cut body would look complete.
+        http.ignore_eof = false # steep:ignore NoMethod
+        http.keep_alive_timeout = 2 * MAX_IDLE # Only `checkout` decides what is too old.
         if @url.scheme == 'https'
           http.use_ssl = true
           http.verify_mode = OpenSSL::SSL::VERIFY_PEER
@@ -139,16 +147,18 @@ module Permit
       # The host, port, user and password of the proxy, or nil for a direct connection. An `http`
       # URL has none, because the proxy would read the API key. With `https` it gets only a tunnel.
       def proxy
-        return [nil] if @url.scheme == 'http' || Connections.loopback?(@url.hostname)
+        return if @url.scheme == 'http' || Connections.loopback?(@host)
 
         found = @url.find_proxy(@env)
-        return [nil] if found.nil?
+        return if found.nil?
 
         host = found.hostname.to_s
         raise URI::InvalidURIError if found.scheme != 'http' || host.empty?
 
-        account = [found.user, found.password].map { |text| text && URI.decode_uri_component(text) }
-        [host, found.port, *account]
+        user, password = [found.user, found.password].map do |text|
+          text && URI.decode_uri_component(text)
+        end
+        [host, found.port, user, password]
       rescue URI::Error, ArgumentError
         # The message can quote the password of the proxy.
         raise NoReply.new(:proxy_setting, arrived: false), cause: nil
@@ -165,13 +175,14 @@ module Permit
 
       # Returns the reply, and whether the connection is at the end of it.
       def receive(http, request, deadline)
-        body = String.new
+        body = ''.b
         response = http.request(message(request)) do |head|
           head.read_body do |piece|
             body << piece
-            return [reply(head, body.byteslice(0, MAX_ERROR_BODY)), false] if cut?(head, body)
+            next limit(http, deadline) unless cut?(head, body)
 
-            limit(http, deadline)
+            body.slice!(MAX_ERROR_BODY..)
+            return [reply(head, body), false]
           end
         end
         [reply(response, body), true]
@@ -203,7 +214,7 @@ module Permit
         # If the system gives up, Net::HTTP raises a Timeout::Error too, with time left.
         if deadline.passed? || (error.is_a?(Timeout::Error) && deadline.left < 0.1)
           late(sent)
-        elsif error.is_a?(Net::HTTPClientException) && error.response.code == '407'
+        elsif error.is_a?(Net::HTTPClientException) && error.response.code == '407' # steep:ignore
           NoReply.new(:proxy_password, arrived: false)
         else
           NoReply.new(:lost, "#{error.class}: #{error.message}", arrived: sent)
@@ -216,11 +227,10 @@ module Permit
       # Testing or closing a connection can take long, so it happens outside the lock.
       def checkout
         loop do
-          http, since = take
-          return if http.nil?
-          return http if Deadline.now - since < IDLE && quiet?(http)
+          idle = take or return
+          return idle.http if Deadline.now - idle.since < MAX_IDLE && quiet?(idle.http)
 
-          discard(http)
+          discard(idle.http)
         end
       end
 
@@ -237,13 +247,14 @@ module Permit
       def checkin(http)
         gone = @mutex.synchronize do
           now = Deadline.now
-          next [[http, now]] if @closed
+          idle = Idle.new(http: http, since: now)
+          next [idle] if @closed
 
-          gone, @idle = @idle.partition { |_, since| now - since >= IDLE }
-          @idle.push([http, now])
+          gone, @idle = @idle.partition { |old| now - old.since >= MAX_IDLE }
+          @idle.push(idle)
           gone
         end
-        gone.each { |old, _| discard(old) }
+        gone.each { |old| discard(old.http) }
       end
 
       # The parent process still uses its connections. Closing one here would end it there too.

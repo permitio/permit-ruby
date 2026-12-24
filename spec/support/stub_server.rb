@@ -60,8 +60,8 @@ class StubServer
 
   # Answers all requests that have no answer of their own. The block gets the request, and returns
   # the status and the body.
-  def always(&block)
-    @always = ->(socket, request) { socket.write(self.class.http(*block.call(request))) }
+  def always
+    @always = ->(socket, request) { socket.write(self.class.http(*yield(request))) }
   end
 
   # Closes the connection without an answer.

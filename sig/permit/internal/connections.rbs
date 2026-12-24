@@ -41,7 +41,16 @@ module Permit
 
       type environment = Hash[String, String] | RBS::Unnamed::ENVClass
 
-      IDLE: Integer
+      class Idle < Data
+        include Quiet
+
+        attr_reader http: Net::HTTP
+        attr_reader since: Float
+
+        def self.new: (http: Net::HTTP, since: Float) -> Idle
+      end
+
+      MAX_IDLE: Integer
       MAX_BODY: Integer
       MAX_ERROR_BODY: Integer
       METHODS: Hash[String, singleton(Net::HTTPRequest)]
@@ -49,10 +58,11 @@ module Permit
       LOST: Array[singleton(StandardError)]
 
       @url: URI::Generic
+      @host: String
       @store: OpenSSL::X509::Store?
       @env: environment
       @mutex: Mutex
-      @idle: Array[[Net::HTTP, Float]]
+      @idle: Array[Idle]
       @pid: Integer
       @closed: bool
 
@@ -65,7 +75,7 @@ module Permit
       private
 
       def connect: () -> Net::HTTP
-      def proxy: () -> [String?, ?Integer?, ?String?, ?String?]
+      def proxy: () -> [String, Integer?, String?, String?]?
       def limit: (Net::HTTP http, Deadline deadline) -> void
       def receive: (Net::HTTP http, Request request, Deadline deadline) -> [Reply, bool]
       def message: (Request request) -> Net::HTTPRequest
@@ -74,7 +84,7 @@ module Permit
       def failure: (StandardError error, bool sent, Deadline deadline) -> NoReply
       def late: (bool sent) -> NoReply
       def checkout: () -> Net::HTTP?
-      def take: () -> [Net::HTTP, Float]?
+      def take: () -> Idle?
       def checkin: (Net::HTTP http) -> void
       def forget_after_fork: () -> void
       def discard: (Net::HTTP? http) -> void

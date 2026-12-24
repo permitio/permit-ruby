@@ -6,6 +6,7 @@ require_relative '../../support/transport'
 
 RSpec.describe 'Permit::Internal::Connections' do
   include Subprocess
+
   include_context 'with connections'
 
   describe 'a request' do
@@ -30,7 +31,8 @@ RSpec.describe 'Permit::Internal::Connections' do
 
       expect(server.requests.map { |request| request.headers['content-length'] })
         .to eq([nil, nil, '0', '0', '0'])
-      expect(server.requests.map { |request| request.headers['content-type'] }.compact).to eq([])
+      names = server.requests.flat_map { |request| request.headers.keys }
+      expect(names).not_to include('content-type')
     end
 
     it 'can have a body for a DELETE' do
@@ -46,7 +48,7 @@ RSpec.describe 'Permit::Internal::Connections' do
       server.reply(200, 'a-hidden-body')
       sent = request
       texts = [sent, send_one, connections].flat_map do |object|
-        [object.inspect, "#{object}", PP.pp([object], +'')]
+        [object.inspect, object.to_s, PP.pp([object], +'')]
       end
 
       expect(texts.join).not_to include('hidden')
@@ -208,6 +210,11 @@ RSpec.describe 'Permit::Internal::Connections' do
   end
 
   describe 'a connection' do
+    # Moves the clock of the SDK by so many seconds from the real time.
+    def move_clock(seconds)
+      allow(internal('Deadline')).to(receive(:now).and_wrap_original { |now| now.call + seconds })
+    end
+
     it 'serves one request after the other' do
       server.always { |request| [200, request.target] }
 
@@ -248,7 +255,7 @@ RSpec.describe 'Permit::Internal::Connections' do
       server.always { [200] }
       send_one
       [29, 58, 89].each do |later|
-        allow(internal('Deadline')).to receive(:now).and_wrap_original { |now| now.call + later }
+        move_clock(later)
         send_one
       end
 
@@ -261,7 +268,7 @@ RSpec.describe 'Permit::Internal::Connections' do
       Array.new(3) { Thread.new { send_one } }.each(&:join)
       expect(server.connected).to eq(3)
       [20, 40].each do |later|
-        allow(internal('Deadline')).to receive(:now).and_wrap_original { |now| now.call + later }
+        move_clock(later)
         send_one
       end
 

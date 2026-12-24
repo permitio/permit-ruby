@@ -7,6 +7,7 @@ require_relative '../../support/transport'
 # 0.0.0.0 reaches this machine, but is no loopback address. So these examples need no other host.
 RSpec.describe 'Permit::Internal::Connections' do
   include Subprocess
+
   include_context 'with connections'
 
   let(:authority) { TestAuthority.new }
