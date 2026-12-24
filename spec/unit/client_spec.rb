@@ -57,7 +57,7 @@ RSpec.describe Permit::Client do
   end
 
   describe 'the API key' do
-    let(:key) { 'permit_key_canary_canary' }
+    let(:key) { 'canary-canary-canary' }
     let(:permit) { client(api_key: key, max_backoff: 0) }
 
     it 'is in no text about the client or a service' do

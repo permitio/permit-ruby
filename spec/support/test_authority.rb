@@ -7,9 +7,10 @@ class TestAuthority
   # The certificate that a client has to trust.
   attr_reader :certificate
 
-  def initialize
+  # A store finds a certificate by the name, so two authorities in one store need two names.
+  def initialize(name = 'Test authority')
     @key = OpenSSL::PKey::EC.generate('prime256v1')
-    @certificate = issue('Test authority', @key) do |certificate, extensions|
+    @certificate = issue(name, @key) do |certificate, extensions|
       certificate.issuer = certificate.subject
       extensions.issuer_certificate = certificate
       certificate.add_extension(extensions.create_extension('basicConstraints', 'CA:TRUE', true))

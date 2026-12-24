@@ -41,7 +41,7 @@ RSpec.describe 'Permit::Internal::Redactor' do
     end
 
     it 'leaves no part of a secret that has another one in it' do
-      expect(clean('user:password, password', 'password', 'user:password'))
+      expect(clean('password-1, password', 'password', 'password-1'))
         .to eq('[REDACTED], [REDACTED]')
     end
 

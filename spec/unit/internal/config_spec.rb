@@ -202,15 +202,35 @@ RSpec.describe 'Permit::Internal::Config' do
   end
 
   describe 'ca_file' do
-    it 'is the path of a file with certificates' do
-      authority = TestAuthority.new
-      store = Tempfile.create('ca') do |file|
+    let(:system) { TestAuthority.new('System') }
+    let(:own) { TestAuthority.new('Own') }
+
+    # Yields the path of a file with the certificate of an authority.
+    def file_of(authority)
+      Tempfile.create('ca') do |file|
         file.write(authority.certificate.to_pem)
         file.flush
-        config(ca_file: file.path).store
+        yield file.path
       end
+    end
 
-      expect(store.verify(authority.certificate)).to be(true)
+    # OpenSSL finds the certificates of the system with this variable.
+    around do |example|
+      before = ENV.fetch('SSL_CERT_FILE', nil)
+      file_of(system) do |path|
+        ENV['SSL_CERT_FILE'] = path
+        example.run
+      end
+    ensure
+      ENV['SSL_CERT_FILE'] = before
+    end
+
+    it 'adds its certificates to those of the system' do
+      store = file_of(own) { |path| config(ca_file: path).store }
+
+      expect([own, system].map { |authority| store.verify(authority.certificate) })
+        .to eq([true, true])
+      expect(store.verify(TestAuthority.new.certificate)).to be(false)
     end
 
     {

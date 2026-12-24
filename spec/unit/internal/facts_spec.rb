@@ -55,8 +55,15 @@ RSpec.describe 'Permit::Internal::Facts' do
         .to raise_error(Permit::UnauthorizedError, /the PDP runs with the same API key/)
     end
 
+    it 'sends facts with the time limit of the API' do
+      server.stall(5)
+      permit = client(facts_via_pdp: true, api_timeout: 0.1, pdp_timeout: 9)
+
+      expect { permit.users.get('jane') }.to raise_error(Permit::TimeoutError, / within 0\.1 s\./)
+    end
+
     it 'cannot use another scope' do
-      expect { permit.with_scope('p', 'e').users.get('jane') }.to raise_error(
+      expect { permit.with_scope('p', 'e').with_timeout(3).users.get('jane') }.to raise_error(
         Permit::StateError, 'get_user cannot use the scope of with_scope, because facts go ' \
                             'through the PDP, which acts on the environment of its own API key. ' \
                             'Use a client without facts_via_pdp for another scope.'

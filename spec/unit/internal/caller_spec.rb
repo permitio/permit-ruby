@@ -181,6 +181,13 @@ RSpec.describe 'Permit::Internal::Caller' do
       end
     end
 
+    it 'succeeds if that was not the last request before it' do
+      [503, 429].each { |status| server.reply(status) }
+      server.reply(404, gone)
+
+      expect(permit.roles.delete('admin')).to be_nil
+    end
+
     it 'succeeds if the API says that the user is not in the tenant any more' do
       server.reply(503)
       server.reply(404, { detail: "No such user found under tenant 'acme'" })
@@ -318,9 +325,11 @@ RSpec.describe 'Permit::Internal::Caller' do
 
     it 'is not looked up if the call does not need it' do
       server.reply(200, [])
+      server.reply(204)
       permit.projects.list
+      permit.environments.delete('p', 'e')
 
-      expect(asked.size).to eq(1)
+      expect(asked).to eq(['GET /v2/projects?page=1', 'DELETE /v2/projects/p/envs/e'])
     end
 
     it 'can be too wide for a call' do
