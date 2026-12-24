@@ -10,6 +10,12 @@ RSpec.describe 'Permit::Internal::Field' do
     )
   end
 
+  it 'has a default that a reader of a model can give away' do
+    field = internal('Field').of('tags', internal('Types')::LIST, default: [])
+
+    expect(field.default).to eq([]).and be_frozen
+  end
+
   it 'refuses a rule that does not exist' do
     expect { internal('Field').of('key', internal('Types')::TEXT, clears: true) }
       .to raise_error(ArgumentError, /unknown keyword: :clears/)

@@ -18,7 +18,7 @@ module Permit
       def self.of(wire, type, required: false, nullable: false, null: nil, default: nil,
                   redacted: false, refuses: [])
         new(wire: wire, type: type, required: required, nullable: nullable, null: null,
-            default: default, redacted: redacted, refuses: refuses)
+            default: default.freeze, redacted: redacted, refuses: refuses)
       end
     end
   end

@@ -36,7 +36,9 @@ module Permit
         fields.each do |name, field|
           place = "#{at}.#{field.wire}"
           if object.key?(field.wire)
-            values[name] = load_field(field, object[field.wire], place)
+            value = load_field(field, object[field.wire], place)
+            # Sent again, this null would remove a value, and no caller asked for that.
+            values[name] = value unless value.nil? && field.null
           elsif field.required
             raise Internal::Malformed, "#{place} is missing"
           end

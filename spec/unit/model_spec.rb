@@ -320,8 +320,12 @@ RSpec.describe Permit::Model do
   end
 
   it 'does not send null that came with a reply' do
-    define('Both', { a: field('a'), b: field('b') })
+    define('Both', { a: field('a'), b: field('b'), c: field('c', null: :clears) })
+    both = Models::Both.load({ 'a' => nil, 'b' => 'x', 'c' => nil }, 'both')
 
-    expect(Models::Both.load({ 'a' => nil, 'b' => 'x' }, 'both').dump).to eq('b' => 'x')
+    expect(both).to have_attributes(a: nil, c: nil)
+    expect(both.dump).to eq('b' => 'x')
+    expect(both.with(b: 'y').dump).to eq('b' => 'y')
+    expect(both.with(c: nil).dump).to eq('b' => 'x', 'c' => nil)
   end
 end
