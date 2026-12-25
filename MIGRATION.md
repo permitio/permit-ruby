@@ -761,9 +761,13 @@ These arguments and results are not the same as before:
 | `elements_login_as` with a `UserLoginRequestInput` | `permit.elements.login_as(user: user, tenant: tenant)` |
 | `create_user_with_http_info(...)` and all others with this end | `permit.users.create(user)`. The status and the ID of a failed request are `e.status` and `e.request_id`. |
 | `timestamp_from: 1767225600` of `list_audit_logs` | `permit.audit_logs.list(timestamp_from: Time.at(1_767_225_600))`, and the same for `timestamp_to:` |
+| `detailed: true` of `list_role_assignments`, `list_relationship_tuples` or `list_resource_instances` | `permit.role_assignments.list_detailed`, `permit.relationship_tuples.list_detailed` or `permit.resource_instances.list_detailed`, or `all_detailed` for all pages |
+| `include_total_count: true` of `list_relationship_tuples` or `list_resource_instances` | None. The page of `list_detailed` has the count. |
+| `proj_id: id` of `list_api_keys` | `permit.api_keys.list(project: id)` |
+| `missing_user_policy: 'create'` of `bulk_assign_role` | `permit.role_assignments.bulk_assign(assignments, missing_users: 'create')` |
 
-The filters of a list keep their names, such as `search:`, `user:` and `tenant:`. In 1.0 the filters
-`user:`, `role:` and `tenant:` of `role_assignments.list` also take an Array.
+The other filters of a list keep their names, such as `search:`, `user:` and `tenant:`. In 1.0 the
+filters `user:`, `role:` and `tenant:` of `role_assignments.list` also take an Array.
 
 Many small calls can become one:
 
