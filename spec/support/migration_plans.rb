@@ -57,6 +57,13 @@ module MigrationPlans
     'RUBY-1-15' => {
       replies: [[200, 'users.get/all', { 'attributes' => { 'department' => 'finance' } }]],
       gives: 'finance', asks: ["GET #{FACTS}/users/alex"]
+    },
+    'RUBY-1-16' => {
+      replies: [[200, 'relationshipTuples.list/all'], [200, []]],
+      gives: ['232d562b-0000-4000-8000-000000000001'],
+      asks: [1, 2].map do |page|
+        "GET #{FACTS}/relationship_tuples?subject=folder%3Areports&page=#{page}&per_page=100"
+      end
     }
   }.freeze
 

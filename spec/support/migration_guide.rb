@@ -12,7 +12,7 @@ module MigrationGuide
 
   # Applications name these IDs in their tickets and reports, so an ID never changes. Ruby does not
   # report the first ones.
-  SILENT = (1..15).map { |number| format('RUBY-1-%02d', number) }.freeze
+  SILENT = (1..16).map { |number| format('RUBY-1-%02d', number) }.freeze
   IDS = (SILENT + (20..27).map { |number| "RUBY-1-#{number}" }).freeze
 
   HEADING = /^\#{2,3} (.+)$/
