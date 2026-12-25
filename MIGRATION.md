@@ -486,6 +486,35 @@ ids = found.map(&:object_uuid)
 The key of the object, such as `document:q3`, is `object_key` in 1.0. Ruby reports the old name
 `object`, because a tuple has no such method.
 
+### RUBY-1-17 · Attributes and context take only the types of JSON
+
+In 1.0 a value in the attributes, or in the context of a check, is a text, a number, `true`,
+`false`, `nil`, an Array or a Hash. Any other object, such as a `Time`, raises an `ArgumentError`,
+and nothing is sent. That can depend on the data: a user whose `deleted_at` is `nil` passes, and the
+first one with a time raises. So look at each call that passes the values of a database record.
+
+Before:
+
+```ruby
+user = { key: 'alex', attributes: { joined_at: Time.utc(2026, 1, 31, 9, 30) } }
+allowed = permit.check(user, 'read', 'document:q3')
+```
+
+1.0:
+
+```ruby
+user = { key: 'alex', attributes: { joined_at: Time.utc(2026, 1, 31, 9, 30).iso8601 } }
+allowed = permit.check(user, 'read', 'document:q3')
+```
+
+| Before | 1.0 |
+| --- | --- |
+| A `Time` or a `Date` | `time.iso8601` |
+| A `BigDecimal` | `price.to_f` for a number, or `price.to_s` for a text |
+| An Integer that does not fit into 64 bits, in an object that you create or change | `number.to_s` |
+
+If a policy compares such a value, give it the form that the policy expects.
+
 ## Setup
 
 ### RUBY-1-20 · Install
@@ -582,6 +611,7 @@ These arguments raise an `ArgumentError`, and nothing is sent:
 | `nil` or a blank text as a user, an action, a type, a key or a tenant | Check values that come from a request before you use them |
 | `key: nil` for an object that is not stored yet | Leave `key` out, to ask about the type |
 | An Integer as a key, such as the ID of a record | Use `user.id.to_s` |
+| A `Time` or another object that is no JSON, in the attributes or the context | See [RUBY-1-17](#ruby-1-17--attributes-and-context-take-only-the-types-of-json) |
 | A name that is no field, such as `id` in place of `key`, or `tenants` | A user has `key`, `email`, `first_name`, `last_name` and `attributes`. A resource has `type`, `key`, `tenant`, `attributes` and `context`. |
 
 A client that you generated from the description of the PDP has these calls:

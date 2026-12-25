@@ -12,7 +12,7 @@ module MigrationGuide
 
   # Applications name these IDs in their tickets and reports, so an ID never changes. Ruby does not
   # report the first ones.
-  SILENT = (1..16).map { |number| format('RUBY-1-%02d', number) }.freeze
+  SILENT = (1..17).map { |number| format('RUBY-1-%02d', number) }.freeze
   IDS = (SILENT + (20..27).map { |number| "RUBY-1-#{number}" }).freeze
 
   HEADING = /^\#{2,3} (.+)$/
@@ -92,7 +92,7 @@ module MigrationGuide
     # The methods, and the names of their arguments.
     KNOWN = [*SERVICES.values, *CLASSES].flat_map(&:public_instance_methods).to_set +
             [*ARGUMENTS, *CREATE.parameters].map(&:last)
-    CORE = [Array, Hash, Integer, String].flat_map(&:public_instance_methods).to_set
+    CORE = [Array, Hash, Integer, String, Time].flat_map(&:public_instance_methods).to_set
     # A name alone, or as a keyword: `extended_roles`, `api_key:` or `max_retries: 0`.
     ALONE = /\A([a-z]\w*\??)(?:: ?\w*)?\z/
 

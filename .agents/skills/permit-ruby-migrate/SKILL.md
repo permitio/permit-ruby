@@ -53,6 +53,7 @@ results with their IDs.
    | `to_s`, `inspect`, `puts`, `to_json`, `render json:` and `to_hash` with a model, and logs and tests that have its text | RUBY-1-14 |
    | `attributes[:`, `attributes.dig(`, `attributes.fetch(`, `context[:` and other reads of free-form data with a Symbol | RUBY-1-15 |
    | `object_id`, also as `&:object_id`, of a relationship tuple | RUBY-1-16 |
+   | `attributes:` and the context of a check, with a `Time`, a `Date`, a `BigDecimal` or the values of a database record | RUBY-1-17 |
 
 6. Change the gem with RUBY-1-20, and then all calls of the old gem in the same step:
    - the client: RUBY-1-21

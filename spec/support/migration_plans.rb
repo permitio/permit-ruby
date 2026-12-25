@@ -64,6 +64,11 @@ module MigrationPlans
       asks: [1, 2].map do |page|
         "GET #{FACTS}/relationship_tuples?subject=folder%3Areports&page=#{page}&per_page=100"
       end
+    },
+    'RUBY-1-17' => {
+      replies: [ALLOWED], gives: true, asks: ['POST /allowed'],
+      sends: { 'user' => { 'key' => 'alex',
+                           'attributes' => { 'joined_at' => '2026-01-31T09:30:00Z' } } }
     }
   }.freeze
 
