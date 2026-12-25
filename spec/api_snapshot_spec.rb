@@ -2,7 +2,7 @@
 
 require_relative '../scripts/api_snapshot'
 
-RSpec.describe ApiSnapshot do
+RSpec.describe ApiSnapshot, :unhooked do
   # The lines of a class or a module, without its name.
   def part(name)
     title, *lines = described_class.text.split("\n\n").map { |part| part.lines(chomp: true) }

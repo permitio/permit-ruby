@@ -105,7 +105,7 @@ RSpec.describe 'The operations of the spec kit' do
   end
 
   # The one body that the SDK takes only as keywords, after the user.
-  it 'gives permit.getUserPermissions the fields of its body as keywords' do
+  it 'gives permit.getUserPermissions the fields of its body as keywords', :unhooked do
     row = operations['permit.getUserPermissions']
     keywords = (fields(row) - [:user]).map { |name| [:key, name] }
 
@@ -113,7 +113,7 @@ RSpec.describe 'The operations of the spec kit' do
       .to eq(by_position: [%i[req user]], by_name: keywords.sort)
   end
 
-  it 'has no other public method on a service' do
+  it 'has no other public method on a service', :unhooked do
     known = Hash.new { |methods, service| methods[service] = [] }
     [*operations.values, *helpers.values].each do |row|
       names = [row['method'], row.dig('paging', 'iterator', 'name')].compact
@@ -155,13 +155,13 @@ RSpec.describe 'The operations of the spec kit' do
   Dispatcher::OPERATIONS.merge(Dispatcher::HELPERS).each do |name, row|
     next if name == 'permit.getUserPermissions'
 
-    it "gives #{name} the parameters of the kit" do
+    it "gives #{name} the parameters of the kit", :unhooked do
       expect(parameters(method_of(row))).to eq(expected(row))
     end
   end
 
   Dispatcher::OPERATIONS.select { |_, row| row.dig('paging', 'iterator') }.each do |name, row|
-    it "gives the iterator of #{name} the same parameters" do
+    it "gives the iterator of #{name} the same parameters", :unhooked do
       expect(parameters(iterator_of(row))).to eq(parameters(method_of(row)))
     end
 
