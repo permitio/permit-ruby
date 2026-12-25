@@ -5,10 +5,14 @@ require_relative '../internal/service'
 module Permit
   module Services
     # The condition set rules of an environment. A rule gives the users of a user set a permission
-    # on the resources of a resource set, see {Permit::Services::ConditionSets#create}.
+    # on the resources of a resource set, see {ConditionSets#create}.
     class ConditionSetRules < Internal::Service
-      # Creates a rule. After a server error or a connection error, the rule may exist, and
-      # {Permit::Services::ConditionSetRules#list} tells.
+      # Creates a rule.
+      #
+      #     permit.condition_set_rules.create(user_set: 'staff', permission: 'document:read',
+      #                                       resource_set: 'drafts')
+      #
+      # After a {ServerError} or a {ConnectionError}, the rule may exist, and {#list} tells.
       #
       # @param rule [Models::ConditionSetRuleCreate, Hash] the user set, the permission and the
       #   resource set
@@ -40,12 +44,11 @@ module Permit
 
       # Reads one page of the rules.
       #
-      # @param permission [String] only the key of the action, such as `read`. Lists only the rules
-      #   that give the permission to perform an action. The API finds no rule for an action that is
-      #   given with its resource, such as `document:read`.
-      # @param resource_set [String] the key of the resource set. Lists only the rules for a
-      #   resource set.
-      # @param user_set [String] the key of the user set. Lists only the rules of a user set.
+      # @param permission [String] only rules that give the permission for this action, by the key
+      #   of the action alone, such as `read`. With the resource, such as `document:read`, the API
+      #   finds no rule.
+      # @param resource_set [String] only rules for this resource set, by its key
+      # @param user_set [String] only rules of this user set, by its key
       # @param page [Integer] the number of the page, from 1
       # @param per_page [Integer, nil] how many items a page has, at most 100. The API gives 30 by
       #   default.
@@ -57,15 +60,15 @@ module Permit
              filters: { permission:, resource_set:, user_set: })
       end
 
-      # Reads all pages of {Permit::Services::ConditionSetRules#list}, each one when a loop gets
-      # there.
+      # Reads all pages of {#list}, each one when a loop gets there.
       #
-      # @param permission [String] only the key of the action, such as `read`. Lists only the rules
-      #   that give the permission to perform an action. The API finds no rule for an action that is
-      #   given with its resource, such as `document:read`.
-      # @param resource_set [String] the key of the resource set. Lists only the rules for a
-      #   resource set.
-      # @param user_set [String] the key of the user set. Lists only the rules of a user set.
+      #     permit.condition_set_rules.all(user_set: 'staff').each { |rule| puts rule.permission }
+      #
+      # @param permission [String] only rules that give the permission for this action, by the key
+      #   of the action alone, such as `read`. With the resource, such as `document:read`, the API
+      #   finds no rule.
+      # @param resource_set [String] only rules for this resource set, by its key
+      # @param user_set [String] only rules of this user set, by its key
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.

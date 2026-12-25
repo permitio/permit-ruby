@@ -5,32 +5,37 @@ require_relative '../internal/service'
 module Permit
   module Services
     # Policy guards, which set permissions for several projects at once and lock them there. A guard
-    # scope names the projects, and its rules are the permissions.
+    # scope names the projects, and its rules are the permissions. A method that acts on one guard
+    # scope takes its key or its ID.
     #
     # Guards belong to the organization of the API key. The project and the environment of the
     # client do not apply. The calls need an API key of the organization with admin access. With the
-    # key of a project or an environment, {Permit::Services::PolicyGuards#list_scopes} gives no
-    # scopes and no error, also when there is one. The other calls then fail with a forbidden or a
-    # not-found error.
+    # key of a project or an environment, {#list_scopes} and {#all_scopes} give no scopes and no
+    # error, also when there is one. The other calls then raise a {ForbiddenError} or a
+    # {NotFoundError}.
+    #
+    # Early access: the API can change, and this class with it, also in a minor release.
     class PolicyGuards < Internal::Service
-      # Adds a project to a guard scope. The API does this in a task. Check
-      # {Permit::Models::TaskResultPolicyGuardScopeRead#status} of the reply: a task that failed, or
-      # is not done when the wait ends, is not an error of the call.
+      # Adds a project to a guard scope. The API does this in a task, and answers when the task ends
+      # or the wait is over. Without a wait, it answers at once.
+      #
+      #     task = permit.policy_guards.associate_project('company', project_id: 'shop', wait: 10)
+      #     raise "It failed: #{task.error&.message}" if task.status == 'failure'
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
       # @param scope [String] the key or ID of the guard scope
       # @param project [Models::PolicyGuardScopeAssociate, Hash] the project to add, by its key or
       #   ID
-      # @param wait [Numeric] how many seconds the API waits for the task, at most 60. The timeout
-      #   of the call is longer by this time.
+      # @param wait [Numeric] the longest wait for the end of the task, from 0 to 60 seconds. It is
+      #   added to the time limit of the call.
       # @param fields the same as keywords, in place of `project`
-      # @return [Models::TaskResultPolicyGuardScopeRead] the task, with the guard scope if it is
-      #   done. {Permit::Services::PolicyGuards#get_scope} gives the projects of the scope, and this
-      #   one does not.
+      # @return [Models::TaskResultPolicyGuardScopeRead] the task. Check its status: a task that
+      #   failed, or is not done when the wait ends, raises nothing. A task that is done has the
+      #   guard scope, but without its projects, which {#get_scope} gives.
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [NotFoundError] if there is no such guard scope or project
       # @raise [ConflictError] if the guard scope already has the project
+      # @raise [NotFoundError] if there is no such guard scope or project
       # @raise [Error] if the call fails
       def associate_project(scope, project = UNSET, wait: UNSET, **fields)
         one(Routes::POLICY_GUARDS_ASSOCIATE_PROJECT, Models::TaskResultPolicyGuardScopeRead,
@@ -40,34 +45,38 @@ module Permit
       end
 
       # Creates a rule, which allows or denies a permission in every project of the guard scope and
-      # locks it there. The API does this in a task. Check
-      # {Permit::Models::TaskResultPolicyGuardScopeRead#status} of the reply: a task that failed, or
-      # is not done when the wait ends, is not an error of the call.
+      # locks it there. The API does this in a task, and answers when the task ends or the wait is
+      # over. Without a wait, it answers at once.
+      #
+      #     task = permit.policy_guards.create_rule('company', resource_key: 'document',
+      #                                             action_key: 'read', role_key: 'viewer',
+      #                                             is_allowed: true, wait: 10)
+      #     raise "It failed: #{task.error&.message}" if task.status == 'failure'
       #
       # Permit applies the rule to the environments in a background task, which can end after the
       # reply. Before you rely on the rule, check that the permission is as you want it in each
-      # environment of the projects, for example with {Permit::Services::Roles#get} for a role or
-      # with {Permit::Services::ConditionSetRules#list} for a user set.
+      # environment of the projects, for example with {Roles#get} for a role or with
+      # {ConditionSetRules#list} for a user set.
       #
       # The rule needs a role or a user set, not both, also if it has a resource set. Use only
       # letters, digits, `-` and `_` in its keys and in the names of its attributes. Give the name
       # of an attribute alone, without `user.` or `resource.` before it, as
-      # {Permit::Models::PolicyGuardConditionSet} says.
+      # {Models::PolicyGuardConditionSet} says.
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
       # @param scope [String] the key or ID of the guard scope
       # @param rule [Models::PolicyGuardRuleCreate, Hash] the rule to create
-      # @param wait [Numeric] how many seconds the API waits for the task, at most 60. The timeout
-      #   of the call is longer by this time.
+      # @param wait [Numeric] the longest wait for the end of the task, from 0 to 60 seconds. It is
+      #   added to the time limit of the call.
       # @param fields the same as keywords, in place of `rule`
-      # @return [Models::TaskResultPolicyGuardScopeRead] the task, with the guard scope if it is
-      #   done. {Permit::Services::PolicyGuards#get_scope} gives the projects of the scope, and this
-      #   one does not.
+      # @return [Models::TaskResultPolicyGuardScopeRead] the task. Check its status: a task that
+      #   failed, or is not done when the wait ends, raises nothing. A task that is done has the
+      #   guard scope, but without its projects, which {#get_scope} gives.
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [NotFoundError] if there is no such guard scope
       # @raise [ConflictError] if the scope already has this rule, also with another `is_allowed`,
       #   or one that only has a set more. Delete that rule first.
+      # @raise [NotFoundError] if there is no such guard scope
       # @raise [Error] if the call fails
       def create_rule(scope, rule = UNSET, wait: UNSET, **fields)
         one(Routes::POLICY_GUARDS_CREATE_RULE, Models::TaskResultPolicyGuardScopeRead,
@@ -78,14 +87,17 @@ module Permit
 
       # Creates a guard scope. An organization has at most one.
       #
+      #     projects = [{ project_id: 'shop' }, { project_id: 'billing' }]
+      #     permit.policy_guards.create_scope(key: 'company', policy_guard_scope_details: projects)
+      #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
       # @param scope [Models::PolicyGuardScopeCreate, Hash] the guard scope to create
       # @param fields the same as keywords, in place of `scope`
       # @return [Models::PolicyGuardScopeRead] the guard scope as the API stored it
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [NotFoundError] if there is no such project
       # @raise [ConflictError] if the organization already has a guard scope
+      # @raise [NotFoundError] if there is no such project
       # @raise [Error] if the call fails
       def create_scope(scope = UNSET, **fields)
         one(Routes::POLICY_GUARDS_CREATE_SCOPE, Models::PolicyGuardScopeRead,
@@ -96,8 +108,8 @@ module Permit
       # as the rule has them. If a set is left out, the API can delete a rule that has one.
       #
       # This does not undo what the rule did. A permission that it gave stays in the projects. To
-      # take it away, use {Permit::Services::Roles#remove_permissions} or
-      # {Permit::Services::ConditionSetRules#delete} in each environment.
+      # take it away, use {Roles#remove_permissions} or {ConditionSetRules#delete} in each
+      # environment.
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
@@ -116,8 +128,7 @@ module Permit
       end
 
       # Deletes a guard scope. After this, no project of the organization is guarded. The
-      # permissions that its rules gave stay in the projects, see
-      # {Permit::Services::PolicyGuards#delete_rule}.
+      # permissions that its rules gave stay in the projects, see {#delete_rule}.
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
@@ -132,7 +143,7 @@ module Permit
       end
 
       # Removes a project from a guard scope. The permissions that the rules gave stay in the
-      # project, see {Permit::Services::PolicyGuards#delete_rule}.
+      # project, see {#delete_rule}.
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
@@ -181,8 +192,7 @@ module Permit
              keys: { policy_guard_scope_id: scope })
       end
 
-      # Reads all pages of {Permit::Services::PolicyGuards#list_rules}, each one when a loop gets
-      # there.
+      # Reads all pages of {#list_rules}, each one when a loop gets there.
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
@@ -213,8 +223,7 @@ module Permit
         page(Routes::POLICY_GUARDS_LIST_SCOPES, Models::PolicyGuardScopeRead, page, per_page)
       end
 
-      # Reads all pages of {Permit::Services::PolicyGuards#list_scopes}, each one when a loop gets
-      # there.
+      # Reads all pages of {#list_scopes}, each one when a loop gets there.
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
