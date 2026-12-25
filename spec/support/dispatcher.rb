@@ -53,6 +53,7 @@ module Dispatcher
     # Returns another view of a client: with another scope or time limit, or with a wait.
     def derive(client, change)
       raise WrongRequest, "a view has one change, and not #{change.size}" unless change.size == 1
+      raise Unsupported, 'a service that waits has no other view' if client.is_a?(Waiting)
 
       name, value = change.first
       case name
@@ -107,8 +108,9 @@ module Dispatcher
     end
 
     def service(client, name)
-      return client if name == 'permit'
-      return client.public_send(snake(name)) unless client.is_a?(Waiting)
+      unless client.is_a?(Waiting)
+        return name == 'permit' ? client : client.public_send(snake(name))
+      end
 
       service = service(client.client, name)
       raise Unsupported, "#{name} cannot wait" unless service.respond_to?(:wait_for_sync)

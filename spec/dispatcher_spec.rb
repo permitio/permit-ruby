@@ -37,6 +37,15 @@ RSpec.describe Dispatcher do
     expect { described_class.iterate(permit, 'users.get', jane) }.to unsupported
   end
 
+  it 'has the wait only on the services that have it' do
+    waiting = described_class.derive(client(facts_via_pdp: true), 'wait_for_sync' => { 'ms' => 1 })
+    unsupported = raise_error(described_class::Unsupported)
+
+    expect { described_class.dispatch(waiting, 'permit.getScope', {}) }.to unsupported
+    expect { described_class.dispatch(waiting, 'roles.list', {}) }.to unsupported
+    expect { described_class.derive(waiting, 'timeout_ms' => 500) }.to unsupported
+  end
+
   it 'refuses settings that the SDK or the spec kit does not have' do
     key = { 'api_key' => 'permit_key_of_a_spec' }
     waits = { 'attempts' => 2, 'backoff_ms' => 10 }
