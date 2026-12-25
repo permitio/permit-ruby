@@ -27,9 +27,11 @@ module Permit
       # Objects with the same key get the values of the source. In the resources that it copies, it
       # also deletes what only the target has: attributes, actions with the permissions and rules on
       # them, and relations between these resources with their relationship tuples and role
-      # derivations. A built-in resource such as `__user` keeps its own, unless the scope names it.
-      # Resources and roles that only the target has stay. So do condition sets, unless the copy
-      # sets `delete_target_only_condition_sets`, which works with both strategies.
+      # derivations. Of the roles and condition sets that it copies, it deletes each permission on
+      # these resources, and each rule between these sets, that the source does not have. A built-in
+      # resource such as `__user` keeps its own, unless the scope names it. Resources and roles that
+      # only the target has stay. So do condition sets, unless the copy sets
+      # `delete_target_only_condition_sets`, which works with both strategies.
       #
       # The default strategy, `fail`, changes nothing if it finds a conflict. It does not copy
       # custom policy files into an existing environment. A role that both environments have is not
