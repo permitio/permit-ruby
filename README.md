@@ -452,6 +452,9 @@ allowed = permit.check('alice', 'read', 'document') # The PDP knows the role now
 - **Which PDP:** only the container. The cloud PDP does not serve these calls. A container before
   version 0.9.17 uses only the last value of a filter with several values, such as `user:` of
   `role_assignments.list`, and gives no error. With such a container, make one call for each value.
+- **Which keys:** a call that names an object by its key, such as `permit.users.get`, then raises an
+  `ArgumentError` for a key that holds a backslash, `?`, `#` or an escape such as `%20`, or that ends
+  with `;`. The container could take it for another key. For an object with such a key, pass its ID.
 
 ### Another project or environment
 

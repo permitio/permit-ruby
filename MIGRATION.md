@@ -663,8 +663,9 @@ In 1.0 a key is a text in every call. An Integer, such as the ID of a record, ra
 
 A call that names one object by its key, such as `permit.users.get` and `permit.users.delete`, puts
 the key into the URL. It also raises an `ArgumentError` for a key that is blank, that has a slash or
-a control character, or that is only one or two dots. For an object with such a key, pass its ID. A
-list returns it.
+a control character, or that is only one or two dots. With the setting `facts_via_pdp: true`, the
+calls that go through the PDP also refuse a key that holds a backslash, `?`, `#` or an escape such as
+`%20`, or that ends with `;`. For an object with such a key, pass its ID. A list returns it.
 
 ### RUBY-1-24 · Calls of OpenapiClient
 

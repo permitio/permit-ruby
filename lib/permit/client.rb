@@ -42,7 +42,9 @@ module Permit
     # @param facts_via_pdp [Boolean] whether the calls about users, tenants, role assignments,
     #   resource instances and relationship tuples go through the PDP. Only the PDP container
     #   serves them. Before its version 0.9.17, it uses only the last value of a filter with
-    #   several values, and gives no error.
+    #   several values, and gives no error. A call that names an object by its key, such as
+    #   {Services::Users#get}, then also refuses a key that holds a backslash, `?`, `#` or an escape
+    #   such as `%20`, or that ends with `;`.
     # @param wait_for_sync [Numeric, nil] the most seconds that such a call waits until the PDP has
     #   the change. It needs `facts_via_pdp: true`. With nil, the container has its own limit, by
     #   default 10 seconds. Keep it well below 60 seconds: by default, the container then ends the
