@@ -9,6 +9,15 @@ RSpec.describe 'Permit::Internal::Connections' do
 
   include_context 'with connections'
 
+  # Returns a list that gets each Net::HTTP which is made from now on.
+  def watch_net_http
+    made = []
+    allow(Net::HTTP).to(receive(:new).and_wrap_original do |new, *args|
+      new.call(*args).tap { |http| made << http }
+    end)
+    made
+  end
+
   describe 'a request' do
     it 'goes out as it is, and its reply comes back' do
       server.reply(201, '{"key":"jane"}', headers: { 'X-Request-ID' => 'r-1' })
@@ -245,10 +254,7 @@ RSpec.describe 'Permit::Internal::Connections' do
     end
 
     it 'can be longer than the limits that Net::HTTP has by itself' do
-      made = []
-      allow(Net::HTTP).to(receive(:new).and_wrap_original do |new, *args|
-        new.call(*args).tap { |http| made << http }
-      end)
+      made = watch_net_http
       server.reply(200)
       send_one(seconds: 300)
 
@@ -335,6 +341,30 @@ RSpec.describe 'Permit::Internal::Connections' do
       read << true
       expect(sockets.first.wait_readable(4)).to be_truthy # They need a moment to arrive.
       expect(send_one.body).to eq('second')
+    end
+
+    # Sends two requests. The server closes the connection just before the second one, so that
+    # Net::HTTP opens another one by itself, and answers there with these bytes.
+    def send_and_reopen(bytes)
+      made = watch_net_http
+      ending = Queue.new
+      server.answer { |socket| socket.write(StubServer.http(200)) && ending.pop }
+      server.stall(0, bytes)
+      send_one
+      allow(made.first).to(receive(:request).and_wrap_original do |request, *args, &block|
+        ending << :close
+        wait_until { server.connected.zero? }
+        request.call(*args, &block)
+      end)
+      send_one
+    end
+
+    { StubServer.http(200, headers: { 'X-Long' => 'x' * 2_000_000 }) => /is longer than 1 MiB/,
+      "HTTP/1.1 200 OK\r\n" => /has no end/ }.each do |bytes, problem|
+      it "is checked too if Net::HTTP opens it by itself, for a head that #{problem.source}" do
+        expect { send_and_reopen(bytes) }.to raise_no_reply(:lost, problem, arrived: true)
+        expect(server.requests.map(&:connection)).to eq([1, 2])
+      end
     end
 
     it 'is replaced after 30 seconds without a request' do

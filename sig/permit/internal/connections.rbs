@@ -68,6 +68,12 @@ module Permit
         def read_nonblock: (*untyped, **untyped) -> untyped
       end
 
+      module Limited : Net::HTTP
+        private
+
+        def on_connect: () -> void
+      end
+
       class Late < Net::OpenTimeout
       end
 
@@ -89,6 +95,7 @@ module Permit
       @closed: bool
 
       def self.loopback?: (String host) -> bool
+      def self.socket: (Net::HTTP http) -> Rationed?
 
       def initialize: (URI::Generic url, ?store: OpenSSL::X509::Store?, ?env: environment) -> void
       def exchange: (Request request, Deadline deadline) -> Reply
@@ -101,7 +108,7 @@ module Permit
       def connect: () -> Net::HTTP
       def proxy: () -> [String, Integer?, String?, String?]?
       def started: (Net::HTTP http, Deadline deadline) -> Net::HTTP
-      def limit: (Net::HTTP http, Deadline deadline) -> Rationed?
+      def limit: (Net::HTTP http, Deadline deadline) -> void
       def receive: (
         Net::HTTP http,
         Net::HTTPRequest message,

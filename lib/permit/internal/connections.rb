@@ -96,6 +96,17 @@ module Permit
         end
       end
 
+      # Net::HTTP calls `on_connect` for each connection that it opens. If the server closed the old
+      # one just before a request, it opens another one by itself.
+      module Limited
+        private
+
+        def on_connect
+          super # steep:ignore UnexpectedSuper
+          Connections.socket(self)&.ration = MAX_HEAD
+        end
+      end
+
       # The time limit is over. This class is the SDK's own, so that nothing here is about a Timeout
       # of the application. Net::HTTP closes a socket that it is still opening after a StandardError
       # like this one.
@@ -130,6 +141,14 @@ module Permit
         name == 'localhost' || name.end_with?('.localhost') || IPAddr.new(name).loopback?
       rescue IPAddr::Error
         false
+      end
+
+      # Returns the {Rationed} socket that an open connection has now, else nil.
+      def self.socket(http)
+        # Tools that replace Net::HTTP have no socket there.
+        socket = http.instance_variable_get(:@socket)&.instance_variable_get(:@io) or return
+        socket.to_io.extend(Waiting) # With TLS, the waits happen on the socket below.
+        socket.extend(Rationed)
       end
 
       # `url` is a `URI` with `http` or `https`. `store` has the certificates of the authorities to
@@ -182,11 +201,9 @@ module Permit
         left = deadline.left
         raise late(false) unless left.positive? # Timeout.timeout(0) would have no limit.
 
-        begin
-          Timeout.timeout(left, Late, &)
-        ensure
-          take_out if Thread.pending_interrupt?
-        end
+        Timeout.timeout(left, Late, &)
+      ensure
+        take_out if Thread.pending_interrupt?
       end
 
       # Any other exception stays where it is, because the application can defer its own.
@@ -199,7 +216,7 @@ module Permit
       # Uses `Net::HTTP` itself and at the time of a call, so that tools which replace it work.
       def connect
         host, port, user, password = proxy
-        http = Net::HTTP.new(@host, @url.port, host, port, user, password)
+        http = Net::HTTP.new(@host, @url.port, host, port, user, password).extend(Limited)
         http.max_retries = 0 # Net::HTTP would send some requests again by itself.
         # Else a cut body would look complete.
         http.ignore_eof = false # steep:ignore NoMethod
@@ -241,24 +258,21 @@ module Permit
 
       # Gives each step the time that is left. A step can be many reads, so this alone does not end
       # a server that sends one byte at a time: `Timeout.timeout` does. An open connection also gets
-      # a new ration, and its socket is returned.
+      # a new ration.
       def limit(http, deadline)
         left = [deadline.left, 0.001].max
         http.open_timeout = left # The TLS handshake counts to it too.
         http.write_timeout = left
         http.read_timeout = left
-        # Tools that replace Net::HTTP have no socket there.
-        socket = http.instance_variable_get(:@socket)&.instance_variable_get(:@io) or return
-        socket.to_io.extend(Waiting) # With TLS, the waits happen on the socket below.
-        socket.extend(Rationed).tap { |rationed| rationed.ration = MAX_HEAD }
+        Connections.socket(http)&.ration = MAX_HEAD
       end
 
       # Returns the reply, and whether the connection is at the end of it.
       def receive(http, message, deadline)
-        socket = limit(http, deadline)
+        limit(http, deadline)
         body = ''.b
         response = http.request(message) do |head|
-          raise EOFError, 'the head of the reply has no end' if socket&.ended
+          raise EOFError, 'the head of the reply has no end' if Connections.socket(http)&.ended
 
           # Net::HTTP needs a version to decide about the connection, and takes the size of a part,
           # which nobody asked for, for that of the body.
