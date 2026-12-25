@@ -5,7 +5,7 @@ require_relative '../internal/service'
 module Permit
   module Services
     # The projects of the organization that the API key belongs to. The scope of the client does not
-    # matter here: each method takes the project that it acts on.
+    # matter here: a method that acts on one project takes its key or its ID.
     #
     # An API key of the organization works for every project. The key of a project or an environment
     # reads only its own project, and cannot create one. A change needs a key with write or admin
@@ -13,11 +13,13 @@ module Permit
     class Projects < Internal::Service
       # Creates a project. This needs an API key of the organization.
       #
-      # @param project [Models::ProjectCreate, Hash] the project
+      #     permit.projects.create(key: 'shop', name: 'Shop')
+      #
+      # @param project [Models::ProjectCreate, Hash] the project to create
       # @param fields the same as keywords, in place of `project`
       # @return [Models::ProjectRead] the new project
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [ConflictError] if there is a project with this key
+      # @raise [ConflictError] if there is already a project with this key
       # @raise [ForbiddenError] if the API key may not create projects
       # @raise [Error] if the call fails
       def create(project = UNSET, **fields)
@@ -30,14 +32,14 @@ module Permit
       # @param project [String] the key or ID of the project
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
+      # @raise [ForbiddenError] if the API key may not delete the project, or a policy guard
+      #   protects one of its environments
       # @raise [NotFoundError] if there is no such project, unless an earlier attempt of this call
       #   may have deleted it
-      # @raise [ForbiddenError] if the API key may not delete it, or a policy guard protects one of
-      #   its environments
       # @raise [Error] if the call fails
       def delete(project) = none(Routes::PROJECTS_DELETE, keys: { proj_id: project })
 
-      # Returns a project.
+      # Reads a project.
       #
       # @param project [String] the key or ID of the project
       # @return [Models::ProjectRead] the project
@@ -58,7 +60,9 @@ module Permit
         page(Routes::PROJECTS_LIST, Models::ProjectRead, page, per_page)
       end
 
-      # Reads all pages of {Permit::Services::Projects#list}, each one when a loop gets there.
+      # Reads all pages of {#list}, each one when a loop gets there.
+      #
+      #     permit.projects.all.each { |project| puts project.key }
       #
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
@@ -70,7 +74,7 @@ module Permit
         pages(Routes::PROJECTS_LIST, Models::ProjectRead, page, per_page)
       end
 
-      # Changes a project. What the changes leave out stays as it is.
+      # Changes a project. Fields that the changes leave out stay as they are.
       #
       # @param project [String] the key or ID of the project
       # @param changes [Models::ProjectUpdate, Hash] the changes
