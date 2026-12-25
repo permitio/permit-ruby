@@ -26,7 +26,8 @@ module Permit
       end
 
       # Creates a condition set. Without a `type`, it is a user set. A resource set also needs a
-      # `resource_id`, which is the key or ID of the resource. For a user set, the API ignores it.
+      # `resource_id`, which is the key or ID of the resource. A user set cannot have one. To copy a
+      # user set that was read, leave out its `resource_id`.
       #
       #     staff = { allOf: [{ allOf: [{ 'user.email' => { contains: '@example.com' } }] }] }
       #     permit.condition_sets.create(key: 'staff', name: 'Staff', conditions: staff)
@@ -47,8 +48,8 @@ module Permit
       # @param condition_set [Models::ConditionSetCreate, Hash] the condition set to create
       # @param fields the same as keywords, in place of `condition_set`
       # @return [Models::ConditionSetRead] the condition set as the API stored it
-      # @raise [ArgumentError] if an argument is not valid, or there is a `resource_id` and no
-      #   `type`. Nothing is sent then.
+      # @raise [ArgumentError] if an argument is not valid, or a user set has a `resource_id`.
+      #   Nothing is sent then.
       # @raise [ApiError] with status 406 if the parent has another type or resource
       # @raise [ConflictError] if there is already a condition set or a role with this key
       # @raise [NotFoundError] if there is no such resource or parent
@@ -57,10 +58,11 @@ module Permit
       # @raise [Error] if the call fails
       def create(condition_set = UNSET, **fields)
         set = body(Models::ConditionSetCreate, condition_set, fields, 'condition_set')
-        if set.key?('resource_id') && !set.key?('type')
-          raise ArgumentError, 'condition_set has a resource_id and no type. Add type: ' \
-                               "'resourceset', because without a type it is a user set, which " \
-                               'has no resource.'
+        user_set = Models::ConditionSetType::USERSET
+        if set.key?('resource_id') && set.fetch('type', user_set) == user_set
+          raise ArgumentError, 'condition_set is a user set and has a resource_id, which only a ' \
+                               "resource set has. Set type: 'resourceset', or leave out " \
+                               'resource_id.'
         end
 
         one(Routes::CONDITION_SETS_CREATE, Models::ConditionSetRead, body: set)

@@ -19,26 +19,25 @@ RSpec.describe Permit::Services::ConditionSets do
       )
     end
 
-    it 'refuses a resource without a type, because a user set has no resource' do
-      drafts = { key: 'drafts', name: 'Drafts', resource_id: 'document' }
-      message = "condition_set has a resource_id and no type. Add type: 'resourceset', because " \
-                'without a type it is a user set, which has no resource.'
+    [{}, { type: 'userset' }, { type: :userset }].each do |type|
+      it "refuses a resource with #{type.empty? ? 'no type' : type}, which makes a user set" do
+        drafts = { key: 'drafts', name: 'Drafts', resource_id: 'document', **type }
+        message = 'condition_set is a user set and has a resource_id, which only a resource set ' \
+                  "has. Set type: 'resourceset', or leave out resource_id."
 
-      expect { permit.condition_sets.create(**drafts) }.to raise_error(ArgumentError, message)
-      expect { permit.condition_sets.create(Permit::Models::ConditionSetCreate.new(**drafts)) }
-        .to raise_error(ArgumentError, message)
-      expect(server.requests).to be_empty
+        expect { permit.condition_sets.create(**drafts) }.to raise_error(ArgumentError, message)
+        expect { permit.condition_sets.create(Permit::Models::ConditionSetCreate.new(**drafts)) }
+          .to raise_error(ArgumentError, message)
+        expect(server.requests).to be_empty
+      end
     end
 
-    it 'sends a resource with each type, because the API returns one for a user set too' do
-      2.times { server.reply(200, set) }
-      copy = { key: 'staff', name: 'Staff', resource_id: 'r1' }
-      permit.condition_sets.create(**copy, type: 'userset')
-      permit.condition_sets.create(**copy, type: 'resourceset')
+    it 'sends a resource set with its resource' do
+      server.reply(200, set)
+      permit.condition_sets.create(key: 'drafts', name: 'Drafts', type: 'resourceset',
+                                   resource_id: 'document')
 
-      expect(server.requests.map { |one| JSON.parse(one.body).slice('type', 'resource_id') })
-        .to eq([{ 'type' => 'userset', 'resource_id' => 'r1' },
-                { 'type' => 'resourceset', 'resource_id' => 'r1' }])
+      expect(sent).to include('type' => 'resourceset', 'resource_id' => 'document')
     end
   end
 
