@@ -658,6 +658,14 @@ tenant = permit.tenants.get('acme')
 A method that takes an object takes a Hash, the same fields as keywords, or a model, see
 [RUBY-1-25](#ruby-1-25--models).
 
+In 1.0 a key is a text in every call. An Integer, such as the ID of a record, raises an
+`ArgumentError`, and nothing is sent. So write `user.id.to_s`.
+
+A call that names one object by its key, such as `permit.users.get` and `permit.users.delete`, puts
+the key into the URL. It also raises an `ArgumentError` for a key that is blank, that has a slash or
+a control character, or that is only one or two dots. For an object with such a key, pass its ID. A
+list returns it.
+
 ### RUBY-1-24 · Calls of OpenapiClient
 
 In 1.0 each class of `OpenapiClient` is a service of the client, and no call takes the project and

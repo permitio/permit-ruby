@@ -58,7 +58,8 @@ results with their IDs.
 6. Change the gem with RUBY-1-20, and then all calls of the old gem in the same step:
    - the client: RUBY-1-21
    - permission checks: RUBY-1-22. The fourth argument of `.check(` becomes `context:`.
-   - `permit.api.`, `sync_user` and `login_as(`: RUBY-1-23
+   - `permit.api.`, `sync_user` and `login_as(`: RUBY-1-23. It also says which keys a call refuses,
+     such as an Integer.
    - `OpenapiClient::`: RUBY-1-24 and RUBY-1-25. Take the project and the environment out of each
      call when you change its name.
    - calls that 1.0 does not have: RUBY-1-26. Ask the owner before you remove what they did.
