@@ -14,8 +14,11 @@ module Permit
       include Internal::WaitsForSync
 
       # @!method wait_for_sync(seconds, policy: nil)
-      #   Returns a copy of the service whose calls wait until the PDP container has the change. A
-      #   call that cannot wait raises a {StateError}.
+      #   Returns a copy of the service whose calls wait until the PDP container has the change. The
+      #   calls that can wait are {#create} and {#update}. The others raise a {StateError}.
+      #
+      #       instances = permit.resource_instances.wait_for_sync(5)
+      #       instances.create(key: 'doc-1', resource: 'document', tenant: 'acme')
       #
       #   @param seconds [Numeric] the longest wait. It is added to the time limit of the call.
       #   @param policy [Symbol, String, nil] what happens after that time: `:ignore` answers as if
@@ -25,8 +28,7 @@ module Permit
       #   @raise [StateError] if the client was created without `facts_via_pdp: true`
       #   @raise [ArgumentError] if an argument is not valid
 
-      # Deletes resource instances, as {Permit::Services::ResourceInstances#delete} does. Those that
-      # do not exist are skipped.
+      # Deletes resource instances, as {#delete} does. Those that do not exist are skipped.
       #
       # @param instances [Array<String>] the instances, at least one and at most 1000, each with its
       #   resource, such as `document:doc-1`. The API does not take IDs here.
@@ -53,12 +55,13 @@ module Permit
       # @raise [NotFoundError] if an instance names a resource or a tenant that does not exist
       # @raise [Error] if the call fails
       def bulk_replace(instances)
-        none(Routes::RESOURCE_INSTANCES_BULK_REPLACE,
-             body: { 'operations' => bodies(Models::ResourceInstanceCreate, instances,
-                                            'instances') })
+        operations = bodies(Models::ResourceInstanceCreate, instances, 'instances')
+        none(Routes::RESOURCE_INSTANCES_BULK_REPLACE, body: { 'operations' => operations })
       end
 
       # Creates a resource instance.
+      #
+      #     permit.resource_instances.create(key: 'doc-1', resource: 'document', tenant: 'acme')
       #
       # @param instance [Models::ResourceInstanceCreate, Hash] the instance to create
       # @param fields the same as keywords, in place of `instance`
@@ -98,18 +101,14 @@ module Permit
       end
 
       # Reads one page of the resource instances, without their relationships. The page has no total
-      # count. To count the instances, use {Permit::Services::ResourceInstances#list_detailed} with
-      # one item on the page.
+      # count. To count the instances, use {#list_detailed} with one item on the page.
       #
-      # @param resource [String] the key or ID of the resource, such as `document`. Lists only the
-      #   instances of a resource.
-      # @param search [String, Array<String>] the keys or IDs. Lists only the instances that match
-      #   one of the values. A key is given without its resource, such as `doc-1`.
-      #   {Permit::Services::ResourceInstances#list} finds each key that contains a value, in upper
-      #   or lower case, and takes up to 25 values.
-      #   {Permit::Services::ResourceInstances#list_detailed} finds only equal keys, and takes up to
-      #   100.
-      # @param tenant [String] the key or ID of the tenant. Lists only the instances in a tenant.
+      # @param resource [String] only the instances of this resource, by its key or ID, such as
+      #   `document`
+      # @param search [String, Array<String>] only the instances whose key contains one of these
+      #   texts, in upper or lower case, or whose ID is one of them. At most 25. A key is given
+      #   without its resource, such as `doc-1`. {#list_detailed} finds only equal keys.
+      # @param tenant [String] only the instances in this tenant, by its key or ID
       # @param page [Integer] the number of the page, from 1
       # @param per_page [Integer, nil] how many items a page has, at most 100. The API gives 30 by
       #   default.
@@ -121,18 +120,16 @@ module Permit
              filters: { resource:, search:, tenant: })
       end
 
-      # Reads all pages of {Permit::Services::ResourceInstances#list}, each one when a loop gets
-      # there.
+      # Reads all pages of {#list}, each one when a loop gets there.
       #
-      # @param resource [String] the key or ID of the resource, such as `document`. Lists only the
-      #   instances of a resource.
-      # @param search [String, Array<String>] the keys or IDs. Lists only the instances that match
-      #   one of the values. A key is given without its resource, such as `doc-1`.
-      #   {Permit::Services::ResourceInstances#list} finds each key that contains a value, in upper
-      #   or lower case, and takes up to 25 values.
-      #   {Permit::Services::ResourceInstances#list_detailed} finds only equal keys, and takes up to
-      #   100.
-      # @param tenant [String] the key or ID of the tenant. Lists only the instances in a tenant.
+      #     permit.resource_instances.all(resource: 'document').each { |one| puts one.key }
+      #
+      # @param resource [String] only the instances of this resource, by its key or ID, such as
+      #   `document`
+      # @param search [String, Array<String>] only the instances whose key contains one of these
+      #   texts, in upper or lower case, or whose ID is one of them. At most 25. A key is given
+      #   without its resource, such as `doc-1`. {#all_detailed} finds only equal keys.
+      # @param tenant [String] only the instances in this tenant, by its key or ID
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.
@@ -146,15 +143,14 @@ module Permit
 
       # Reads one page of the resource instances, with their relationships.
       #
-      # @param resource [String] the key or ID of the resource, such as `document`. Lists only the
-      #   instances of a resource.
-      # @param search [String, Array<String>] the keys or IDs. Lists only the instances that match
-      #   one of the values. A key is given without its resource, such as `doc-1`.
-      #   {Permit::Services::ResourceInstances#list} finds each key that contains a value, in upper
-      #   or lower case, and takes up to 25 values.
-      #   {Permit::Services::ResourceInstances#list_detailed} finds only equal keys, and takes up to
-      #   100.
-      # @param tenant [String] the key or ID of the tenant. Lists only the instances in a tenant.
+      #     permit.resource_instances.list_detailed(per_page: 1).total_count # => 42
+      #
+      # @param resource [String] only the instances of this resource, by its key or ID, such as
+      #   `document`
+      # @param search [String, Array<String>] only the instances with one of these keys or IDs. At
+      #   most 100. A key is given without its resource, such as `doc-1`. {#list} also finds a part
+      #   of a key.
+      # @param tenant [String] only the instances in this tenant, by its key or ID
       # @param page [Integer] the number of the page, from 1
       # @param per_page [Integer, nil] how many items a page has, at most 100. The API gives 30 by
       #   default.
@@ -162,23 +158,18 @@ module Permit
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [Error] if the call fails
       def list_detailed(resource: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
-        page(Routes::RESOURCE_INSTANCES_LIST_DETAILED, Models::ResourceInstanceDetailedRead, page,
-             per_page,
-             filters: { resource:, search:, tenant: })
+        page(Routes::RESOURCE_INSTANCES_LIST_DETAILED, Models::ResourceInstanceDetailedRead,
+             page, per_page, filters: { resource:, search:, tenant: })
       end
 
-      # Reads all pages of {Permit::Services::ResourceInstances#list_detailed}, each one when a loop
-      # gets there.
+      # Reads all pages of {#list_detailed}, each one when a loop gets there.
       #
-      # @param resource [String] the key or ID of the resource, such as `document`. Lists only the
-      #   instances of a resource.
-      # @param search [String, Array<String>] the keys or IDs. Lists only the instances that match
-      #   one of the values. A key is given without its resource, such as `doc-1`.
-      #   {Permit::Services::ResourceInstances#list} finds each key that contains a value, in upper
-      #   or lower case, and takes up to 25 values.
-      #   {Permit::Services::ResourceInstances#list_detailed} finds only equal keys, and takes up to
-      #   100.
-      # @param tenant [String] the key or ID of the tenant. Lists only the instances in a tenant.
+      # @param resource [String] only the instances of this resource, by its key or ID, such as
+      #   `document`
+      # @param search [String, Array<String>] only the instances with one of these keys or IDs. At
+      #   most 100. A key is given without its resource, such as `doc-1`. {#all} also finds a part
+      #   of a key.
+      # @param tenant [String] only the instances in this tenant, by its key or ID
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.
@@ -186,12 +177,12 @@ module Permit
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [Error] if the call fails
       def all_detailed(resource: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
-        pages(Routes::RESOURCE_INSTANCES_LIST_DETAILED, Models::ResourceInstanceDetailedRead, page,
-              per_page,
-              filters: { resource:, search:, tenant: })
+        pages(Routes::RESOURCE_INSTANCES_LIST_DETAILED, Models::ResourceInstanceDetailedRead,
+              page, per_page, filters: { resource:, search:, tenant: })
       end
 
-      # Changes the attributes of a resource instance. New attributes replace all old ones.
+      # Changes the attributes of a resource instance. New attributes replace all old ones, and nil
+      # removes them all.
       #
       # @param instance [String] the instance, such as `document:doc-1`, or its ID
       # @param update [Models::ResourceInstanceUpdate, Hash] the changes
