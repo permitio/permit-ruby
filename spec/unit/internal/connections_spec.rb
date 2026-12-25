@@ -300,11 +300,12 @@ RSpec.describe 'Permit::Internal::Connections' do
         socket.write(StubServer.http(200, 'first'))
         :close
       end
+      json = { 'Content-Type' => 'application/json' }
       server.reply(200, 'second')
       send_one
       wait_until { server.connected.zero? }
 
-      expect(send_one('POST', '/', body: '{}').body).to eq('second')
+      expect(send_one('POST', '/', body: '{}', headers: json).body).to eq('second')
       expect(server.requests.map(&:connection)).to eq([1, 2])
     end
 

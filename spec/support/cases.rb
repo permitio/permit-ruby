@@ -114,7 +114,7 @@ module Cases
     end
 
     def problems(test, form)
-      read(@control.post('/case', JSON.generate(id: test.id)))
+      command('/case', { id: test.id })
       result = Play.new(test, @urls, form).result
       return verdict(result) unless test.null_left_out?
 
@@ -125,8 +125,12 @@ module Cases
 
     private
 
-    def verdict(result)
-      read(@control.post('/verdict', JSON.generate(result, max_nesting: 0))).fetch('problems')
+    def verdict(result) = command('/verdict', result).fetch('problems')
+
+    # Net::HTTP of Ruby 3.3 and 3.4 warns about a body without a Content-Type.
+    def command(path, json)
+      read(@control.post(path, JSON.generate(json, max_nesting: 0),
+                         'Content-Type' => 'application/json'))
     end
 
     def read(reply)
