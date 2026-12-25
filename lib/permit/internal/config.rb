@@ -153,10 +153,7 @@ module Permit
           return if ca_file.nil?
 
           path = File.path(ca_file)
-          OpenSSL::X509::Store.new.tap do |store|
-            store.set_default_paths
-            store.add_file(path)
-          end
+          OpenSSL::X509::Store.new.tap { |store| store.add_file(path) }
         rescue TypeError, ArgumentError, OpenSSL::X509::StoreError
           raise ArgumentError, 'ca_file is not the path of a readable PEM file with certificates.',
                 cause: nil

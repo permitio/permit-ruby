@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'tempfile'
 require_relative '../../support/stored_texts'
 require_relative '../../support/subprocess'
 require_relative '../../support/test_authority'
@@ -56,6 +57,44 @@ RSpec.describe 'Permit::Internal::Connections' do
           have_attributes(http_method: 'CONNECT', target: "0.0.0.0:#{server.port}")
         )
         expect(proxy.requests.first.headers.keys).to eq(%w[host])
+      end
+    end
+
+    context 'with a client in a process of its own' do
+      let(:server) { stub_server(tls: authority.server_context('DNS:localhost,IP:0.0.0.0')) }
+
+      # Asks the API through the proxy, and the PDP directly. OpenSSL looks only once for the
+      # certificates of the system, which are those of `authority` here.
+      def ask_both(ca_file)
+        Tempfile.create('system') do |system|
+          system.write(authority.certificate.to_pem)
+          system.flush
+          run_ruby(<<~RUBY, env: { 'SSL_CERT_FILE' => system.path, 'https_proxy' => proxy.url })
+            require 'permit-sdk'
+            permit = Permit::Client.new(api_key: 'a-key', api_url: '#{url}', max_retries: 0,
+                                        pdp_url: '#{server.url('localhost')}',
+                                        ca_file: #{ca_file.inspect})
+            [-> { permit.projects.list.items }, -> { permit.check('jane', 'read', 'document') }]
+              .each do |call|
+                p call.call
+              rescue Permit::ConnectionError => e
+                puts e.message[/certificate verify failed/] || e.message
+              end
+          RUBY
+        end
+      end
+
+      it 'trusts the authorities of the system only if there is no ca_file' do
+        2.times { tunnel }
+        server.always { |request| [200, request.target == '/allowed' ? '{"allow":true}' : '[]'] }
+
+        expect(ask_both(nil)).to eq("[]\ntrue\n")
+        Tempfile.create('other') do |other|
+          other.write(TestAuthority.new('Other').certificate.to_pem)
+          other.flush
+          expect(ask_both(other.path)).to eq("certificate verify failed\n" * 2)
+        end
+        expect(server.requests.size).to eq(2)
       end
     end
 

@@ -51,8 +51,8 @@ module Permit
     #   call with status 502, also if Permit made the change.
     # @param sync_policy [Symbol, String, nil] what happens if the PDP does not have the change by
     #   then: `:ignore` answers as if it had, and `:fail` raises. It needs `wait_for_sync`.
-    # @param ca_file [String, nil] the path of a PEM file with certificates to trust, besides those
-    #   of the system
+    # @param ca_file [String, nil] the path of a PEM file with the certificates to trust, for the
+    #   API and the PDP. It takes the place of the certificates of the system.
     # @param logger [Logger, nil] gets a line for each request at the level `debug`, and warnings
     #   about the settings. The lines have no keys, no bodies and no credentials.
     # @raise [ArgumentError] if a setting is not valid, or there is no API key

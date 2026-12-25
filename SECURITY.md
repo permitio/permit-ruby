@@ -46,7 +46,7 @@ and each `bundle install` then takes only the same gem.
 
 - Keep API keys on the server, and use a separate environment of Permit for tests.
 - Use `https:` for a PDP or an API that is not on the same machine. If it has a certificate of your
-  own authority, give that with `ca_file`.
+  own authority, use `ca_file`. See [TLS](docs/http-client.md#tls).
 - Take the user and the tenant from the session that your application authenticated.
 - A call that fails raises. Deny access if a check raises, and never treat the error as a decision.
 - The cloud PDP does not evaluate attribute-based rules, and its reply does not say so. Use the PDP

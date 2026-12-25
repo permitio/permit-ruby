@@ -18,13 +18,8 @@ class TestAuthority
     end
   end
 
-  # The certificates of the system, and that of this authority.
-  def store
-    OpenSSL::X509::Store.new.tap do |store|
-      store.set_default_paths
-      store.add_cert(certificate)
-    end
-  end
+  # What a client has that trusts only this authority.
+  def store = OpenSSL::X509::Store.new.tap { |store| store.add_cert(certificate) }
 
   # What a server needs to speak TLS. `name` is such as `DNS:localhost` or `IP:127.0.0.1`.
   def server_context(name)

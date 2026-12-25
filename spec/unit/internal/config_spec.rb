@@ -206,10 +206,10 @@ RSpec.describe 'Permit::Internal::Config' do
     let(:system) { TestAuthority.new('System') }
     let(:own) { TestAuthority.new('Own') }
 
-    # Yields the path of a file with the certificate of an authority.
-    def file_of(authority)
+    # Yields the path of a file with the certificates of these authorities.
+    def file_of(*authorities)
       Tempfile.create('ca') do |file|
-        file.write(authority.certificate.to_pem)
+        file.write(authorities.map { |authority| authority.certificate.to_pem }.join)
         file.flush
         yield file.path
       end
@@ -226,12 +226,18 @@ RSpec.describe 'Permit::Internal::Config' do
       ENV['SSL_CERT_FILE'] = before
     end
 
-    it 'adds its certificates to those of the system' do
-      store = file_of(own) { |path| config(ca_file: path).store }
+    # Whether a client with a file of these authorities trusts `own`, and `system`.
+    def trusted(*authorities)
+      store = file_of(*authorities) { |path| config(ca_file: path).store }
+      [own, system].map { |authority| store.verify(authority.certificate) }
+    end
 
-      expect([own, system].map { |authority| store.verify(authority.certificate) })
-        .to eq([true, true])
-      expect(store.verify(TestAuthority.new.certificate)).to be(false)
+    it 'takes the place of the certificates of the system' do
+      expect(trusted(own)).to eq([true, false])
+    end
+
+    it 'can have the certificates of several authorities' do
+      expect(trusted(own, system)).to eq([true, true])
     end
 
     {

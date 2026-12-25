@@ -115,8 +115,15 @@ There is no setting for a proxy in the client.
 ## TLS
 
 The client always checks the certificate of the server and its name. There is no switch that turns
-this off. If your PDP has a certificate from an authority of your own, give the client that
-authority with `ca_file`. The authorities of the system still count.
+this off. If an authority of your own signed the certificate of your PDP, give the client a PEM file
+with `ca_file`.
+
+The file takes the place of the certificates of the system, for the Permit API too. So it needs your
+own authority and the public ones. On Debian and Ubuntu, this makes such a file:
+
+```sh
+cat /etc/ssl/certs/ca-certificates.crt company-ca.pem > certificates.pem
+```
 
 TLS 1.2 is the oldest version that the client speaks. The rest follows the OpenSSL of the system:
 with OpenSSL 3.5 or later, that includes the hybrid key exchange X25519MLKEM768.
