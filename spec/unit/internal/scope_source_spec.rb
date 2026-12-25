@@ -21,7 +21,8 @@ RSpec.describe 'Permit::Internal::ScopeSource' do
     rescue Permit::Error => e
       e
     end
-    asked.pop
+    raise 'the thread began no lookup' unless asked.pop(timeout: 5)
+
     thread
   end
 
