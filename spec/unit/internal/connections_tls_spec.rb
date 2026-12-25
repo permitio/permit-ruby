@@ -35,6 +35,12 @@ RSpec.describe 'Permit::Internal::Connections' do
       expect(server.requests + other.requests).to be_empty
     end
 
+    it 'does not read a head of more than 1 MiB' do
+      server.reply(200, headers: { 'X-Long' => 'x' * 2 * 1024 * 1024 })
+
+      expect { send_one }.to raise_no_reply(:lost, /longer than 1 MiB/, arrived: true)
+    end
+
     it 'does not take a reply without its end for a whole one' do
       server.cut
 

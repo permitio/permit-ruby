@@ -111,6 +111,28 @@ RSpec.describe 'Permit::Internal::Connections' do
       expect { send_one(seconds: 30) }.to raise_no_reply(:too_large, arrived: true)
     end
 
+    it 'can have a head of almost 1 MiB' do
+      server.reply(200, 'ok', headers: { 'X-Long' => 'x' * 1_000_000 })
+
+      expect(send_one.body).to eq('ok')
+    end
+
+    long = 'x' * 2 * 1024 * 1024
+    {
+      'a header' => "HTTP/1.1 200 OK\r\nX-Long: #{long}\r\nContent-Length: 0\r\n\r\n",
+      'many headers' => "HTTP/1.1 200 OK\r\n#{"X: x\r\n" * 300_000}Content-Length: 0\r\n\r\n",
+      'a line between two chunks' => "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n" \
+                                     "2\r\nab\r\n1;#{long}\r\nc\r\n0\r\n\r\n",
+      'a line behind the body' => "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n" \
+                                  "2\r\nab\r\n0\r\nX-Long: #{long}\r\n\r\n"
+    }.each do |what, bytes|
+      it "cannot have more than 1 MiB outside of the body, such as #{what}" do
+        server.stall(0, bytes)
+
+        expect { send_one }.to raise_no_reply(:lost, /longer than 1 MiB/, arrived: true)
+      end
+    end
+
     it 'can have a body of 1 MiB if it is an error' do
       server.reply(500, 'x' * 1024 * 1024)
       server.reply(200, 'next')

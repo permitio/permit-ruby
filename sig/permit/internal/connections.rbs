@@ -50,8 +50,17 @@ module Permit
         def self.new: (http: Net::HTTP, since: Float) -> Idle
       end
 
+      module Rationed : IO
+        @ration: Integer
+
+        attr_writer ration: Integer
+
+        def read_nonblock: (*untyped, **untyped) -> untyped
+      end
+
       MAX_IDLE: Integer
       MAX_BODY: Integer
+      MAX_HEAD: Integer
       MAX_ERROR_BODY: Integer
       METHODS: Hash[String, singleton(Net::HTTPRequest)]
       METHODS_WITH_BODY: Array[String]

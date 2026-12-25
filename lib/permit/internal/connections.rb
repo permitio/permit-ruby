@@ -50,10 +50,28 @@ module Permit
       # A connection without a request, and the time since when it has none.
       Idle = Data.define(:http, :since) { include Quiet }
 
+      # A socket that gives only so many bytes. Net::HTTP reads a line up to its end, however long
+      # it is, and any number of headers.
+      module Rationed
+        attr_writer :ration
+
+        def read_nonblock(*, **)
+          read = super
+          return read unless read.is_a?(String)
+
+          @ration -= read.bytesize
+          raise IOError, 'the head of the reply is longer than 1 MiB' if @ration.negative?
+
+          read
+        end
+      end
+
       # Seconds after which an idle connection is not used again.
       MAX_IDLE = 30
       # The largest body of a success, in bytes.
       MAX_BODY = 64 * 1024 * 1024
+      # The most bytes that are read before a piece of the body comes, or between two of them.
+      MAX_HEAD = 1024 * 1024
       # The part of the body of any other reply that is read.
       MAX_ERROR_BODY = 1024 * 1024
 
@@ -194,16 +212,21 @@ module Permit
       end
 
       # Gives each step the time that is left. A step can be many reads, so this alone does not end
-      # a server that sends one byte at a time: `Timeout.timeout` does.
+      # a server that sends one byte at a time: `Timeout.timeout` does. An open connection also gets
+      # a new ration.
       def limit(http, deadline)
         left = [deadline.left, 0.001].max
         http.open_timeout = left # The TLS handshake counts to it too.
         http.write_timeout = left
         http.read_timeout = left
+        # Tools that replace Net::HTTP have no socket there.
+        socket = http.instance_variable_get(:@socket)&.instance_variable_get(:@io)
+        socket&.extend(Rationed)&.ration = MAX_HEAD
       end
 
       # Returns the reply, and whether the connection is at the end of it.
       def receive(http, message, deadline)
+        limit(http, deadline)
         body = ''.b
         response = http.request(message) do |head|
           # Net::HTTP needs a version to decide about the connection, and takes the size of a part,
