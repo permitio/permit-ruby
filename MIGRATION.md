@@ -788,8 +788,8 @@ These fields and methods have another name, or are not there:
 | `PolicyDecisionPointsApi`: `get_pdp_config_values`, `rotate_pdp_api_key`, `get_authenticating_pdp_config_values`, `get_authenticating_pdp_config_values_legacy` | Use the dashboard. |
 | `OPALDataApi`: `get_all_data`, `get_data_for_role`, `get_data_for_user`, `get_data_for_set_rule` | The PDP uses these calls. An application does not need them. |
 | `PolicyApi`: `get_opal_data_sources`, `get_opal_data_sources_opal_data_config_get` | The same |
-| `InstructionsApi`: `list_language_instructions` | None |
-| `DefaultApi`: `dummy`, `dummy_db`, `get_organization_v2_stress_db_organization_get`, `get_organization_with_authn`, `get_organization_with_authz` | None |
+| `InstructionsApi`: `list_language_instructions` | See the [documentation][docs]. |
+| `DefaultApi`: all its calls | An application does not need them. |
 
 Before:
 

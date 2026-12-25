@@ -133,7 +133,7 @@ RSpec.describe 'MIGRATION.md' do
       methods = guide.entry('RUBY-1-26').tables.first
                      .flat_map { |row| code(row['Before']).drop(1) }
 
-      expect(methods.uniq.size).to eq(61)
+      expect(methods.uniq.size).to eq(56)
       expect(methods & operations.map { |row| row['id'] }).to eq([])
     end
   end
