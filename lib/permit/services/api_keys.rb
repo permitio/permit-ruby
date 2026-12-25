@@ -46,10 +46,16 @@ module Permit
       #
       # @param api_key_id [String] the ID of the key
       # @return [Models::ApiKeyRead] the key
-      # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
+      # @raise [ArgumentError] if an argument is not valid, or is `scope`, because the API reads
+      #   that path as {Client#get_scope}. Nothing is sent then.
       # @raise [NotFoundError] if there is no such key
       # @raise [Error] if the call fails
       def get(api_key_id)
+        if Types.text(api_key_id, 'api_key_id') == 'scope'
+          raise ArgumentError, "api_key_id is 'scope', and the API reads that path as " \
+                               'Permit::Client#get_scope. Use the ID of a key.'
+        end
+
         one(Routes::API_KEYS_GET, Models::ApiKeyRead, keys: { api_key_id: api_key_id })
       end
 

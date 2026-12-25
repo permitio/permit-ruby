@@ -20,6 +20,25 @@ RSpec.describe Permit::Services::ApiKeys do
     expect(asked).to eq(['GET /v2/api-key?proj_id=p1&page=1', 'GET /v2/api-key/shop/dev'])
   end
 
+  describe '#get' do
+    it 'refuses the ID scope, because its path is that of get_scope' do
+      message = "api_key_id is 'scope', and the API reads that path as Permit::Client#get_scope. " \
+                'Use the ID of a key.'
+
+      ['scope', :scope].each do |id|
+        expect { permit.api_keys.get(id) }.to raise_error(ArgumentError, message)
+      end
+      expect(server.requests).to be_empty
+    end
+
+    it 'takes a project and an environment with the key scope' do
+      server.reply(200, key)
+      permit.api_keys.get_environment_key('scope', 'scope')
+
+      expect(asked).to eq(['GET /v2/api-key/scope/scope'])
+    end
+  end
+
   describe '#rotate_secret' do
     it 'is sent once, because each rotation revokes the secret of the one before' do
       statuses = [429, 500, 502, 503, 504]
