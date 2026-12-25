@@ -2,8 +2,7 @@
 set -euo pipefail
 
 # Runs all specs with the warnings of Ruby on, and stops at the first failure. It also fails for a
-# warning about our own files, and for a spec that did not run. Only the wire cases may be pending,
-# for the reason null_left_out.
+# warning about our own files, and for a spec that did not run.
 fail() {
   echo "::error::$1"
   exit 1
@@ -29,8 +28,6 @@ problems=$(jq -r --argjson files "$files" --argjson cases "$cases" '
     ($examples | map(select(.file_path == $wire)) | length
       | select(. != $cases) | "\(.) of \($cases) wire cases ran."),
     ($examples[] | select(.status != "passed")
-      | select((.file_path == $wire and
-          (.pending_message // "" | startswith("null_left_out: "))) | not)
       | "\(.file_path) left out an example: \(.pending_message // "no reason")")
 ' "$report")
 if [[ -n $problems ]]; then fail "${problems//$'\n'/ }"; fi

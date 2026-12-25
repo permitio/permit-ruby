@@ -17,13 +17,9 @@ const passed = (file: string): Example => ({
   pending_message: null,
 });
 const WIRE = 'spec/conformance_spec.rb';
-const LEFT_OUT: Example = {
-  file_path: `./${WIRE}`,
-  status: 'pending',
-  pending_message: 'null_left_out: The API does the same.',
-};
+const URL = 'spec/unit/url_spec.rb';
 /** The report of a complete run: two spec files, and one example for each of the three cases. */
-const COMPLETE = [passed('spec/unit/url_spec.rb'), passed(WIRE), passed(WIRE), LEFT_OUT];
+const COMPLETE = [passed(URL), passed(WIRE), passed(WIRE), passed(WIRE)];
 
 interface Run {
   examples?: Example[];
@@ -88,18 +84,21 @@ test('a warning about our own files fails', (context) => {
 });
 
 test('a spec that did not run fails', (context) => {
-  const pending = (own: Partial<Example>) => [...COMPLETE.slice(0, 3), { ...LEFT_OUT, ...own }];
+  const pending = (file: string, reason: string | null): Example[] => [
+    ...COMPLETE.filter((example) => example.file_path !== `./${file}`),
+    ...COMPLETE.filter((example) => example.file_path === `./${file}`).map((example) => ({
+      ...example,
+      status: 'pending',
+      pending_message: reason,
+    })),
+  ];
   const cases: [string, RegExp, Example[]][] = [
     ['no example', /url_spec\.rb ran no example/u, []],
     ['a file without one', /url_spec\.rb ran no example/u, COMPLETE.slice(1)],
     ['a wire case without one', /2 of 3 wire cases/u, COMPLETE.slice(0, 3)],
-    [
-      'a pending example',
-      /url_spec\.rb left out/u,
-      pending({ file_path: './spec/unit/url_spec.rb' }),
-    ],
-    ['another reason', /left out .*Later/u, pending({ pending_message: 'Later' })],
-    ['no reason', /left out/u, pending({ pending_message: null })],
+    ['a pending example', /url_spec\.rb left out .*: Later/u, pending(URL, 'Later')],
+    ['a pending wire case', /conformance_spec\.rb left out/u, pending(WIRE, 'null_left_out: No')],
+    ['no reason', /left out .*: no reason/u, pending(URL, null)],
   ];
   for (const [name, reason, examples] of cases) {
     const { status, output } = run(context, { examples });

@@ -21,7 +21,8 @@ RSpec.describe Dispatcher do
     'a filter' => ['users.list', { 'query' => { 'name' => 'jane' } }],
     'a filter by attribute' => ['users.list', { 'query' => { 'attr_team' => 'a' } }],
     'a field' => ['users.create', { 'body' => { 'key' => 'jane', 'nick' => 'j' } }],
-    'a mark' => ['users.create', { 'body' => { 'key' => { '$text' => 'jane' } } }]
+    'a mark' => ['users.create', { 'body' => { 'key' => { '$text' => 'jane' } } }],
+    'data without an object' => ['users.create', { 'body' => { 'key' => { '$data' => 'jane' } } }]
   }.each do |what, (name, args)|
     it "refuses #{what} that the spec kit does not have" do
       expect { described_class.dispatch(permit, name, args) }
@@ -56,9 +57,32 @@ RSpec.describe Dispatcher do
       .to raise_error(described_class::WrongRequest)
   end
 
+  it 'opens a client with the certificates of a file' do
+    settings = { 'api_key' => 'permit_key_of_a_spec', 'ca_file' => '/no/such/file.pem' }
+
+    expect { described_class.open(settings) }.to raise_error(ArgumentError, /\Aca_file /)
+  end
+
+  # The names in it are names, also those that look like a mark. Its values can have marks.
+  it 'reads an object that looks like a mark' do
+    given = { 'a' => { '$data' => { '$int' => 'x' } },
+              'b' => [{ '$data' => { '$secret' => { '$int' => '7' }, 'c' => nil } }] }
+
+    expect(described_class::Values.plain(given))
+      .to eq('a' => { '$int' => 'x' }, 'b' => [{ '$secret' => 7, 'c' => nil }])
+  end
+
+  it 'gives a null to the SDK, which decides what to do with it' do
+    args = { 'body' => { 'key' => 'jane', 'email' => nil } }
+    call = described_class::Arguments.new(described_class::OPERATIONS['users.create'], args, nil)
+    taken = Class.new { def create(user) = user }.new
+
+    expect(call.pass(taken, 'create')).to eq(key: 'jane', email: nil)
+  end
+
   it 'refuses a case with a key that it does not know' do
     row = { 'id' => 'users.get/new', 'do' => 'users.get', 'args' => jane, 'twice' => true }
-    test = Cases::Case.new(row: row, secrets: {}, reasons: {})
+    test = Cases::Case.new(row: row, secrets: {})
 
     expect { Cases::Play.new(test, {}, nil) }.to raise_error(/unknown keys twice/)
   end
@@ -77,7 +101,30 @@ RSpec.describe Dispatcher do
     expect(call.again).not_to eq(args)
   end
 
-  it 'skips no case that does not exist' do
-    expect(Cases::NULL_LEFT_OUT - Cases.all.map(&:id)).to eq([])
+  describe 'a case whose null the SDK leaves out' do
+    def problems(given, *bodies)
+      requests = bodies.map { |body| { 'body' => JSON.generate(body) } }
+      Cases.problems_without_null(given, requests)
+    end
+
+    it 'exists' do
+      expect(Cases::NULL_LEFT_OUT - Cases.all.map(&:id)).to eq([])
+    end
+
+    it 'has one request with everything but the null' do
+      given = { 'key' => 'a', 'new' => { 'name' => 'b', 'text' => nil } }
+
+      expect(problems(given, { 'key' => 'a', 'new' => { 'name' => 'b' } })).to eq([])
+      expect(problems([given], { 'operations' => [{ 'key' => 'a', 'new' => { 'name' => 'b' } }] }))
+        .to eq([])
+    end
+
+    it 'fails if the SDK sends the null, leaves out more, or sends nothing' do
+      given = { 'key' => 'a', 'name' => 'b', 'text' => nil }
+
+      expect(problems(given, given)).to contain_exactly(start_with('The body is '))
+      expect(problems(given, { 'key' => 'a' })).to contain_exactly(start_with('The body is '))
+      expect(problems(given)).to eq(['0 requests and not one'])
+    end
   end
 end

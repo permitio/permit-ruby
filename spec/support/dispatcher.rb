@@ -322,9 +322,16 @@ module Dispatcher
       when '$int' then Integer(content, 10)
       when '$float' then FLOATS.fetch(content) { Float(content) }
       when '$bytes' then content.unpack1('m').force_encoding(Encoding::UTF_8)
-      when '$data' then content.transform_values { |item| plain(item) }
+      when '$data' then data(content)
       else raise WrongRequest, "there is no mark #{mark}"
       end
+    end
+
+    # An object whose own names can look like marks.
+    def data(content)
+      raise WrongRequest, 'the mark $data has no object' unless content.is_a?(Hash)
+
+      content.transform_values { |item| plain(item) }
     end
 
     # The value of an argument or a field. A model is given as a Hash with the names of Ruby.

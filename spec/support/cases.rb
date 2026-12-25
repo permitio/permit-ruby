@@ -16,8 +16,9 @@ module Cases
   KEYS = %w[about args client derive do fail hides id may_skip ok operation repeat reply request
             take].freeze
 
-  # The cases that expect an error for a null which this SDK leaves out, as the API does. The table
-  # of these fields is LEFT_OUT in api-specs/emitter.py.
+  # The cases that expect an error for a null which this SDK leaves out, as the API does. Here they
+  # prove that the request has everything but this null. The table of these fields is LEFT_OUT in
+  # api-specs/emitter.py.
   NULL_LEFT_OUT = %w[
     conditionSets.create/refuses-null-ConditionSetCreate.description
     environments.copy/refuses-null-EnvironmentCreate.description
@@ -36,17 +37,10 @@ module Cases
   ].freeze
 
   # A case, with the texts that its mark `$secret` names.
-  Case = Data.define(:row, :secrets, :reasons) do
+  Case = Data.define(:row, :secrets) do
     def id = row['id']
 
-    # Why this SDK does not do what the case expects, or nil.
-    def skipped
-      return unless NULL_LEFT_OUT.include?(id)
-
-      raise "#{id} does not allow to skip it" unless row['may_skip'].include?('null_left_out')
-
-      "null_left_out: #{reasons.fetch('null_left_out')}"
-    end
+    def null_left_out? = NULL_LEFT_OUT.include?(id)
 
     # The ways to give the arguments. Fields of a body can also be keywords.
     def forms
@@ -78,15 +72,31 @@ module Cases
       end
     end
 
+    # Returns what is wrong with the requests of a call whose body had a null that is left out.
+    def problems_without_null(given, requests)
+      return ["#{requests.size} requests and not one"] unless requests.one?
+
+      sent = JSON.parse(requests.first.fetch('body') || 'null', max_nesting: 0)
+      items = without_null(given)
+      wanted = items.is_a?(Array) ? { 'operations' => items } : items
+      sent == wanted ? [] : ["The body is #{sent}, and not #{wanted}"]
+    end
+
     private
+
+    def without_null(json)
+      case json
+      when Array then json.map { |item| without_null(item) }
+      when Hash then json.compact.transform_values { |item| without_null(item) }
+      else json
+      end
+    end
 
     def read(path)
       file = JSON.parse(File.read(path), max_nesting: 0)
       raise "#{path} has the format #{file['format']}" unless file['format'] == FORMAT
 
-      file['cases'].map do |row|
-        Case.new(row: row, secrets: file['secrets'], reasons: file['reasons'])
-      end
+      file['cases'].map { |row| Case.new(row: row, secrets: file['secrets']) }
     end
 
     # It ends with this process, because its standard input ends then.
@@ -104,15 +114,23 @@ module Cases
     end
 
     def problems(test, form)
-      ask('/case', id: test.id)
-      ask('/verdict', Play.new(test, @urls, form).result).fetch('problems')
+      read(@control.post('/case', JSON.generate(id: test.id)))
+      result = Play.new(test, @urls, form).result
+      return verdict(result) unless test.null_left_out?
+
+      requests = read(@control.get('/requests')).fetch('requests')
+      Cases.problems_without_null(test.row.dig('args', 'body'), requests) +
+        verdict('unsupported' => 'null_left_out')
     end
 
     private
 
-    def ask(path, data)
-      reply = @control.post(path, JSON.generate(data, max_nesting: 0))
-      raise "#{path}: #{reply.body}" unless reply.code == '200'
+    def verdict(result)
+      read(@control.post('/verdict', JSON.generate(result, max_nesting: 0))).fetch('problems')
+    end
+
+    def read(reply)
+      raise "The spec kit says: #{reply.body}" unless reply.code == '200'
 
       JSON.parse(reply.body, max_nesting: 0)
     end
