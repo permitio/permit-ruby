@@ -335,6 +335,13 @@ RSpec.describe 'Permit::Internal::Connections' do
       expect(next_reply).to eq(['second', [1, 2]])
     end
 
+    it 'gets its own class, also if that is a kind of Timeout::Error' do
+      own = Class.new(Timeout::Error)
+
+      expect { Timeout.timeout(0.1, own) { send_one } }.to raise_error(own, 'execution expired')
+      expect(next_reply).to eq(['second', [1, 2]])
+    end
+
     it 'can raise in the thread' do
       thread = Thread.new { send_one }
       thread.report_on_exception = false

@@ -66,7 +66,8 @@ module Permit
 
       # What Ruby raises if a connection cannot be opened, breaks, or gives no HTTP.
       LOST = [IOError, SystemCallError, SocketError, OpenSSL::SSL::SSLError, Net::ProtocolError,
-              Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError, Timeout::Error].freeze
+              Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError, Net::OpenTimeout, Net::ReadTimeout,
+              Net::WriteTimeout].freeze
 
       # Whether a host is a name or an address of this machine itself.
       def self.loopback?(host)
@@ -101,10 +102,13 @@ module Permit
           reply, whole = within(deadline) { receive(used, request, deadline) }
           reply
         rescue *LOST => e
-          # With time left, a plain Timeout::Error comes from the application around this call.
-          raise if e.instance_of?(Timeout::Error) && !deadline.passed?
-
           raise failure(e, sent, deadline), cause: nil
+        rescue Timeout::Error => e
+          # With time left, or with a class of its own, it comes from the application around this
+          # call.
+          raise unless e.instance_of?(Timeout::Error) && deadline.passed?
+
+          raise late(sent), cause: nil
         ensure
           http && whole ? checkin(http) : discard(http)
         end
