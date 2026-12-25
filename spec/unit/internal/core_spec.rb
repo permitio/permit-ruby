@@ -140,5 +140,19 @@ RSpec.describe 'Permit::Internal::Core' do
       expect(seconds { [permit.close, call.join] }).to be < 1
       expect(call.value.message).to eq('get_user: the client was closed during the call.')
     end
+
+    it 'sends nothing for a view that was closed while its call looked up the scope' do
+      view = client(project: nil, environment: nil).with_timeout(9)
+      server.answer do |socket|
+        view.close
+        socket.write(StubServer.http(200, { organization_id: 'o', project_id: 'p',
+                                            environment_id: 'e' }))
+      end
+
+      expect { view.roles.delete('admin') }.to raise_error(
+        Permit::ConnectionError, 'delete_role: the client was closed during the call.'
+      )
+      expect(asked).to eq(['GET /v2/api-key/scope'])
+    end
   end
 end

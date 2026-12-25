@@ -242,7 +242,7 @@ RSpec.describe 'Permit::Internal::Caller' do
       url = URI(server.url)
       endpoint = internal('Endpoint').new(url: url, pdp: false,
                                           connections: internal('Connections').new(url))
-      gate = instance_double(internal('Gate'), check: nil)
+      gate = instance_double(internal('Gate'), check: nil, closed?: false)
       allow(gate).to receive(:sleep) { |seconds| waits << seconds }
       internal('Caller').new(config, endpoint, fixed_scope, gate, limit)
     end

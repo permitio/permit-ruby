@@ -84,6 +84,9 @@ module Permit
         deadline ||= deadline(call.extra_time)
         request = Request.new(http_method: call.route.http_method, headers: headers(call),
                               target: target(call, scope_keys(call, deadline)), body: body)
+        # That can have looked up the scope, and the client can be closed meanwhile.
+        raise failure(call, NoReply.new(:closed, arrived: false)) if @gate.closed?
+
         attempts(call, request, deadline)
       end
 
