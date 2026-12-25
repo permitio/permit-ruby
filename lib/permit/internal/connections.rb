@@ -72,10 +72,12 @@ module Permit
         def in_vain? = @in_vain
       end
 
-      # A socket that gives only so many bytes. Net::HTTP reads a line up to its end, however long
-      # it is, and any number of headers.
+      # A socket that gives only so many bytes, and knows whether the server ended the connection.
+      # Net::HTTP reads a line up to its end, however long it is, and any number of headers. If the
+      # connection ends inside the headers, it takes that for their end.
       module Rationed
         attr_writer :ration
+        attr_reader :ended
 
         def read_nonblock(*, **)
           # What ends a call in the middle of a chunk goes through an `ensure` of Net::HTTP that
@@ -84,6 +86,7 @@ module Permit
           return +"\r\n" if to_io.in_vain? # steep:ignore NoMethod
 
           read = super
+          @ended = read.nil?
           return read unless read.is_a?(String)
 
           @ration -= read.bytesize
@@ -238,7 +241,7 @@ module Permit
 
       # Gives each step the time that is left. A step can be many reads, so this alone does not end
       # a server that sends one byte at a time: `Timeout.timeout` does. An open connection also gets
-      # a new ration.
+      # a new ration, and its socket is returned.
       def limit(http, deadline)
         left = [deadline.left, 0.001].max
         http.open_timeout = left # The TLS handshake counts to it too.
@@ -247,14 +250,16 @@ module Permit
         # Tools that replace Net::HTTP have no socket there.
         socket = http.instance_variable_get(:@socket)&.instance_variable_get(:@io) or return
         socket.to_io.extend(Waiting) # With TLS, the waits happen on the socket below.
-        socket.extend(Rationed).ration = MAX_HEAD
+        socket.extend(Rationed).tap { |rationed| rationed.ration = MAX_HEAD }
       end
 
       # Returns the reply, and whether the connection is at the end of it.
       def receive(http, message, deadline)
-        limit(http, deadline)
+        socket = limit(http, deadline)
         body = ''.b
         response = http.request(message) do |head|
+          raise EOFError, 'the head of the reply has no end' if socket&.ended
+
           # Net::HTTP needs a version to decide about the connection, and takes the size of a part,
           # which nobody asked for, for that of the body.
           raise Net::HTTPBadResponse, 'no HTTP version' if head.http_version.nil?

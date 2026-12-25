@@ -182,6 +182,8 @@ RSpec.describe 'Permit::Internal::Connections' do
     end
 
     ["no HTTP\r\n\r\n", "HTTP/1.1 200 OK\r\nContent-Length: some\r\n\r\n",
+     "HTTP/1.1 200 OK\r\n", "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n",
+     "HTTP/1.1 204 No Content\r\nX-Note: a",
      "HTTP/1.1 200 OK\r\nno header\r\n\r\n", "HTTP 200 OK\r\nContent-Length: 0\r\n\r\n",
      "HTTP/1.1 503 No\r\nX-Note: a\rb\r\nContent-Length: 0\r\n\r\n",
      "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nsome\r\n"].each do |bytes|

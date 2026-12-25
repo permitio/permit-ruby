@@ -10,7 +10,8 @@ your application.
   also in the middle of a reply.
 - **One request for each attempt.** `Net::HTTP` can send some requests again by itself. The SDK
   turns that off and has its own rule for each operation.
-- **Only complete replies.** A body that is shorter than the server said is a lost connection.
+- **Only complete replies.** If a connection ends inside the headers, or before the body is as long
+  as the server said, the connection counts as lost.
 - **A limit of 64 MiB for a successful reply.** A longer one raises
   `Permit::UnexpectedResponseError`. The SDK reads a reply completely before it returns, which can
   need several times its size in memory. Read long lists in pages. The status and the headers of any

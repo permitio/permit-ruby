@@ -56,9 +56,10 @@ RSpec.describe 'Permit::Internal::Connections' do
 
     it 'does not take a reply without its end for a whole one' do
       server.cut
+      server.stall(0, "HTTP/1.1 200 OK\r\n") # The empty line behind the headers is missing.
 
-      expect { send_one('PUT') }.to raise_no_reply(:lost, arrived: true)
-      expect(server.requests.size).to eq(1)
+      2.times { expect { send_one('PUT') }.to raise_no_reply(:lost, arrived: true) }
+      expect(server.requests.size).to eq(2)
     end
 
     it 'leaves the connection of the parent alone in a forked process' do

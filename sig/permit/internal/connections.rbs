@@ -63,6 +63,7 @@ module Permit
         @ration: Integer
 
         attr_writer ration: Integer
+        attr_reader ended: bool?
 
         def read_nonblock: (*untyped, **untyped) -> untyped
       end
@@ -100,7 +101,7 @@ module Permit
       def connect: () -> Net::HTTP
       def proxy: () -> [String, Integer?, String?, String?]?
       def started: (Net::HTTP http, Deadline deadline) -> Net::HTTP
-      def limit: (Net::HTTP http, Deadline deadline) -> void
+      def limit: (Net::HTTP http, Deadline deadline) -> Rationed?
       def receive: (
         Net::HTTP http,
         Net::HTTPRequest message,
