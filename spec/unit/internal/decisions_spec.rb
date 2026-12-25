@@ -307,6 +307,45 @@ RSpec.describe 'Permit::Internal::Decisions' do
     end
   end
 
+  describe 'an error status' do
+    let(:permit) { client(max_retries: 3, max_backoff: 0) }
+    let(:only) { 'Only the PDP container serves this call. The cloud PDP does not.' }
+
+    it 'ends the call at once if another attempt would not change it' do
+      statuses = [302, 400, 401, 403, 404, 405, 409, 422, 501, 505]
+      statuses.each do |status|
+        server.reply(status, '{"allow":true}')
+        expect { permit.check('jane', 'read', 'document') }.to raise_error(Permit::Error)
+      end
+
+      expect(server.requests.size).to eq(statuses.size)
+    end
+
+    {
+      'check_in_all_tenants' => ->(p) { p.check_in_all_tenants('jane', 'read', 'document') },
+      'check_url' => ->(p) { p.check_url('jane', 'GET', DecisionCalls::URL, tenant: 'acme') },
+      'get_local_role_assignments' => lambda(&:get_local_role_assignments)
+    }.each do |name, call|
+      it "tells for #{name} that only the container serves it" do
+        statuses = [404, 405, 501]
+        statuses.each do |status|
+          server.reply(status)
+          expect(error_of { call.call(permit) }.message).to include(only)
+        end
+
+        server.reply(404, { message: 'There is no such object.' })
+        expect(error_of { call.call(permit) }.message).not_to include(only)
+      end
+    end
+
+    it 'names the call to use on the cloud PDP in place of check_in_all_tenants' do
+      server.reply(404)
+
+      expect(error_of { permit.check_in_all_tenants('jane', 'read', 'document') }.message)
+        .to include('get_user_permissions')
+    end
+  end
+
   describe 'if with an AuthZEN decision' do
     it 'has to ask allowed?, because in Ruby an object is always true' do
       denied = '{"decision":false}'

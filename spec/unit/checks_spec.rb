@@ -49,6 +49,15 @@ RSpec.describe Permit::Checks do
       expect(sent['resource']).to eq(document(tenant: 'acme', context: { 'tenant' => 'b' }))
     end
 
+    it 'sends a number with all its digits' do
+      server.reply(200, allowed)
+      permit.check({ key: 'jane', attributes: { id: (2**70) + 1 } }, 'read', 'document',
+                   context: { small: -(2**70) })
+
+      expect(server.requests.last.body)
+        .to include('"id":1180591620717411303425', '"small":-1180591620717411303424')
+    end
+
     it 'leaves out what is empty' do
       server.reply(200, allowed)
       permit.check({ key: 'jane', attributes: {} }, 'read', { type: 'document', attributes: {} },
@@ -168,6 +177,10 @@ RSpec.describe Permit::Checks do
       'checks[0]: missing keyword: :resource' => lambda { |p|
         p.bulk_check([{ user: 'jane', action: 'read' }])
       },
+      'user is not valid UTF-8.' => ->(p) { p.check("jane\xFF", 'read', 'document') },
+      'a value in User.attributes is not valid UTF-8.' => lambda { |p|
+        p.check({ key: 'jane', attributes: { note: "\xC3" } }, 'read', 'document')
+      },
       'tenants is empty. Leave it out.' => ->(p) { p.get_user_permissions('jane', tenants: []) },
       'tenants is nil. Use an Array.' => ->(p) { p.get_user_permissions('jane', tenants: nil) },
       'resources is blank.' => ->(p) { p.get_user_permissions('jane', resources: ['a', ' ']) },
@@ -185,6 +198,29 @@ RSpec.describe Permit::Checks do
       expect { permit.check('jane', 'read', { type: 'document', tenants: 'acme' }) }
         .to raise_error(ArgumentError, /\Aresource has no field "tenants"\..*tenant/)
       expect(server.requests).to be_empty
+    end
+  end
+
+  describe 'a name in a Hash that is no field' do
+    check = { user: 'jane', action: 'read', resource: 'document' }
+    {
+      'of the user' => ->(p) { p.check({ key: 'jane', attribute: {} }, 'read', 'document') },
+      'of the resource' => lambda { |p|
+        p.check('jane', 'read', { type: 'document', tenants: 'acme' })
+      },
+      'of one check' => ->(p) { p.bulk_check([check, { **check, contexts: {} }]) },
+      'of the resource of an object' => lambda { |p|
+        p.filter_objects('jane', 'read', ['a']) { |key| { type: 'document', ident: key } }
+      },
+      'of a question of AuthZEN' => lambda { |p|
+        p.auth_zen.evaluation(subject: { type: 'user', id: 'jane' }, action: 'read',
+                              resource: { type: 'document', id: 'a', tenants: 'acme' })
+      }
+    }.each do |place, call|
+      it "#{place} raises, and nothing is sent" do
+        expect { call.call(permit) }.to raise_error(ArgumentError, /has no field "\w+"\. It has /)
+        expect(server.requests).to be_empty
+      end
     end
   end
 

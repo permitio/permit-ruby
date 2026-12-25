@@ -132,7 +132,7 @@ module Permit
       # @param resource [AuthZenResource, Hash] the object or the resource type
       # @param context [Hash] what the policy can read, merged with the context of the client
       # @return [Array<String>] the actions, each with its resource type, such as `document:read`,
-      #   or an empty list
+      #   or an empty list. An evaluation takes only the part after the colon.
       # @raise [UnexpectedResponseError] if the reply is not a list of actions
       # @raise [Error] if the call fails in another way
       # @raise [ArgumentError] if an argument is not valid
