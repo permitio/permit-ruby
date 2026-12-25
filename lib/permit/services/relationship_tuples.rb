@@ -6,13 +6,16 @@ module Permit
   module Services
     # The relationship tuples of an environment. A tuple connects two resource instances with a
     # relation: the subject `folder:f1` is the `parent` of the object `document:doc-1`. For the
-    # relations themselves, see {Permit::Services::ResourceRelations#create}.
+    # relations themselves, see {ResourceRelations#create}.
     class RelationshipTuples < Internal::Service
       include Internal::WaitsForSync
 
       # @!method wait_for_sync(seconds, policy: nil)
-      #   Returns a copy of the service whose calls wait until the PDP container has the change. A
-      #   call that cannot wait raises a {StateError}.
+      #   Returns a copy of the service whose calls wait until the PDP container has the change. The
+      #   only call that can wait is {#create}. The others raise a {StateError}.
+      #
+      #       tuples = permit.relationship_tuples.wait_for_sync(5)
+      #       tuples.create(subject: 'folder:f1', relation: 'parent', object_key: 'document:doc-1')
       #
       #   @param seconds [Numeric] the longest wait. It is added to the time limit of the call.
       #   @param policy [Symbol, String, nil] what happens after that time: `:ignore` answers as if
@@ -22,9 +25,8 @@ module Permit
       #   @raise [StateError] if the client was created without `facts_via_pdp: true`
       #   @raise [ArgumentError] if an argument is not valid
 
-      # Creates relationship tuples, as {Permit::Services::RelationshipTuples#create} does. Those
-      # that exist already stay as they are. If the call fails with an error of the API, it creates
-      # nothing.
+      # Creates relationship tuples, as {#create} does. Those that exist already stay as they are.
+      # If the call fails with an error of the API, it creates nothing.
       #
       # @param tuples [Array<Models::RelationshipTupleCreate, Hash>] the tuples, at least one and at
       #   most 1000. If neither instance of a tuple exists, it needs the key of a tenant, because
@@ -56,6 +58,9 @@ module Permit
       # Creates a relationship tuple, or returns the one that exists already. A resource instance
       # that does not exist is created too. If neither exists, the tuple needs a tenant.
       #
+      #     permit.relationship_tuples.create(subject: 'folder:f1', relation: 'parent',
+      #                                       object_key: 'document:doc-1', tenant: 'acme')
+      #
       # If one of the two instances exists, the other is created in the tenant of that one, so give
       # that tenant or none. The returned tuple names the tenant.
       #
@@ -64,7 +69,8 @@ module Permit
       # @return [Models::RelationshipTupleRead] the tuple as the API stored it
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [NotFoundError] if the two resources do not have such a relation
-      # @raise [Error] if the call fails
+      # @raise [Error] if the call fails, for example because the two instances are in different
+      #   tenants
       def create(tuple = UNSET, **fields)
         one(Routes::RELATIONSHIP_TUPLES_CREATE, Models::RelationshipTupleRead,
             body: body(Models::RelationshipTupleCreate, tuple, fields, 'tuple'))
@@ -85,19 +91,16 @@ module Permit
       end
 
       # Reads one page of the relationship tuples. The page has no total count. To count the tuples,
-      # use {Permit::Services::RelationshipTuples#list_detailed} with one item on the page.
+      # use {#list_detailed} with one item on the page.
       #
-      # @param object [String] the resource instance, such as `document:doc-1`, or its ID. Lists
-      #   only the tuples with an object.
-      # @param object_type [String] the key or ID of the resource, such as `document`. Lists only
-      #   the tuples whose object is an instance of a resource.
-      # @param relation [String] the key or ID of the relation, such as `parent`. Lists only the
-      #   tuples with a relation.
-      # @param subject [String] the resource instance, such as `folder:f1`, or its ID. Lists only
-      #   the tuples with a subject.
-      # @param subject_type [String] the key or ID of the resource, such as `folder`. Lists only the
-      #   tuples whose subject is an instance of a resource.
-      # @param tenant [String] the key or ID of the tenant. Lists only the tuples in a tenant.
+      # @param object [String] only tuples with this object, such as `document:doc-1`, or its ID
+      # @param object_type [String] only tuples whose object is an instance of this resource, such
+      #   as `document`, by its key or ID
+      # @param relation [String] only tuples with this relation, such as `parent`, by its key or ID
+      # @param subject [String] only tuples with this subject, such as `folder:f1`, or its ID
+      # @param subject_type [String] only tuples whose subject is an instance of this resource, such
+      #   as `folder`, by its key or ID
+      # @param tenant [String] only tuples in this tenant, by its key or ID
       # @param page [Integer] the number of the page, from 1
       # @param per_page [Integer, nil] how many items a page has, at most 100. The API gives 30 by
       #   default.
@@ -110,20 +113,20 @@ module Permit
              filters: { object:, object_type:, relation:, subject:, subject_type:, tenant: })
       end
 
-      # Reads all pages of {Permit::Services::RelationshipTuples#list}, each one when a loop gets
-      # there.
+      # Reads all pages of {#list}, each one when a loop gets there.
       #
-      # @param object [String] the resource instance, such as `document:doc-1`, or its ID. Lists
-      #   only the tuples with an object.
-      # @param object_type [String] the key or ID of the resource, such as `document`. Lists only
-      #   the tuples whose object is an instance of a resource.
-      # @param relation [String] the key or ID of the relation, such as `parent`. Lists only the
-      #   tuples with a relation.
-      # @param subject [String] the resource instance, such as `folder:f1`, or its ID. Lists only
-      #   the tuples with a subject.
-      # @param subject_type [String] the key or ID of the resource, such as `folder`. Lists only the
-      #   tuples whose subject is an instance of a resource.
-      # @param tenant [String] the key or ID of the tenant. Lists only the tuples in a tenant.
+      #     permit.relationship_tuples.all(subject: 'folder:f1', relation: 'parent').each do |tuple|
+      #       puts tuple.object_key
+      #     end
+      #
+      # @param object [String] only tuples with this object, such as `document:doc-1`, or its ID
+      # @param object_type [String] only tuples whose object is an instance of this resource, such
+      #   as `document`, by its key or ID
+      # @param relation [String] only tuples with this relation, such as `parent`, by its key or ID
+      # @param subject [String] only tuples with this subject, such as `folder:f1`, or its ID
+      # @param subject_type [String] only tuples whose subject is an instance of this resource, such
+      #   as `folder`, by its key or ID
+      # @param tenant [String] only tuples in this tenant, by its key or ID
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.
@@ -139,17 +142,14 @@ module Permit
       # Reads one page of the relationship tuples, with the details of the subject, the relation,
       # the object and the tenant of each.
       #
-      # @param object [String] the resource instance, such as `document:doc-1`, or its ID. Lists
-      #   only the tuples with an object.
-      # @param object_type [String] the key or ID of the resource, such as `document`. Lists only
-      #   the tuples whose object is an instance of a resource.
-      # @param relation [String] the key or ID of the relation, such as `parent`. Lists only the
-      #   tuples with a relation.
-      # @param subject [String] the resource instance, such as `folder:f1`, or its ID. Lists only
-      #   the tuples with a subject.
-      # @param subject_type [String] the key or ID of the resource, such as `folder`. Lists only the
-      #   tuples whose subject is an instance of a resource.
-      # @param tenant [String] the key or ID of the tenant. Lists only the tuples in a tenant.
+      # @param object [String] only tuples with this object, such as `document:doc-1`, or its ID
+      # @param object_type [String] only tuples whose object is an instance of this resource, such
+      #   as `document`, by its key or ID
+      # @param relation [String] only tuples with this relation, such as `parent`, by its key or ID
+      # @param subject [String] only tuples with this subject, such as `folder:f1`, or its ID
+      # @param subject_type [String] only tuples whose subject is an instance of this resource, such
+      #   as `folder`, by its key or ID
+      # @param tenant [String] only tuples in this tenant, by its key or ID
       # @param page [Integer] the number of the page, from 1
       # @param per_page [Integer, nil] how many items a page has, at most 100. The API gives 30 by
       #   default.
@@ -158,25 +158,21 @@ module Permit
       # @raise [Error] if the call fails
       def list_detailed(object: UNSET, object_type: UNSET, relation: UNSET, subject: UNSET,
                         subject_type: UNSET, tenant: UNSET, page: 1, per_page: nil)
-        page(Routes::RELATIONSHIP_TUPLES_LIST_DETAILED, Models::RelationshipTupleDetailedRead, page,
-             per_page,
+        page(Routes::RELATIONSHIP_TUPLES_LIST_DETAILED, Models::RelationshipTupleDetailedRead,
+             page, per_page,
              filters: { object:, object_type:, relation:, subject:, subject_type:, tenant: })
       end
 
-      # Reads all pages of {Permit::Services::RelationshipTuples#list_detailed}, each one when a
-      # loop gets there.
+      # Reads all pages of {#list_detailed}, each one when a loop gets there.
       #
-      # @param object [String] the resource instance, such as `document:doc-1`, or its ID. Lists
-      #   only the tuples with an object.
-      # @param object_type [String] the key or ID of the resource, such as `document`. Lists only
-      #   the tuples whose object is an instance of a resource.
-      # @param relation [String] the key or ID of the relation, such as `parent`. Lists only the
-      #   tuples with a relation.
-      # @param subject [String] the resource instance, such as `folder:f1`, or its ID. Lists only
-      #   the tuples with a subject.
-      # @param subject_type [String] the key or ID of the resource, such as `folder`. Lists only the
-      #   tuples whose subject is an instance of a resource.
-      # @param tenant [String] the key or ID of the tenant. Lists only the tuples in a tenant.
+      # @param object [String] only tuples with this object, such as `document:doc-1`, or its ID
+      # @param object_type [String] only tuples whose object is an instance of this resource, such
+      #   as `document`, by its key or ID
+      # @param relation [String] only tuples with this relation, such as `parent`, by its key or ID
+      # @param subject [String] only tuples with this subject, such as `folder:f1`, or its ID
+      # @param subject_type [String] only tuples whose subject is an instance of this resource, such
+      #   as `folder`, by its key or ID
+      # @param tenant [String] only tuples in this tenant, by its key or ID
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.
