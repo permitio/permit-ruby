@@ -120,7 +120,8 @@ RSpec.describe 'Permit::Internal::Types' do
       end
     end
 
-    ['2026-01-02', 'hidden', '', '2026-13-02T03:04:05Z'].each do |text|
+    ['2026-01-02', 'hidden', '', '2026-13-02T03:04:05Z', '2026-02-30T03:04:05Z',
+     '2026-02-30T03:04:05+02:00', '2026-01-02T24:00:00Z'].each do |text|
       it "is not #{text.inspect}" do
         expect { load('TIME', text) }.to refuse_reply('user.x is no time')
       end

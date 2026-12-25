@@ -143,7 +143,11 @@ module Permit
           text = Types.expect(json, String, at)
           raise ArgumentError if text.length > MAX_LENGTH
 
-          Time.iso8601(ZONE.match?(text) ? text : "#{text}Z").getutc.freeze
+          time = Time.iso8601(ZONE.match?(text) ? text : "#{text}Z")
+          # Ruby takes February 30 for March 2.
+          raise ArgumentError unless text.upcase.start_with?(time.strftime('%FT%T'))
+
+          time.getutc.freeze
         rescue ArgumentError
           raise Malformed, "#{at} is no time", cause: nil
         end
