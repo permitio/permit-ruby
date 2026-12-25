@@ -139,6 +139,49 @@ RSpec.describe 'MIGRATION.md' do
     end
   end
 
+  describe 'the models of a generated client' do
+    # The name in 1.0 of each class and field that the tables name.
+    let(:names) do
+      guide.entry('RUBY-1-25').tables.flatten.flat_map do |row|
+        old = code(row['Before'])
+        new = code(row['1.0']).first(old.size)
+        old.zip(new.one? ? new * old.size : new)
+      end.to_h
+    end
+
+    # A generator makes `TaskResultEnvironmentRead` from `TaskResult_EnvironmentRead_`. The guide
+    # has only the last part of the longest name.
+    def class_name(schema)
+      schema.split('__').last.split('_').map { |word| word[0].upcase + word[1..] }.join
+    end
+
+    # Like the calls, a class or a field that the API got later needs no row.
+    it 'has the new name of each class' do
+      file = File.read(File.join(guide::ROOT, 'api-specs/specs/models.json'))
+      rows = JSON.parse(file)['models'].to_h { |row| [row['schema'], row] }
+      api = rows.values.reject { |row| row['as'] == 'internal' || row['schema'].include?('#') }
+      classes = api.to_h do |row|
+        [class_name(row['schema']), rows.fetch(row['of'], row)['name']]
+      end
+      renamed = classes.compact.reject { |old, new| old == new }.slice(*names.keys)
+
+      expect(renamed.size).to eq(45)
+      expect(names).to include(renamed.transform_values { |name| "Permit::Models::#{name}" })
+    end
+
+    it 'has the new name of each field' do
+      api = Dispatcher::MODELS.values.select { |row| row['spec'] == 'control-plane' }
+      # A generator puts an underscore in front of a word that Ruby reserves.
+      fields = api.flat_map { |row| row.fetch('fields', []) }.to_h do |field|
+        [field['name'].sub(/\Awhen\z/, '_when'), Dispatcher::Values.ruby_name(field).name]
+      end
+      renamed = fields.reject { |old, new| old == new }.slice(*names.keys)
+
+      expect(renamed.size).to eq(12)
+      expect(names).to include(renamed)
+    end
+  end
+
   # The code runs against a server on this machine.
   describe 'the code of 1.0' do
     # What the application of the samples has.
