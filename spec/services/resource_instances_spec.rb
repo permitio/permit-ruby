@@ -20,6 +20,30 @@ RSpec.describe Permit::Services::ResourceInstances do
       .to eq(['/v2/facts/default/dev/resource_instances/document%3Adoc-1'])
   end
 
+  describe '#get' do
+    it 'refuses the key detailed alone, because its path is that of the detailed list' do
+      message = "instance_id is 'detailed', and the API reads that path as list_detailed. Name " \
+                'the instance with its resource, such as document:detailed.'
+
+      [permit, client(facts_via_pdp: true)].product(['detailed', :detailed]) do |one, key|
+        expect { one.resource_instances.get(key) }.to raise_error(ArgumentError, message)
+      end
+      expect(server.requests).to be_empty
+    end
+
+    it 'takes the key detailed with its resource, or for a change' do
+      2.times { server.reply(200, document) }
+      server.reply(204)
+      permit.resource_instances.get('document:detailed')
+      permit.resource_instances.update('detailed', attributes: {})
+      permit.resource_instances.delete('detailed')
+
+      path = '/v2/facts/default/dev/resource_instances'
+      expect(asked).to eq(["GET #{path}/document%3Adetailed", "PATCH #{path}/detailed",
+                           "DELETE #{path}/detailed"])
+    end
+  end
+
   describe '#list_detailed' do
     it 'counts the instances, also with one item on the page' do
       server.reply(200, reply_for('resourceInstances.listDetailed/all'))

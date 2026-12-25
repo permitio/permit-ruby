@@ -92,10 +92,17 @@ module Permit
       #
       # @param instance [String] the instance, such as `document:doc-1`, or its ID
       # @return [Models::ResourceInstanceRead] the instance
-      # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
+      # @raise [ArgumentError] if an argument is not valid, or is `detailed` alone, because the API
+      #   reads that path as {#list_detailed}. Nothing is sent then.
       # @raise [NotFoundError] if there is no such instance
       # @raise [Error] if the call fails
       def get(instance)
+        if Types.text(instance, 'instance_id') == 'detailed'
+          raise ArgumentError, "instance_id is 'detailed', and the API reads that path as " \
+                               'list_detailed. Name the instance with its resource, such as ' \
+                               'document:detailed.'
+        end
+
         one(Routes::RESOURCE_INSTANCES_GET, Models::ResourceInstanceRead,
             keys: { instance_id: instance })
       end
