@@ -33,7 +33,7 @@ module Permit
         until @found
           mine = Lookup.new
           begin
-            running = join(mine)
+            running = join(mine) or next
             return run(mine, &) if running.equal?(mine)
             return unless wait(running, deadline)
 
@@ -48,9 +48,12 @@ module Permit
 
       private
 
-      # Returns the running lookup, which is this one if there was none.
+      # Returns the running lookup, which is this one if there was none. Returns nil if the last
+      # one found the scope after this call looked.
       def join(lookup)
         @mutex.synchronize do
+          next if @found
+
           forget_after_fork
           @running ||= lookup
         end

@@ -21,7 +21,7 @@ module Permit
 
       private
 
-      def join: (Lookup lookup) -> Lookup
+      def join: (Lookup lookup) -> Lookup?
       def run: (Lookup lookup) { () -> Scope } -> Scope
       def finish: (Lookup lookup) -> void
       def wait: (Lookup lookup, Deadline deadline) -> bool?

@@ -56,6 +56,17 @@ RSpec.describe 'Permit::Internal::ScopeSource' do
     expect(asked).to be_empty
   end
 
+  it 'does not ask if another lookup ended while the call began' do
+    lookup = internal('ScopeSource::Lookup')
+    allow(lookup).to(receive(:new).and_wrap_original do |new|
+      allow(lookup).to receive(:new).and_call_original
+      Thread.new { source.get(within(1)) { scope } }.join
+      new.call
+    end)
+
+    expect(source.get(within(1)) { raise 'asked' }).to equal(scope)
+  end
+
   it 'gives a refusal of the key to every thread that waits, and does not keep it' do
     first = ask_slowly
     others = ask_while_running(4)
