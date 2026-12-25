@@ -218,7 +218,8 @@ module Permit
       # @param fields the same as keywords, in place of `role`
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [NotFoundError] if the user does not have this role there
+      # @raise [NotFoundError] if the user does not have this role there, also if an earlier attempt
+      #   of this call may have removed it
       # @raise [Error] if the call fails
       def unassign_role(user, role = UNSET, **fields)
         none(Routes::USERS_UNASSIGN_ROLE,
