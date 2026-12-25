@@ -81,7 +81,7 @@ module Permit
         end
 
         def url(text, name)
-          url = URI.parse(text.sub(%r{/+\z}, ''))
+          url = URI.parse(text[..text.rindex(%r{[^/]})].to_s)
           problem = problem(url)
           raise ArgumentError, "#{name} #{problem}." if problem
 

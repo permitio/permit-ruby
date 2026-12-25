@@ -102,6 +102,16 @@ RSpec.describe 'Permit::Internal::Config' do
     end
   end
 
+  it 'reads a URL with very many slashes at once' do
+    url = "https://host#{'/' * 100_000}"
+
+    Timeout.timeout(1) do
+      expect(config(api_url: url).api_url).to eq(URI('https://host'))
+      expect { config(api_url: "#{url}canary") }
+        .to refuse('api_url must not hold an empty or dot segment in its path.')
+    end
+  end
+
   describe 'the times' do
     it 'can differ for the API and the PDP' do
       expect(config(timeout: 2, pdp_timeout: Rational(1, 2)))
