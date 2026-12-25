@@ -93,11 +93,11 @@ module Permit
       # Reads one page of the relationship tuples. The page has no total count. To count the tuples,
       # use {#list_detailed} with one item on the page.
       #
-      # @param object [String] only tuples with this object, such as `document:doc-1`, or its ID
+      # @param object [String] only tuples with this object, named as `document:doc-1` or by its ID
       # @param object_type [String] only tuples whose object is an instance of this resource, such
       #   as `document`, by its key or ID
       # @param relation [String] only tuples with this relation, such as `parent`, by its key or ID
-      # @param subject [String] only tuples with this subject, such as `folder:f1`, or its ID
+      # @param subject [String] only tuples with this subject, named as `folder:f1` or by its ID
       # @param subject_type [String] only tuples whose subject is an instance of this resource, such
       #   as `folder`, by its key or ID
       # @param tenant [String] only tuples in this tenant, by its key or ID
@@ -119,11 +119,11 @@ module Permit
       #       puts tuple.object_key
       #     end
       #
-      # @param object [String] only tuples with this object, such as `document:doc-1`, or its ID
+      # @param object [String] only tuples with this object, named as `document:doc-1` or by its ID
       # @param object_type [String] only tuples whose object is an instance of this resource, such
       #   as `document`, by its key or ID
       # @param relation [String] only tuples with this relation, such as `parent`, by its key or ID
-      # @param subject [String] only tuples with this subject, such as `folder:f1`, or its ID
+      # @param subject [String] only tuples with this subject, named as `folder:f1` or by its ID
       # @param subject_type [String] only tuples whose subject is an instance of this resource, such
       #   as `folder`, by its key or ID
       # @param tenant [String] only tuples in this tenant, by its key or ID
@@ -142,11 +142,11 @@ module Permit
       # Reads one page of the relationship tuples, with the details of the subject, the relation,
       # the object and the tenant of each.
       #
-      # @param object [String] only tuples with this object, such as `document:doc-1`, or its ID
+      # @param object [String] only tuples with this object, named as `document:doc-1` or by its ID
       # @param object_type [String] only tuples whose object is an instance of this resource, such
       #   as `document`, by its key or ID
       # @param relation [String] only tuples with this relation, such as `parent`, by its key or ID
-      # @param subject [String] only tuples with this subject, such as `folder:f1`, or its ID
+      # @param subject [String] only tuples with this subject, named as `folder:f1` or by its ID
       # @param subject_type [String] only tuples whose subject is an instance of this resource, such
       #   as `folder`, by its key or ID
       # @param tenant [String] only tuples in this tenant, by its key or ID
@@ -165,11 +165,11 @@ module Permit
 
       # Reads all pages of {#list_detailed}, each one when a loop gets there.
       #
-      # @param object [String] only tuples with this object, such as `document:doc-1`, or its ID
+      # @param object [String] only tuples with this object, named as `document:doc-1` or by its ID
       # @param object_type [String] only tuples whose object is an instance of this resource, such
       #   as `document`, by its key or ID
       # @param relation [String] only tuples with this relation, such as `parent`, by its key or ID
-      # @param subject [String] only tuples with this subject, such as `folder:f1`, or its ID
+      # @param subject [String] only tuples with this subject, named as `folder:f1` or by its ID
       # @param subject_type [String] only tuples whose subject is an instance of this resource, such
       #   as `folder`, by its key or ID
       # @param tenant [String] only tuples in this tenant, by its key or ID

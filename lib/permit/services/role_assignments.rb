@@ -117,8 +117,8 @@ module Permit
       #   deprecated.
       # @param resource [String] only assignments on the instances of this resource, such as
       #   `document`, by its key or ID
-      # @param resource_instance [String] only assignments on this resource instance, such as
-      #   `document:doc-1`, or its ID. The call fails with a {NotFoundError} if there is no such
+      # @param resource_instance [String] only assignments on this resource instance, named as
+      #   `document:doc-1` or by its ID. The call fails with a {NotFoundError} if there is no such
       #   instance. Set at most one tenant with it, because the API looks for the instance only in
       #   the last one.
       # @param role [String, Array<String>] only assignments of this role, or of one of up to 100
@@ -152,8 +152,8 @@ module Permit
       #   does not get it, so leave this out. The API marks this parameter as deprecated.
       # @param resource [String] only assignments on the instances of this resource, such as
       #   `document`, by its key or ID
-      # @param resource_instance [String] only assignments on this resource instance, such as
-      #   `document:doc-1`, or its ID. The call fails with a {NotFoundError} if there is no such
+      # @param resource_instance [String] only assignments on this resource instance, named as
+      #   `document:doc-1` or by its ID. The call fails with a {NotFoundError} if there is no such
       #   instance. Set at most one tenant with it, because the API looks for the instance only in
       #   the last one.
       # @param role [String, Array<String>] only assignments of this role, or of one of up to 100
@@ -182,8 +182,8 @@ module Permit
       #
       # @param resource [String] only assignments on the instances of this resource, such as
       #   `document`, by its key or ID
-      # @param resource_instance [String] only assignments on this resource instance, such as
-      #   `document:doc-1`, or its ID. The call fails with a {NotFoundError} if there is no such
+      # @param resource_instance [String] only assignments on this resource instance, named as
+      #   `document:doc-1` or by its ID. The call fails with a {NotFoundError} if there is no such
       #   instance. Set at most one tenant with it, because the API looks for the instance only in
       #   the last one.
       # @param role [String, Array<String>] only assignments of this role, or of one of up to 100
@@ -214,8 +214,8 @@ module Permit
       #
       # @param resource [String] only assignments on the instances of this resource, such as
       #   `document`, by its key or ID
-      # @param resource_instance [String] only assignments on this resource instance, such as
-      #   `document:doc-1`, or its ID. The call fails with a {NotFoundError} if there is no such
+      # @param resource_instance [String] only assignments on this resource instance, named as
+      #   `document:doc-1` or by its ID. The call fails with a {NotFoundError} if there is no such
       #   instance. Set at most one tenant with it, because the API looks for the instance only in
       #   the last one.
       # @param role [String, Array<String>] only assignments of this role, or of one of up to 100
