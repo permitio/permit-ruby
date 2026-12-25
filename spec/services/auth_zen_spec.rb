@@ -168,6 +168,18 @@ RSpec.describe Permit::Services::AuthZen do
       )
     end
 
+    it 'end with the client, as a call that was running' do
+      server.answer do |socket|
+        permit.close
+        socket.write(StubServer.http(200, page('a', token: 'one')))
+      end
+
+      expect { auth_zen.search_actions(jane, report) }.to raise_error(
+        Permit::ConnectionError, 'authzen_search_actions: the client was closed during the call.'
+      )
+      expect { auth_zen.search_actions(jane, report) }.to raise_error(Permit::StateError)
+    end
+
     it 'have the time limit of one call together', :unhooked do
       count = 0
       server.always do

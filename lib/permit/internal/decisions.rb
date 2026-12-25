@@ -203,6 +203,7 @@ module Permit
       # Reads all pages of a search within the time of one call. `item` reads one result.
       def search(route, item, body, context)
         body = with_context(body.transform_values { |part| tidy(part) }, object(context))
+        @api.check(Call.new(route: route, body: body))
         deadline = @api.deadline
         found = [] #: Array[untyped]
         tokens = [] #: Array[String]

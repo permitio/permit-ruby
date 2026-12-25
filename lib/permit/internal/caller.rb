@@ -34,6 +34,8 @@ module Permit
       def deadline(extra = 0) = Deadline.new(limit(extra))
 
       # Returns the value of the reply, which `type` reads. That is a model, or one of {Types}.
+      # With a `deadline`, the request is a part of a call that is running. Use {#check} before
+      # the first one.
       def one(call, type, deadline: nil)
         decode(call, exchange(call, deadline)) { |json| type.load(json, 'the reply') }
       end
@@ -78,13 +80,14 @@ module Permit
 
       def limit(extra) = [@limit + extra, Config::YEAR].min
 
+      # If the client is closed during a call, that ends the call like a lost connection. Only at
+      # its start it is a mistake of the caller.
       def exchange(call, deadline = nil)
-        check(call)
+        deadline ? target(call, SCOPE) : check(call)
         body = call.body.nil? ? nil : Json.write(call.body)
         deadline ||= deadline(call.extra_time)
         request = Request.new(http_method: call.route.http_method, headers: headers(call),
                               target: target(call, scope_keys(call, deadline)), body: body)
-        # That can have looked up the scope, and the client can be closed meanwhile.
         raise failure(call, NoReply.new(:closed, arrived: false)) if @gate.closed?
 
         attempts(call, request, deadline)

@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 
+require 'support/error_helpers'
 require 'support/service_helpers'
 require 'support/test_logger'
 
 RSpec.describe 'Permit::Internal::Core' do
+  include ErrorHelpers
+
   include_context 'with a stub server'
 
   let(:jane) { reply_for('users.get/all') }
@@ -139,6 +142,19 @@ RSpec.describe 'Permit::Internal::Core' do
 
       expect(seconds { [permit.close, call.join] }).to be < 1
       expect(call.value.message).to eq('get_user: the client was closed during the call.')
+    end
+
+    it 'ends all calls that wait for the scope in the same way' do
+      permit = client(project: nil, environment: nil)
+      server.reply(503, '', headers: { 'Retry-After' => '20' })
+      calls = Array.new(3) { Thread.new { error_of { permit.users.get('jane') } } }
+      sleep(0.01) until asked.any? && calls.all?(&:stop?)
+      permit.close
+
+      expect(calls.map(&:value)).to all be_a(Permit::ConnectionError).and have_attributes(
+        message: 'get_api_key_scope: the client was closed during the call.'
+      )
+      expect(asked.size).to eq(1)
     end
 
     it 'sends nothing for a view that was closed while its call looked up the scope' do
