@@ -16,6 +16,16 @@ RSpec.describe Permit::Services::ConditionSetRules do
     end
   end
 
+  describe '#delete' do
+    it 'takes its own model in place of a Hash' do
+      server.reply(204)
+      rule = { user_set: 'staff', permission: 'document:read', resource_set: 'drafts' }
+      permit.condition_set_rules.delete(Permit::Models::ConditionSetRuleRemove.new(**rule))
+
+      expect(sent).to eq(rule.transform_keys(&:name))
+    end
+  end
+
   %i[create delete].each do |name|
     describe "##{name}" do
       it 'refuses a rule without a value for each of its three parts' do
