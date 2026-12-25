@@ -39,6 +39,10 @@ RSpec.describe ApiSnapshot, :unhooked do
     expect(part('Permit::Scope')).to include('def self.new(project:, environment:)')
   end
 
+  it 'has a parameter without a name as Ruby writes it' do
+    expect(part('Permit::Secret')).to include('def as_json(*)', 'def to_json(*)')
+  end
+
   it 'has the values of the constants' do
     expect(part('Permit::Models::ApiKeyObjectType'))
       .to include('ENV = "env"', 'ALL = ["org", "project", "env"]')

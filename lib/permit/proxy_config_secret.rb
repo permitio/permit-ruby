@@ -24,7 +24,7 @@ module Permit
         new(text, 'Bearer')
       end
 
-      # Makes a user name with a password.
+      # Makes a user name with a password. One of the two can be empty.
       #
       # @param username [String] a text without a colon
       # @param password [String]
@@ -104,6 +104,12 @@ module Permit
     # @return [String] a mark in place of the credential
     def inspect = '[REDACTED]'
     alias to_s inspect
+
+    # @return [String] the same mark. `JSON.generate` and `render json:` of Rails use it.
+    def as_json(*) = inspect
+
+    # @return [String] the mark as JSON
+    def to_json(*) = as_json.to_json(*)
 
     # Whether the other object holds the same credential.
     #

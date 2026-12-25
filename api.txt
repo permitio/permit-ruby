@@ -112,12 +112,14 @@ class Permit::ForbiddenError < Permit::ApiError
 class Permit::Model
   def self.new(**given)
   def ==(other)
+  def as_json(*)
   def deconstruct_keys(_names)
   def eql?(other)
   def hash
   def inspect
   def key?(name)
   def to_h
+  def to_json(*)
   def to_s
   def with(**changes)
 
@@ -1657,12 +1659,14 @@ class Permit::ProxyConfigSecret
   def self.bearer(token)
   def self.headers(values)
   def ==(other)
+  def as_json(*)
   def eql?(other)
   def hash
   def inspect
   def marshal_dump
   def mechanism
   def reveal
+  def to_json(*)
   def to_s
 
 class Permit::RateLimitedError < Permit::ApiError
@@ -1685,11 +1689,13 @@ class Permit::Scope < Data
 class Permit::Secret
   def self.new(text)
   def ==(other)
+  def as_json(*)
   def eql?(other)
   def hash
   def inspect
   def marshal_dump
   def reveal
+  def to_json(*)
   def to_s
 
 class Permit::ServerError < Permit::ApiError

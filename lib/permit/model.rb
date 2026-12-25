@@ -107,6 +107,20 @@ module Permit
     # @return [Hash{Symbol => Object}]
     def to_h = @values.transform_values { |value| plain(value) }
 
+    # Returns the same as {#to_h} in the form of JSON: with the names of the API, a time as a text,
+    # and a mark in place of a {Secret}. It has personal data, which {#inspect} hides.
+    #
+    # `JSON.generate` and `render json:` of Rails use it. The options `only` and `except` of Rails
+    # do not work here. Take `as_json.slice('key', 'email')` instead.
+    #
+    # @return [Hash{String => Object}]
+    def as_json(*)
+      @values.to_h { |name, value| [self.class.fields.fetch(name).wire, json_of(value)] }
+    end
+
+    # @return [String] what {#as_json} returns, as a text. It has personal data.
+    def to_json(*) = as_json.to_json(*)
+
     # Lets `case ... in { key: 'jane' }` read the fields that were given.
     #
     # @return [Hash{Symbol => Object}]
@@ -196,6 +210,16 @@ module Permit
       when :always, :if_left_out then true
       when :clears then @values.key?(name)
       else false
+      end
+    end
+
+    def json_of(value)
+      case value
+      when Model, Secret, ProxyConfigSecret then value.as_json
+      when Array then value.map { |item| json_of(item) }
+      when Hash then value.transform_values { |item| json_of(item) }
+      when Time then Internal::Types::TIME.dump(value)
+      else value
       end
     end
 

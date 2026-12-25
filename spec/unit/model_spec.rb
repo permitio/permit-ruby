@@ -249,6 +249,47 @@ RSpec.describe Permit::Model do
     end
   end
 
+  describe 'JSON' do
+    let(:change) do
+      Models::Change.new(attributes: { a: ['shown'] }, email: nil, object_key: 'b')
+    end
+    let(:json) { { 'attributes' => { 'a' => ['shown'] }, 'email' => nil, 'object' => 'b' } }
+
+    it 'has the fields that were given, with the names of the API' do
+      expect(change.as_json).to eq(json)
+      expect(JSON.parse(change.to_json)).to eq(json)
+      expect(Models::Change.new.to_json).to eq('{}')
+    end
+
+    it 'has the models inside, and those in an Array or a Hash' do
+      grant = Models::Grant.new(role: 'a', user: nil, change: change)
+      wanted = { 'role' => 'a', 'user' => nil, 'change' => json }
+
+      expect(JSON.parse(JSON.generate([grant]))).to eq([wanted])
+      expect(JSON.parse(JSON.pretty_generate(grants: [grant]))).to eq('grants' => [wanted])
+      expect(load(reply.merge('parts' => [reply])).as_json).to eq(reply.merge('parts' => [reply]))
+    end
+
+    it 'has a time as the API writes it, and nil where the reply has null' do
+      record = load(reply.merge('since' => '2026-01-02T03:04:05.5'))
+
+      expect(record.as_json).to eq('key' => 'jane', 'since' => '2026-01-02T03:04:05.500000Z')
+      expect(load(reply).as_json).to eq(reply)
+    end
+
+    it 'has a mark in place of a credential, also inside' do
+      record = load(reply.merge('token' => 'hidden', 'parts' => [reply.merge('token' => 'hidden')]))
+
+      expect(record.to_json).not_to include('hidden')
+      expect(record.as_json['token']).to eq('[REDACTED]')
+      expect(record.as_json['parts'].first['token']).to eq('[REDACTED]')
+    end
+
+    it 'takes the options that Rails gives to as_json, and does not use them' do
+      expect(change.as_json(only: [:email])).to eq(json)
+    end
+  end
+
   describe 'a pattern' do
     it 'reads the fields that were given' do
       case load(reply)
@@ -325,7 +366,7 @@ RSpec.describe Permit::Model do
 
     it 'has the mark for a model inside too' do
       grant = Models::Grant.new(role: 'a', user: nil, change: change)
-      printed = [grant.inspect, grant.to_s, PP.pp([grant], +''), JSON.generate([grant])].join
+      printed = [grant.inspect, grant.to_s, PP.pp([grant], +'')].join
 
       expect(printed).to include('[REDACTED]')
       expect(printed).not_to include('hidden')

@@ -21,6 +21,12 @@ module Permit
     def inspect = '[REDACTED]'
     alias to_s inspect
 
+    # @return [String] the same mark. `JSON.generate` and `render json:` of Rails use it.
+    def as_json(*) = inspect
+
+    # @return [String] the mark as JSON
+    def to_json(*) = as_json.to_json(*)
+
     # Whether the other object is a secret with the same text.
     #
     # @return [Boolean]

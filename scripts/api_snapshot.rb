@@ -101,6 +101,9 @@ class ApiSnapshot
   end
 
   def parameter(kind, name, defaults)
+    # Ruby gives a parameter without a name its sign as the name.
+    return name.to_s if %i[* ** &].include?(name)
+
     case kind
     when :opt then "#{name} = #{source(defaults, name)}"
     when :key then "#{name}: #{source(defaults, "#{name}:")}"

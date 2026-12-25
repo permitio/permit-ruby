@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'json'
 require 'pp'
 
 RSpec.describe Permit::ProxyConfigSecret do
@@ -93,7 +94,8 @@ RSpec.describe Permit::ProxyConfigSecret do
     secret = described_class.headers('X-Key' => 'a-hidden-text')
 
     expect([secret.inspect, secret.to_s, PP.pp(secret, +'')].join).not_to include('hidden')
-    expect(secret.inspect).to eq('[REDACTED]')
+    expect([secret.inspect, secret.as_json]).to eq(['[REDACTED]'] * 2)
+    expect([secret.to_json, JSON.generate(secret)]).to eq(['"[REDACTED]"'] * 2)
     expect { Marshal.dump(secret) }.to raise_error(TypeError, /ProxyConfigSecret cannot be stored/)
   end
 

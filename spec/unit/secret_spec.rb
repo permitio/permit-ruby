@@ -19,7 +19,9 @@ RSpec.describe Permit::Secret do
     'a text with it' => ->(secret) { "the secret #{secret}" },
     'pp' => ->(secret) { PP.pp(secret, +'') },
     'pp of an Array with it' => ->(secret) { PP.pp([secret], +'') },
-    'JSON' => ->(secret) { JSON.generate([secret]) }
+    'JSON' => ->(secret) { JSON.generate([secret]) },
+    'as_json' => ->(secret) { secret.as_json(only: ['text']) },
+    'to_json' => :to_json.to_proc
   }.each do |form, print|
     it "shows a mark in #{form}" do
       expect(print.call(secret)).to include('[REDACTED]')
