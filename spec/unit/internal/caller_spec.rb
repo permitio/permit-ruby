@@ -234,7 +234,7 @@ RSpec.describe 'Permit::Internal::Caller' do
     let(:waits) { [] }
 
     # A caller whose waits are only written down.
-    def caller_with(max_backoff: 5, limit: 100)
+    def caller_with(max_backoff: 5, limit: 100.0)
       config = instance_double(
         internal('Config'), api_key: Permit::Secret.new('a-key'), max_retries: 40,
                             max_backoff: max_backoff, log: internal('Log').new(nil)
@@ -286,7 +286,7 @@ RSpec.describe 'Permit::Internal::Caller' do
     it 'does not begin if the call has less time' do
       server.reply(503, '', headers: { 'Retry-After' => '5' })
 
-      expect { delete_role(caller_with(limit: 4)) }.to raise_error(Permit::ServerError)
+      expect { delete_role(caller_with(limit: 4.0)) }.to raise_error(Permit::ServerError)
       expect(waits).to be_empty
     end
   end

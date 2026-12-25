@@ -168,7 +168,7 @@ RSpec.describe Permit::Services::AuthZen do
       )
     end
 
-    it 'have the time limit of one call together' do
+    it 'have the time limit of one call together', :unhooked do
       count = 0
       server.always do
         sleep(0.05)
