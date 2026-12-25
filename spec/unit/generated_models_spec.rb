@@ -138,12 +138,22 @@ RSpec.describe 'Permit::Models' do
         .to eq('attributes' => nil, 'email' => 'a', 'key' => 'b')
     end
 
-    it 'is left out of a new user and of a description' do
+    it 'is left out of a new user' do
       user = model('UserCreate').new(key: 'jane', email: nil, first_name: nil, last_name: nil)
 
       expect(user.dump).to eq('key' => 'jane')
-      expect(model('RoleCreate').new(key: 'a', name: 'b', description: nil).dump)
-        .to eq('key' => 'a', 'name' => 'b')
+    end
+
+    # The wire cases about these fields are skipped, so nothing else tests them.
+    %w[ConditionSetCreate EnvironmentCreate ProjectCreate RelationCreate ResourceActionCreate
+       ResourceActionGroupCreate ResourceAttributeCreate ResourceCreate ResourceRoleCreate
+       RoleCreate TenantCreate].each do |name|
+      it "is left out of the description of a #{name}" do
+        json = json_of(name)
+        others = model(name).load(json, 'reply').to_h.except(:description)
+
+        expect(model(name).new(**others, description: nil).dump).to eq(json.except('description'))
+      end
     end
 
     it 'is refused where it would make a request wider, or drop a stored text' do
