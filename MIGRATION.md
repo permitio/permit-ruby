@@ -253,7 +253,8 @@ The logger is any object with the methods `debug?`, `debug` and `warn`, such as 
 | `permit.users.update('alex', email: nil)` | Clears the email. The same goes for each field of an update that can be empty. |
 | `permit.users.sync(key: 'alex', email: nil)` | Leaves the email out, as `create` does |
 | `permit.roles.update('editor', name: nil)` | Raises an `ArgumentError`, because a role needs a name |
-| `permit.role_assignments.list(tenant: nil)`, and an empty Array | Raises an `ArgumentError`. This is so for each filter of a list. |
+| `permit.role_assignments.list(tenant: nil)`, an empty Array and a blank text | Raises an `ArgumentError`. This is so for each filter of a list. Only `role` in `users.list` and `tenants.list_tenant_users` can be an empty text, which finds the users without a role. |
+| `nil` or a blank text as the tenant or the resource instance of a role assignment | Raises an `ArgumentError`. Leave out the field that does not apply. |
 
 So a variable that is `nil` when there is nothing to change now clears the stored value. Take it out
 of the Hash with `compact`, or pass `Permit::UNSET`.
@@ -280,10 +281,10 @@ of all tenants or users. If the user may see none, do not make the call.
 In 1.0 `list` returns a `Permit::Page` in place of an Array. It has 30 items if you don't say
 `per_page`. To read every item, use `all`, which asks for the next page when the loop gets there.
 
-A `Page` has the methods of `Enumerable`, such as `map`, `first`, `count` and `any?`. It is an
-object, so it is true also when it has no items, and it is never equal to an Array. In Rails,
-`blank?` is always false for it and `present?` always true. Use `none?` and `any?`, or take the
-Array from `items`.
+A `Page` has `empty?` and the methods of `Enumerable`, such as `map`, `first`, `count` and `any?`.
+`blank?` and `present?` of Rails work too. But a page is an object, so an `if` alone takes it for
+true also when it has no items, and it is never equal to an Array. Use `empty?`, or take the Array
+from `items`.
 
 Before:
 
@@ -304,7 +305,7 @@ names = permit.roles.all.map(&:name)
 | --- | --- |
 | `found.data` of a `PaginatedResultUserRead` and others | `found.items`, or a loop over the page |
 | `found.total_count`, `found.page_count` | The same names. They are `nil` for a list whose reply has no counts. |
-| `found.empty?`, `found.size`, `found[0]` | `found.none?`, `found.count`, `found.first` |
+| `found.size`, `found[0]` | `found.count`, `found.first` |
 | A loop that counts up `page:` | A loop over `all`. Each page is a call that can raise. |
 
 `all` reads until a page is empty, so it sends one request more than there are pages. A fake server
@@ -412,7 +413,8 @@ address as the URL of the PDP and of the API.
 
 In 1.0 `to_s` and `inspect` of a model are for logs. They show `[REDACTED]` in place of names, email
 addresses, attributes and credentials. The methods of the model have the values, and `to_h` has all
-of them as a Hash.
+of them as a Hash. JSON of a model has them too, with the names of the API. Only a credential is
+`[REDACTED]` there.
 
 A credential, such as the URL of a login or the secret of a new API key, is a `Permit::Secret`. Read
 it with `reveal`. Without that, Ruby puts the text `[REDACTED]` into a redirect or a file, and
@@ -435,8 +437,9 @@ url = session.redirect_url.reveal
 | Before | 1.0 |
 | --- | --- |
 | `user.to_hash` | `user.to_h`, with Symbols as the names of the fields |
-| `JSON.generate(user.to_hash)` | `JSON.generate(user.to_h)` |
-| `render json: user` in Rails | `render json: user.to_h` |
+| `JSON.generate(user.to_hash)` | `JSON.generate(user)` |
+| `render json: user` in Rails | The same. A credential, such as that of `render json: session`, needs `reveal`. |
+| `render json: user, only: [:key]` in Rails, or `except:` | `render json: user.as_json.slice('key')`. A model does not use these options. |
 | `session.redirect_url`, `session.token` | `session.redirect_url.reveal`, `session.token.reveal` |
 | `api_key.secret` | `api_key.secret.reveal` |
 

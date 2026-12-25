@@ -42,8 +42,8 @@ results with their IDs.
    | `Permit.new(`, and `ENV` with a name that starts with `PERMIT_` or has `PDP` in it | RUBY-1-05 |
    | `timeout`, and code or jobs that repeat a failed call, such as `retry`, `retry_on` and `sidekiq_retry_in` | RUBY-1-06 |
    | `debug`, `debugging` and a logger that the client gets | RUBY-1-07 |
-   | `=> nil`, `: nil` and variables that can be `nil` in a call that creates, updates or lists | RUBY-1-08 |
-   | `list_` followed by `empty?`, `blank?`, `present?`, `size`, `length`, `[`, `== []` or `if`, and lists without `per_page` | RUBY-1-09 |
+   | `=> nil`, `: nil` and variables that can be `nil` or blank in a call that creates, updates or lists | RUBY-1-08 |
+   | `list_` followed by `size`, `length`, `[`, `== []` or `if`, and lists without `per_page` | RUBY-1-09 |
    | `.data` and `page:` | RUBY-1-09 |
    | `list_role_assignments` | RUBY-1-10 |
    | `sync_user` and `replace_user` with a use of the result | RUBY-1-11 |
