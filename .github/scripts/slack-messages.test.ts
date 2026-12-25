@@ -19,6 +19,7 @@ const POSTS = {
     secret: SECURITY,
     inputs: { message: 'security-scan', steps: '${{ toJSON(steps) }}' },
   },
+  'spec-drift.yml': { name: 'notify', secret: RND, inputs: { message: 'checks' } },
 };
 
 interface Step {
