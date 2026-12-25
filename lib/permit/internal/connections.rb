@@ -97,7 +97,7 @@ module Permit
           left = deadline.left
           raise late(false) unless left.positive? # Timeout.timeout(0) would have no limit.
 
-          reply, whole = Timeout.timeout(left) do
+          reply, whole = within(left) do
             used = http ||= connect
             limit(used, deadline)
             used.start unless used.started?
@@ -126,6 +126,23 @@ module Permit
       end
 
       private
+
+      # Runs the block for so many seconds at most. Else a Timeout::Error ends it.
+      #
+      # If a Timeout of the application ends the block at the same moment, Ruby raises the
+      # exception of this one some time later, where nobody rescues it. So it is taken out here.
+      def within(seconds, &)
+        text = +'the time limit is over' # The exception has this very object.
+        Timeout.timeout(seconds, nil, text, &)
+      ensure
+        take_out(text) if Thread.pending_interrupt?
+      end
+
+      def take_out(text)
+        Thread.handle_interrupt(Timeout::ExitException => :immediate) { Thread.pass }
+      rescue Timeout::ExitException => e
+        raise unless e.message.equal?(text)
+      end
 
       # Uses `Net::HTTP` itself and at the time of a call, so that tools which replace it work.
       def connect

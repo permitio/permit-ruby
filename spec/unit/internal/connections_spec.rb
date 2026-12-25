@@ -354,6 +354,29 @@ RSpec.describe 'Permit::Internal::Connections' do
     end
   end
 
+  describe 'a Timeout of an application that ends together with the time limit' do
+    def class_of_error
+      yield
+      nil
+    rescue StandardError, Timeout::ExitException => e
+      e.class
+    end
+
+    it 'gives one error, which an application can rescue' do
+      server.always { sleep(1) && [200] }
+      threads = Array.new(60) do |number|
+        Thread.new do
+          limit = [0.099, 0.1, 0.101][number % 3]
+          [class_of_error { Timeout.timeout(limit) { send_one(seconds: 0.1) } },
+           class_of_error { sleep(0.05) }]
+        end
+      end
+
+      expect(threads.map(&:value).uniq - [[Timeout::Error, nil], [internal('NoReply'), nil]])
+        .to eq([])
+    end
+  end
+
   describe '#close' do
     it 'ends idle connections, and refuses the next request' do
       server.reply(200)

@@ -74,6 +74,8 @@ module Permit
 
       private
 
+      def within: [T] (Float seconds) { (Float seconds) -> T } -> T
+      def take_out: (String text) -> void
       def connect: () -> Net::HTTP
       def proxy: () -> [String, Integer?, String?, String?]?
       def limit: (Net::HTTP http, Deadline deadline) -> void
