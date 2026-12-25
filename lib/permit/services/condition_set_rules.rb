@@ -35,7 +35,8 @@ module Permit
       # @param fields the same as keywords, in place of `rule`
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [NotFoundError] if there is no such rule
+      # @raise [NotFoundError] if there is no such rule, also if an earlier attempt of this call
+      #   may have removed it
       # @raise [Error] if the call fails
       def delete(rule = UNSET, **fields)
         none(Routes::CONDITION_SET_RULES_DELETE,

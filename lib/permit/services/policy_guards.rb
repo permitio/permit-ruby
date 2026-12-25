@@ -119,7 +119,8 @@ module Permit
       # @param fields the same as keywords, in place of `rule`
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [NotFoundError] if there is no such guard scope or rule
+      # @raise [NotFoundError] if there is no such guard scope or rule, also if an earlier attempt
+      #   of this call may have removed the rule
       # @raise [Error] if the call fails
       def delete_rule(scope, rule = UNSET, **fields)
         none(Routes::POLICY_GUARDS_DELETE_RULE,
@@ -153,7 +154,8 @@ module Permit
       # @param fields the same as keywords, in place of `project`
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [NotFoundError] if there is no such guard scope or project
+      # @raise [NotFoundError] if there is no such guard scope or project, also if an earlier
+      #   attempt of this call may have removed the project
       # @raise [Error] if the call fails
       def disassociate_project(scope, project = UNSET, **fields)
         none(Routes::POLICY_GUARDS_DISASSOCIATE_PROJECT,

@@ -113,7 +113,8 @@ module Permit
       # @param fields the same as keywords, in place of `rule`
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [NotFoundError] if there is no such resource, role or derivation
+      # @raise [NotFoundError] if there is no such resource, role or derivation, also if an
+      #   earlier attempt of this call may have removed the derivation
       # @raise [Error] if the call fails
       def delete_role_derivation(resource, role, rule = UNSET, **fields)
         none(Routes::RESOURCE_ROLES_DELETE_ROLE_DERIVATION,

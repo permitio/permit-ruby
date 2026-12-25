@@ -363,7 +363,8 @@ module Permit
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [NotFoundError] if there is no such group, role or object. It can also mean that the
-      #   group does not have the role.
+      #   group does not have the role, also if an earlier attempt of this call may have removed
+      #   it.
       # @raise [Error] if the call fails
       def remove_role_from_group(group, role = UNSET, **fields)
         none(Routes::GROUPS_REMOVE_ROLE_FROM_GROUP,
