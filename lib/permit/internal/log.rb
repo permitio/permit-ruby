@@ -6,6 +6,10 @@ module Permit
   module Internal
     # Writes to the logger of the application, if there is one. A logger that raises changes nothing
     # for the call.
+    #
+    # A StandardError that another thread raises here meanwhile, such as that of a Timeout with a
+    # class, looks the same and is lost. `Thread.handle_interrupt` would keep it, but it would also
+    # switch off the time limits inside the logger, and in each thread that the logger starts.
     class Log
       include Quiet
 

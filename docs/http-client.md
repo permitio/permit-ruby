@@ -40,6 +40,10 @@ better, because it closes the socket at once and its error names the operation:
 permit.with_timeout(0.5).check('jane', 'read', 'document')
 ```
 
+If you use `Timeout.timeout`, give it no error class. With a class that is a `StandardError`, its
+error can come while your logger writes a line. The SDK then takes it for an error of the logger, and
+goes on without your limit.
+
 The SDK is not tested with a fiber scheduler.
 
 ## Sending a request again
