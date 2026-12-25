@@ -9,7 +9,7 @@ module Permit
     # with write or admin access to the environment.
     class Pdps < Internal::Service
       # Reads one page of the PDP configurations. They do not have the API keys of the PDPs.
-      # {Permit::Services::ApiKeys#get_environment_key} returns the key of an environment.
+      # {ApiKeys#get_environment_key} returns the key of an environment.
       #
       # @param page [Integer] the number of the page, from 1
       # @param per_page [Integer, nil] how many items a page has, at most 100. The API gives 30 by
@@ -21,7 +21,7 @@ module Permit
         page(Routes::PDPS_LIST, Models::PdpConfigRead, page, per_page)
       end
 
-      # Reads all pages of {Permit::Services::Pdps#list}, each one when a loop gets there.
+      # Reads all pages of {#list}, each one when a loop gets there.
       #
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
@@ -36,8 +36,10 @@ module Permit
       # Tells every PDP of the environment to read its data again. This does not wait until they
       # have done so.
       #
-      # @param request [Models::PdpDataRefreshRequest, Hash] the reason, which the logs show. The
-      #   API refuses a shard ID here.
+      #     permit.pdps.refresh(reason: 'The staff list changed')
+      #
+      # @param request [Models::PdpDataRefreshRequest, Hash] the reason, which the logs show. It can
+      #   be left out. The API refuses a shard ID here.
       # @param fields the same as keywords, in place of `request`
       # @return [Models::PdpDataRefreshResponse] the ID of the refresh and the PDP configurations it
       #   is for
@@ -56,7 +58,8 @@ module Permit
       #
       # @param pdp_id [String] the ID of the PDP configuration
       # @param request [Models::PdpDataRefreshRequest, Hash] the reason, which the logs show, and
-      #   the shard to refresh. Without a shard, all of them read their data again.
+      #   the shard to refresh. Both can be left out. Without a shard, all of them read their data
+      #   again.
       # @param fields the same as keywords, in place of `request`
       # @return [Models::PdpDataRefreshResponse] the ID of the refresh and the PDP configuration it
       #   is for
