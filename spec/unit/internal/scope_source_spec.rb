@@ -3,6 +3,7 @@
 RSpec.describe 'Permit::Internal::ScopeSource' do
   let(:source) { internal('ScopeSource').new }
   let(:scope) { Permit::Scope.new(project: 'default', environment: 'dev') }
+  let(:client) { internal('Gate').new }
   let(:asked) { Queue.new }
   let(:gate) { Queue.new }
 
@@ -12,7 +13,7 @@ RSpec.describe 'Permit::Internal::ScopeSource' do
   # is the result or an error.
   def ask_slowly
     thread = Thread.new do
-      source.get(within(5)) do
+      source.get(within(5), client) do
         asked << true
         answer = gate.pop
         answer.is_a?(Exception) ? raise(answer) : answer
@@ -28,7 +29,7 @@ RSpec.describe 'Permit::Internal::ScopeSource' do
   def ask_while_running(count, seconds: 5)
     threads = Array.new(count) do
       Thread.new do
-        source.get(within(seconds)) do
+        source.get(within(seconds), client) do
           asked << true
           scope
         end
@@ -43,7 +44,7 @@ RSpec.describe 'Permit::Internal::ScopeSource' do
   it 'gives the scope of the settings without a lookup' do
     fixed = internal('ScopeSource').new(scope)
 
-    expect(fixed.get(within(0)) { raise 'asked' }).to equal(scope)
+    expect(fixed.get(within(0), client) { raise 'asked' }).to equal(scope)
   end
 
   it 'asks once for many threads, and keeps the scope' do
@@ -52,7 +53,7 @@ RSpec.describe 'Permit::Internal::ScopeSource' do
     gate << scope
 
     expect([first, *others].map(&:value)).to all equal(scope)
-    expect(source.get(within(0)) { raise 'asked' }).to equal(scope)
+    expect(source.get(within(0), client) { raise 'asked' }).to equal(scope)
     expect(asked).to be_empty
   end
 
@@ -60,11 +61,11 @@ RSpec.describe 'Permit::Internal::ScopeSource' do
     lookup = internal('ScopeSource::Lookup')
     allow(lookup).to(receive(:new).and_wrap_original do |new|
       allow(lookup).to receive(:new).and_call_original
-      Thread.new { source.get(within(1)) { scope } }.join
+      Thread.new { source.get(within(1), client) { scope } }.join
       new.call
     end)
 
-    expect(source.get(within(1)) { raise 'asked' }).to equal(scope)
+    expect(source.get(within(1), client) { raise 'asked' }).to equal(scope)
   end
 
   it 'gives a refusal of the key to every thread that waits, and does not keep it' do
@@ -75,7 +76,7 @@ RSpec.describe 'Permit::Internal::ScopeSource' do
 
     expect(errors).to all have_attributes(class: Permit::UnauthorizedError, status: 401)
     expect(errors.uniq(&:object_id).size).to eq(5)
-    expect(source.get(within(1)) { scope }).to equal(scope)
+    expect(source.get(within(1), client) { scope }).to equal(scope)
   end
 
   it 'gives each thread an error with a backtrace of its own' do
@@ -118,7 +119,7 @@ RSpec.describe 'Permit::Internal::ScopeSource' do
     first = ask_slowly
     reader, writer = IO.pipe
     pid = fork do
-      writer.write(source.get(within(1)) { scope }.project)
+      writer.write(source.get(within(1), client) { scope }.project)
       exit!(0)
     end
     writer.close

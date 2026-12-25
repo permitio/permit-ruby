@@ -76,7 +76,8 @@ One client works for all threads. It also works in a process that was made with 
 worker of Puma: the new process opens its own connections and leaves those of the first one alone.
 
 `close` ends the idle connections at once. A request that is already on its way still gets its
-reply, and then its connection is closed. A wait before a repeat ends at once.
+reply, and then its connection is closed. A wait before a repeat ends at once, and so does the wait
+of a call for another one that asks for the project and the environment of the API key.
 
 A client from `with_scope` or `with_timeout` belongs to the client from `Permit::Client.new`, and
 uses its connections:

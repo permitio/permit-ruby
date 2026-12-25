@@ -89,6 +89,7 @@ RSpec.describe 'Permit::Internal::Core' do
 
   describe 'closing' do
     let(:closed) { raise_error(Permit::StateError, 'The client is closed.') }
+    let(:scope) { { organization_id: 'o', project_id: 'p', environment_id: 'e' } }
 
     it 'refuses the next call of the client and of its views' do
       views = [permit, permit.with_scope('p', 'e'), permit.with_timeout(3)]
@@ -178,12 +179,30 @@ RSpec.describe 'Permit::Internal::Core' do
       expect(asked.size).to eq(1)
     end
 
+    it 'ends the wait for the scope that a call of another client looks up' do
+      permit = client(project: nil, environment: nil)
+      view = permit.with_timeout(20)
+      going_on = Queue.new
+      server.answer { |socket| going_on.pop && socket.write(StubServer.http(200, scope)) }
+      server.reply(204)
+      asking = Thread.new { permit.roles.delete('admin') }
+      wait_until { asked.any? }
+      waiting = Thread.new { error_of { view.roles.delete('admin') } }
+      wait_until { waiting.stop? }
+      view.close
+
+      expect(waiting.join(2)&.value).to be_a(Permit::ConnectionError).and have_attributes(
+        message: 'get_api_key_scope: the client was closed during the call.'
+      )
+      going_on << true
+      expect(asking.value).to be_nil
+    end
+
     it 'sends nothing for a view that was closed while its call looked up the scope' do
       view = client(project: nil, environment: nil).with_timeout(9)
       server.answer do |socket|
         view.close
-        socket.write(StubServer.http(200, { organization_id: 'o', project_id: 'p',
-                                            environment_id: 'e' }))
+        socket.write(StubServer.http(200, scope))
       end
 
       expect { view.roles.delete('admin') }.to raise_error(

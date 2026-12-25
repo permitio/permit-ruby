@@ -18,7 +18,8 @@ module Permit
       @pid: Integer
 
       def initialize: (?Scope? fixed) -> void
-      def get: (Deadline deadline) { () -> Scope } -> Scope?
+      def get: (Deadline deadline, Gate gate) { () -> Scope } -> Scope?
+      def wake: () -> void
 
       private
 
@@ -27,7 +28,7 @@ module Permit
       def again?: (Lookup lookup, Deadline deadline) -> bool
       def copy: (ApiError | UnexpectedResponseError error) -> (ApiError | UnexpectedResponseError)
       def finish: (Lookup lookup) -> void
-      def wait: (Lookup lookup, Deadline deadline) -> bool?
+      def wait: (Lookup lookup, Deadline deadline, Gate gate) -> bool?
       def forget_after_fork: () -> void
     end
   end

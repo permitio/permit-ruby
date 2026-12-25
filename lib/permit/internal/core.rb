@@ -75,6 +75,7 @@ module Permit
 
       def close
         @gate.close
+        @scope.wake
         @endpoints.each { |endpoint| endpoint.connections.close } unless @view
       end
     end

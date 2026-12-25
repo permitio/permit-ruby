@@ -96,8 +96,9 @@ module Permit
 
     # Closes the client. Later calls raise a {StateError}.
     #
-    # A request that is on its way still gets its reply. A call that waits for its next attempt ends
-    # at once with a {ConnectionError}. A second call does nothing.
+    # A request that is on its way still gets its reply. A call that waits for its next attempt, or
+    # for another call that asks for the scope of the API key, ends at once with a
+    # {ConnectionError}. A second call of `close` does nothing.
     #
     # Closing the client from `Permit::Client.new` also ends all clients that came from it with
     # {#with_scope} and {#with_timeout}. Closing one of these ends only that one, and not the

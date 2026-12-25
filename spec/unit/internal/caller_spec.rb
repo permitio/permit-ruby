@@ -349,6 +349,21 @@ RSpec.describe 'Permit::Internal::Caller' do
       expect(permit.users.get('jane').key).to eq(jane['key'])
     end
 
+    it 'names the lookup if the time is over while another call asks' do
+      short = permit.with_timeout(0.2)
+      error = nil
+      server.answer do |socket|
+        error = error_of { short.roles.delete('admin') }
+        socket.write(StubServer.http(200, scope))
+      end
+      server.reply(204)
+      permit.roles.delete('admin')
+
+      expect(error).to be_a(Permit::TimeoutError).and have_attributes(
+        operation: 'get_api_key_scope', message: / within 0\.2 s\./
+      )
+    end
+
     describe 'for two calls, if the API asks for a second of patience' do
       let(:short) { permit.with_timeout(0.5) }
 

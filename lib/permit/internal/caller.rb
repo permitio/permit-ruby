@@ -66,7 +66,7 @@ module Permit
       # The scope of the client. It is asked for only if nothing else needed it before.
       def own_scope
         @gate.check
-        scope(Call.new(route: Routes::PERMIT_GET_SCOPE), deadline)
+        scope(deadline)
       end
 
       # Raises for a closed client and for a wrong key. Sends nothing.
@@ -105,7 +105,7 @@ module Permit
         needed = needed.except(*call.keys.keys)
         return {} if needed.empty?
 
-        found = scope(call, deadline).to_h
+        found = scope(deadline).to_h
         needed.to_h do |name, word|
           key = found.fetch(word.to_sym)
           raise StateError, "The scope of this client has no #{word}." if key.nil?
@@ -114,11 +114,12 @@ module Permit
         end
       end
 
-      def scope(call, deadline)
-        found = @scope.get(deadline) do
-          one(Call.new(route: Routes::PERMIT_GET_SCOPE), Scope, deadline: deadline)
-        end
-        found || raise(failure(call, NoReply.new(:timeout, arrived: false)))
+      def scope(deadline)
+        lookup = Call.new(route: Routes::PERMIT_GET_SCOPE)
+        found = @scope.get(deadline, @gate) { one(lookup, Scope, deadline: deadline) }
+        return found if found
+
+        raise failure(lookup, NoReply.new(@gate.closed? ? :closed : :timeout, arrived: false))
       end
 
       def headers(call)

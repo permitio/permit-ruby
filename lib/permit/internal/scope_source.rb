@@ -29,14 +29,15 @@ module Permit
       # Returns the scope. The block asks the API, and runs in one thread at a time. The threads
       # that wait for it get its result, or a copy of its error. If it told them nothing, such as
       # after a timeout, or if they have the time for another attempt that it did not have, the
-      # next of them asks. Returns nil if the time of the caller is over while another thread asks.
-      def get(deadline, &)
+      # next of them asks. Returns nil if the time of the caller is over while another thread asks,
+      # or if `gate`, that of its client, is closed then.
+      def get(deadline, gate, &)
         until @found
           mine = Lookup.new
           begin
             running = join(mine) or next
             return run(mine, deadline, &) if running.equal?(mine)
-            return unless wait(running, deadline)
+            return unless wait(running, deadline, gate)
 
             error = running.error
             raise copy(error), cause: nil if error && !again?(running, deadline)
@@ -46,6 +47,9 @@ module Permit
         end
         @found
       end
+
+      # Makes all threads that wait look at their gates.
+      def wake = @mutex.synchronize { @changed.broadcast }
 
       private
 
@@ -87,10 +91,10 @@ module Permit
         end
       end
 
-      # Returns whether the lookup ended in time.
-      def wait(lookup, deadline)
+      # Returns whether the lookup ended in time, and before the gate was closed.
+      def wait(lookup, deadline, gate)
         @mutex.synchronize do
-          until lookup.done || (left = deadline.left) <= 0
+          until lookup.done || gate.closed? || (left = deadline.left) <= 0
             @changed.wait(@mutex, left)
           end
           lookup.done

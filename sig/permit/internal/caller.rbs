@@ -44,7 +44,7 @@ module Permit
       def exchange: (Call call, ?Deadline? deadline) -> Reply
       def target: (Call call, Hash[Symbol, String] scope) -> String
       def scope_keys: (Call call, Deadline deadline) -> Hash[Symbol, String]
-      def scope: (Call call, Deadline deadline) -> Scope
+      def scope: (Deadline deadline) -> Scope
       def headers: (Call call) -> Hash[String, String]
       def attempts: (Call call, Request request, Deadline deadline) -> Reply
       def attempt: (
