@@ -52,6 +52,13 @@ module Permit
 
       type environment = Hash[String, String] | RBS::Unnamed::ENVClass
 
+      module Waiting : IO
+        @in_vain: bool
+
+        def wait_readable: (?Numeric? timeout) -> boolish
+        def in_vain?: () -> bool
+      end
+
       module Rationed : IO
         @ration: Integer
 

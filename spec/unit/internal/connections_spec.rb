@@ -224,6 +224,12 @@ RSpec.describe 'Permit::Internal::Connections' do
       expect(send_in_vain(0.2)).to be_between(0.2, 2)
     end
 
+    it 'ends a body that stops in the middle of a chunk' do
+      server.stall_in_chunk
+
+      expect(send_in_vain(1)).to be_between(1, 1.9)
+    end
+
     it 'ends a body that comes one byte at a time' do
       server.answer do |socket|
         socket.write(head)
@@ -402,6 +408,28 @@ RSpec.describe 'Permit::Internal::Connections' do
       thread.kill.join
 
       expect(next_reply).to eq(['second', [1, 2]])
+    end
+  end
+
+  describe 'an application that ends a call in the middle of a chunk' do
+    before { server.stall_in_chunk }
+
+    it 'gets its own Timeout::Error at once' do
+      took = seconds do
+        expect { Timeout.timeout(0.2) { send_one(seconds: 3) } }
+          .to raise_error(Timeout::Error, 'execution expired')
+      end
+
+      expect(took).to be < 2
+    end
+
+    it 'can kill the thread at once' do
+      thread = Thread.new { send_one(seconds: 3) }
+      thread.report_on_exception = false
+      wait_until { server.requests.any? }
+      sleep(0.2) # The start of the reply needs a moment to arrive.
+
+      expect(seconds { thread.kill.join }).to be < 2
     end
   end
 

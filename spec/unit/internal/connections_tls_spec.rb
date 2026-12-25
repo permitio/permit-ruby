@@ -45,6 +45,15 @@ RSpec.describe 'Permit::Internal::Connections' do
       expect { send_one }.to raise_no_reply(:lost, /longer than 1 MiB/, arrived: true)
     end
 
+    it 'lets an application end a call at once in the middle of a chunk' do
+      server.stall_in_chunk
+
+      took = seconds do
+        expect { Timeout.timeout(0.2) { send_one(seconds: 3) } }.to raise_error(Timeout::Error)
+      end
+      expect(took).to be < 2
+    end
+
     it 'does not take a reply without its end for a whole one' do
       server.cut
 

@@ -85,6 +85,11 @@ class StubServer
     end
   end
 
+  # Sends the start of a reply that stops in the middle of a chunk.
+  def stall_in_chunk
+    stall(PATIENCE, "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n64\r\nabc")
+  end
+
   # Sends these bytes one at a time.
   def drip(bytes, every:)
     answer do |socket|

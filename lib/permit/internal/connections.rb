@@ -59,12 +59,30 @@ module Permit
     class Connections
       include Quiet
 
+      # A socket that knows whether its last wait for bytes ended without any: the time was up, an
+      # exception came, or the thread was killed.
+      module Waiting
+        def wait_readable(timeout = nil)
+          @in_vain = timeout != 0 # That is a question and no wait.
+          ready = super
+          @in_vain = false if ready
+          ready
+        end
+
+        def in_vain? = @in_vain
+      end
+
       # A socket that gives only so many bytes. Net::HTTP reads a line up to its end, however long
       # it is, and any number of headers.
       module Rationed
         attr_writer :ration
 
         def read_nonblock(*, **)
+          # What ends a call in the middle of a chunk goes through an `ensure` of Net::HTTP that
+          # reads the line break behind the chunk. It gets one here, because it would wait for that
+          # too, and then raise its own error in place of the first.
+          return +"\r\n" if to_io.in_vain? # steep:ignore NoMethod
+
           read = super
           return read unless read.is_a?(String)
 
@@ -227,8 +245,9 @@ module Permit
         http.write_timeout = left
         http.read_timeout = left
         # Tools that replace Net::HTTP have no socket there.
-        socket = http.instance_variable_get(:@socket)&.instance_variable_get(:@io)
-        socket&.extend(Rationed)&.ration = MAX_HEAD
+        socket = http.instance_variable_get(:@socket)&.instance_variable_get(:@io) or return
+        socket.to_io.extend(Waiting) # With TLS, the waits happen on the socket below.
+        socket.extend(Rationed).ration = MAX_HEAD
       end
 
       # Returns the reply, and whether the connection is at the end of it.
