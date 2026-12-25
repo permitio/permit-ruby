@@ -430,7 +430,10 @@ allowed = permit.check('alice', 'read', 'document') # The PDP knows the role now
   wait for a role, assign it by itself.
 - **How long:** the seconds of `wait_for_sync` are added to the time limit of the call. For another
   wait in one place, use `permit.users.wait_for_sync(10)`. It returns a copy of the service, on which
-  a call that does not wait raises a `Permit::StateError`.
+  a call that does not wait raises a `Permit::StateError`. Without `wait_for_sync`, the container
+  waits up to 10 seconds by default, and the time limit stays the same. Keep the wait well below 60
+  seconds: by default, the container then ends the call with status 502, also if Permit made the
+  change.
 - **If the change takes longer:** with `sync_policy: :fail` the call raises a `Permit::ApiError`
   with status 424, although Permit has made the change. With `:ignore` it returns as usual. Without
   a policy, the settings of the container decide. By default that is `:ignore`.
@@ -440,7 +443,9 @@ allowed = permit.check('alice', 'read', 'document') # The PDP knows the role now
   have such PDPs, leave `facts_via_pdp` off.
 - **Which environment:** always that of the API key that the container has. The scope of the client
   does not apply.
-- **Which PDP:** only the container. The cloud PDP does not serve these calls.
+- **Which PDP:** only the container. The cloud PDP does not serve these calls. A container before
+  version 0.9.17 uses only the last value of a filter with several values, such as `user:` of
+  `role_assignments.list`, and gives no error. With such a container, make one call for each value.
 
 ### Another project or environment
 

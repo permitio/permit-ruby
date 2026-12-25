@@ -41,9 +41,12 @@ module Permit
     # @param context [Hash] what the client adds to the context of every check
     # @param facts_via_pdp [Boolean] whether the calls about users, tenants, role assignments,
     #   resource instances and relationship tuples go through the PDP. Only the PDP container
-    #   serves them.
+    #   serves them. Before its version 0.9.17, it uses only the last value of a filter with
+    #   several values, and gives no error.
     # @param wait_for_sync [Numeric, nil] the most seconds that such a call waits until the PDP has
-    #   the change. It needs `facts_via_pdp: true`.
+    #   the change. It needs `facts_via_pdp: true`. With nil, the container has its own limit, by
+    #   default 10 seconds. Keep it well below 60 seconds: by default, the container then ends the
+    #   call with status 502, also if Permit made the change.
     # @param sync_policy [Symbol, String, nil] what happens if the PDP does not have the change by
     #   then: `:ignore` answers as if it had, and `:fail` raises. It needs `wait_for_sync`.
     # @param ca_file [String, nil] the path of a PEM file with certificates to trust, besides those
