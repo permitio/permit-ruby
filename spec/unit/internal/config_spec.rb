@@ -17,7 +17,8 @@ RSpec.describe 'Permit::Internal::Config' do
     internal('Config').make(env: env, **settings, api_key: 'a-key', **changes)
   end
 
-  def refuse(text) = raise_error(ArgumentError, text)
+  # Without a cause, because Ruby prints that too, and its text can quote the setting.
+  def refuse(text) = raise_error(ArgumentError, text) { |error| expect(error.cause).to be_nil }
 
   it 'has a default for everything but the key' do
     expect(config).to have_attributes(
