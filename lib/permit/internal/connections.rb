@@ -138,7 +138,8 @@ module Permit
       # Whether a host is a name or an address of this machine itself.
       def self.loopback?(host)
         name = host.downcase.delete_suffix('.')
-        name == 'localhost' || name.end_with?('.localhost') || IPAddr.new(name).loopback?
+        # On Ruby 3.3, only `native` knows the form ::ffff:127.0.0.1.
+        name == 'localhost' || name.end_with?('.localhost') || IPAddr.new(name).native.loopback?
       rescue IPAddr::Error
         false
       end
