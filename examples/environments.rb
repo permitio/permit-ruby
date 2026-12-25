@@ -13,15 +13,17 @@ project = ARGV.fetch(0, 'shop')
 source = ARGV.fetch(1, 'dev')
 target = { key: ARGV.fetch(2, 'example-copy'), name: 'Example copy' }
 
-# A copy can take longer than the time limit of a call, so start it and ask for its result. It fails
-# if the new environment exists already.
+# A copy can take longer than the time limit of a call, so start it and ask for its result, for five
+# minutes here. It fails if the new environment exists already.
 copy = permit.environments.start_copy(project, source,
                                       target_environment: { new_environment: target }, wait: 10)
-while copy.status == Permit::Models::TaskStatus::PROCESSING
+10.times do
+  break unless copy.status == Permit::Models::TaskStatus::PROCESSING
+
   copy = permit.environments.get_copy_result(project, source, copy.task_id, wait: 30)
 end
 unless copy.status == Permit::Models::TaskStatus::SUCCESS
-  abort "The copy failed: #{copy.error&.message}"
+  abort "The copy has the status #{copy.status}. #{copy.error&.message}"
 end
 
 begin
