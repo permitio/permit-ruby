@@ -8,8 +8,8 @@ module Permit
   # limit, and can raise a {Permit::Error}. If the list changes during a loop, the loop can miss an
   # item or give it twice.
   #
-  # Ask `any?` or `none?` whether there are items, which reads one page. This object is true in an
-  # `if`, also without items, and `present?` of Rails is true for it.
+  # Ask {#empty?} whether there are items. `present?` and `blank?` of Rails ask that too. This
+  # object is true in an `if`, also without items.
   class Pages
     include Enumerable
 
@@ -17,6 +17,8 @@ module Permit
     def initialize(first, &load)
       @first = first
       @load = load
+      # The first page after `empty?`, until a loop takes it.
+      @kept = []
       freeze
     end
 
@@ -29,9 +31,10 @@ module Permit
       return enum_for(:each) unless block
 
       number = @first
+      page = @kept.shift || @load.call(number)
       last = nil #: Array[untyped]?
       repeated = false
-      until (items = @load.call(number).items).empty?
+      until (items = page.items).empty?
         # New items can move a page back, so one page can come twice. If it comes a third time, the
         # server ignores the number of the page.
         if items != last
@@ -44,8 +47,20 @@ module Permit
           repeated = true
         end
         number += 1
+        page = @load.call(number)
       end
       self
+    end
+
+    # Whether there are no items. It reads the first page, and the next loop starts with that page
+    # and does not read it again.
+    #
+    # @return [Boolean]
+    # @raise [Permit::Error] if the page cannot be read
+    def empty?
+      page = @kept.first || @load.call(@first)
+      @kept.replace([page])
+      page.empty?
     end
 
     # @return [String] the number of the first page, without the items

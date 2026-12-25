@@ -4,9 +4,11 @@ module Permit
 
     @first: Integer
     @load: ^(Integer number) -> Page[T]
+    @kept: Array[Page[T]]
 
     def initialize: (Integer first) { (Integer number) -> Page[T] } -> void
     def each: () { (T item) -> void } -> self
             | () -> Enumerator[T, untyped]
+    def empty?: () -> bool
   end
 end

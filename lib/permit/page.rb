@@ -3,8 +3,8 @@
 module Permit
   # One page of a list. It is `Enumerable` over its items.
   #
-  # Ask `any?` or `none?` whether it has items. A page is an object, so it is true in an `if`, also
-  # without items, and `present?` of Rails is true for it.
+  # Ask {#empty?} whether it has items. `present?` and `blank?` of Rails ask that too. A page is an
+  # object, so it is true in an `if`, also without items.
   class Page
     include Enumerable
 
@@ -42,6 +42,9 @@ module Permit
       @items.each(&block)
       self
     end
+
+    # @return [Boolean] whether the page has no items
+    def empty? = @items.empty?
 
     # @return [String] the number of the page and how many items it has, without the items
     def inspect = "#<Permit::Page page=#{@page} items=#{@items.size}>"

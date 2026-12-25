@@ -20,6 +20,12 @@ RSpec.describe Permit::Page do
     expect(page.each { |item| item }).to equal(page)
   end
 
+  it 'is empty without items, which is what `blank?` of Rails asks' do
+    blank = ->(object) { object.respond_to?(:empty?) ? object.empty? : !object }
+
+    expect([page, described_class.new(items: [])].map(&blank)).to eq([false, true])
+  end
+
   it 'cannot change, and leaves the Array of the caller alone' do
     items = ['a']
     page = described_class.new(items: items)

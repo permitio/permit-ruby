@@ -43,6 +43,40 @@ RSpec.describe Permit::Pages do
     expect(list.each { |item| item }).to equal(list)
   end
 
+  describe '#empty?' do
+    it 'reads the first page, which is what `blank?` of Rails asks' do
+      blank = ->(object) { object.respond_to?(:empty?) ? object.empty? : !object }
+
+      expect([pages(%w[a b], %w[c]), pages].map(&blank)).to eq([false, true])
+      expect(asked).to eq([1, 1])
+    end
+
+    it 'gives that page to the next loop, which does not read it again' do
+      list = pages(%w[], %w[a b], %w[c], first: 2)
+
+      expect([list.empty?, list.empty?]).to eq([false, false])
+      expect(list.to_a).to eq(%w[a b c])
+      expect(asked).to eq([2, 3, 4])
+    end
+
+    it 'gives it to one loop only, so that the one after it sees a list that changed' do
+      list = pages(%w[a])
+      list.empty?
+      2.times { list.to_a }
+
+      expect(asked).to eq([1, 2, 1, 2])
+    end
+
+    it 'raises the error of the page, and keeps nothing then' do
+      replies = [-> { raise Permit::ConnectionError, 'lost' },
+                 -> { Permit::Page.new(items: %w[a]) }, -> { Permit::Page.new(items: []) }]
+      list = described_class.new(1) { replies.shift.call }
+
+      expect { list.empty? }.to raise_error(Permit::ConnectionError, 'lost')
+      expect(list.to_a).to eq(%w[a])
+    end
+  end
+
   it 'skips a page that comes twice, because new items moved it back' do
     expect(pages(%w[a b], %w[a b], %w[c d]).to_a).to eq(%w[a b c d])
   end

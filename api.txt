@@ -1637,6 +1637,7 @@ class Permit::Page
   include Enumerable
   def self.new(items:, page: 1, total_count: nil, page_count: nil)
   def each(&block)
+  def empty?
   def inspect
   def items
   def page
@@ -1647,6 +1648,7 @@ class Permit::Page
 class Permit::Pages
   include Enumerable
   def each(&block)
+  def empty?
   def inspect
   def to_s
 
