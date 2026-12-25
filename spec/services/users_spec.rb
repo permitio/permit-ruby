@@ -45,10 +45,39 @@ RSpec.describe Permit::Services::Users do
     end
   end
 
-  it 'does not repeat an assignment of the membership role' do
-    server.reply(503)
+  describe '#assign_role' do
+    it 'refuses a nil tenant instead of assigning the role without one' do
+      expect { permit.users.assign_role('jane', role: 'editor', tenant: nil) }
+        .to raise_error(ArgumentError, 'UserRoleCreate.tenant is nil. Leave it out.')
+      expect(server.requests).to be_empty
+    end
 
-    expect { permit.users.assign_role('jane', role: '__role_tenant_association', tenant: 'acme') }
-      .to raise_error(Permit::ServerError)
+    it 'is sent again after a failure, because the API accepts the same assignment twice' do
+      server.reply(503)
+      server.reply(200, reply_for('users.assignRole/all'))
+
+      client(max_backoff: 0).users.assign_role('jane', role: 'editor', tenant: 'acme')
+      expect(asked).to eq(['POST /v2/facts/default/dev/users/jane/roles'] * 2)
+    end
+
+    it 'does not repeat an assignment of the membership role' do
+      server.reply(503)
+
+      expect { permit.users.assign_role('jane', role: '__role_tenant_association', tenant: 'acme') }
+        .to raise_error(Permit::ServerError)
+      expect(server.requests.size).to eq(1)
+    end
+  end
+
+  describe '#wait_for_sync' do
+    it 'waits for one change, and leaves the service as it is' do
+      2.times { server.reply(201, jane) }
+      users = client(facts_via_pdp: true).users
+      users.wait_for_sync(1.5, policy: :fail).create(key: 'jane')
+      users.create(key: 'jane')
+
+      waits = server.requests.map { |one| one.headers.slice('x-wait-timeout', 'x-timeout-policy') }
+      expect(waits).to eq([{ 'x-wait-timeout' => '1.5', 'x-timeout-policy' => 'fail' }, {}])
+    end
   end
 end
