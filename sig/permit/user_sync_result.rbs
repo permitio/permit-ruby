@@ -1,0 +1,10 @@
+module Permit
+  class UserSyncResult < Data
+    attr_reader user: Models::UserRead
+    attr_reader created: bool
+
+    def self.new: (user: Models::UserRead, created: bool) -> UserSyncResult
+    def created?: () -> bool
+    def pretty_print: (untyped printer) -> void
+  end
+end

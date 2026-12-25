@@ -13,9 +13,10 @@ else
 end
 exit if resolution == 'highest'
 
+floors = %w[>= ~> =]
 spec.runtime_dependencies.each do |dependency|
   minimum = dependency.requirement.requirements.filter_map do |operator, version|
-    version if %w[>= ~> =].include?(operator)
+    version if floors.include?(operator)
   end.max
   abort "Missing runtime floor for #{dependency.name}" unless minimum
 

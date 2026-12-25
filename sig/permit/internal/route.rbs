@@ -1,0 +1,36 @@
+module Permit
+  module Internal
+    class Route < Data
+      type server = :api | :pdp
+      type resend = :if_failed | :if_refused | :if_failed_or_conflict | :never
+
+      attr_reader operation: String
+      attr_reader http_method: String
+      attr_reader path: String
+      attr_reader server: server
+      attr_reader resend: resend
+      attr_reader except: Hash[String, [String, resend]]
+      attr_reader container: String?
+      attr_reader container_only: bool
+      attr_reader waits: bool
+      attr_reader max_per_page: Integer?
+      attr_reader filters: Hash[Symbol, Param]
+
+      def self.new: (**untyped members) -> Route
+      def self.of: (
+        String operation,
+        String http_method,
+        String path,
+        resend: resend,
+        ?server: server,
+        ?except: Hash[String, [String, resend]],
+        ?container: String?,
+        ?container_only: bool,
+        ?waits: bool,
+        ?max_per_page: Integer?,
+        ?filters: Hash[Symbol, Param]
+      ) -> Route
+      def with: (**untyped changes) -> Route
+    end
+  end
+end

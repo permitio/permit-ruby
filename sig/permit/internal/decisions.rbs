@@ -1,0 +1,130 @@
+module Permit
+  module Internal
+    class Decisions < Service
+      type object = Hash[String, json]
+
+      VISIBLE: Regexp
+      OBJECT: Types::Map[json]
+      ALLOWED: Types::Nested[bool]
+
+      class Verdicts[T]
+        @list: Types::Nested[Array[T]]
+        @count: Integer
+
+        def initialize: (String field, _Loader[T] item, Integer count) -> void
+        def load: (json json, String at) -> Array[T]
+
+        private
+
+        def problem: (Integer found) -> String
+      end
+
+      class BulkVerdicts < Verdicts[bool]
+        def initialize: (Integer count) -> void
+
+        private
+
+        def problem: (Integer found) -> String
+      end
+
+      module AllowedTenant
+        TENANT: Types::Nested[Models::TenantDetails]
+
+        def self.load: (json json, String at) -> Models::TenantDetails?
+      end
+
+      module AuthorizedUsers
+        def self.load: (json json, String at) -> Models::AuthorizedUsers
+      end
+
+      class ResultPage[T]
+        @results: Types::Nested[Array[T]]
+        @tokens: Array[String]
+
+        def initialize: (_Loader[T] item, Array[String] tokens) -> void
+        def load: (json json, String at) -> [Array[T], String?]
+
+        private
+
+        def next_token: (json page, String at) -> String?
+      end
+
+      @api: Caller
+      @tenant: String?
+      @context: object
+
+      def initialize: (Caller pdp, Config config) -> void
+      def check: (untyped user, untyped action, untyped resource, untyped context) -> bool
+      def bulk_check: (untyped checks) -> Array[bool]
+      def filter_objects: [T] (
+        untyped user,
+        untyped action,
+        Array[T] objects,
+        untyped context
+      ) { (T object) -> untyped } -> Array[T]
+      def check_in_all_tenants: (
+        untyped user,
+        untyped action,
+        untyped resource,
+        untyped context
+      ) -> Array[Models::TenantDetails]
+      def check_url: (
+        untyped user,
+        untyped http_method,
+        untyped url,
+        untyped tenant,
+        untyped context
+      ) -> bool
+      def user_tenants: (untyped user, untyped context) -> Array[Models::TenantDetails]
+      def user_permissions: (
+        untyped user,
+        Hash[Symbol, untyped] filters,
+        untyped context
+      ) -> Hash[String, Models::ObjectPermissions]
+      def authorized_users: (
+        untyped action,
+        untyped resource,
+        untyped context
+      ) -> Models::AuthorizedUsers
+      def local_role_assignments: (
+        untyped number,
+        untyped size,
+        Hash[Symbol, untyped] filters
+      ) -> Page[Models::LocalRoleAssignment]
+      def all_local_role_assignments: (
+        untyped number,
+        untyped size,
+        Hash[Symbol, untyped] filters
+      ) -> Pages[Models::LocalRoleAssignment]
+      def evaluation: (AuthZenEvaluation evaluation) -> AuthZenDecision
+      def evaluations: (untyped evaluations) -> Array[AuthZenDecision]
+      def search: [T] (
+        Route route,
+        _Loader[T] item,
+        Hash[String, object] body,
+        untyped context
+      ) -> Array[T]
+      def text: (untyped value, String name) -> String
+
+      private
+
+      def object: (untyped context) -> object
+      def user_json: (untyped user) -> object
+      def bulk: (Array[object] bodies) -> Array[bool]
+      def some: [T] (
+        Route route,
+        _Loader[Array[T]] type,
+        Array[object] questions,
+        json body
+      ) -> Array[T]
+      def question: (User user, String action, object resource, object context) -> object
+      def evaluation_json: (AuthZenEvaluation evaluation) -> object
+      def tenant_of: (Resource resource) -> String
+      def placed: (Resource resource) -> object
+      def tidy: (object json) -> object
+      def with_context: (object body, object context) -> object
+      def merge: (object ours, object own) -> object
+      def tenant_header: (String tenant) -> Hash[String, String]
+    end
+  end
+end

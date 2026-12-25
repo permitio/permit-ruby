@@ -1,0 +1,75 @@
+module Permit
+  # The class that includes it is a {Client}, which has the core.
+  module Checks
+    type user = String | Symbol | User | Hash[String | Symbol, untyped]
+    type resource = String | Symbol | Resource | Hash[String | Symbol, untyped]
+    type context = Hash[String | Symbol, untyped]
+
+    @core: Internal::Core
+
+    def check: (
+      user user,
+      String | Symbol action,
+      resource resource,
+      ?context: context
+    ) -> bool
+    def bulk_check: (
+      Array[CheckRequest | Hash[String | Symbol, untyped]] checks
+    ) -> Array[bool]
+    def filter_objects: [T] (
+      user user,
+      String | Symbol action,
+      Array[T] objects,
+      ?context: context
+    ) ?{ (T object) -> resource } -> Array[T]
+    def check_in_all_tenants: (
+      user user,
+      String | Symbol action,
+      resource resource,
+      ?context: context
+    ) -> Array[Models::TenantDetails]
+    def check_url: (
+      user user,
+      String | Symbol http_method,
+      String | Symbol url,
+      tenant: String | Symbol,
+      ?context: context
+    ) -> bool
+    def get_user_tenants: (user user, ?context: context) -> Array[Models::TenantDetails]
+    def get_user_permissions: (
+      user user,
+      ?tenants: Array[String | Symbol] | Internal::Unset,
+      ?resources: Array[String | Symbol] | Internal::Unset,
+      ?resource_types: Array[String | Symbol] | Internal::Unset,
+      ?context: context
+    ) -> Hash[String, Models::ObjectPermissions]
+    def get_authorized_users: (
+      String | Symbol action,
+      resource resource,
+      ?context: context
+    ) -> Models::AuthorizedUsers
+    def get_local_role_assignments: (
+      ?user: String | Symbol | Internal::Unset,
+      ?role: String | Symbol | Internal::Unset,
+      ?tenant: String | Symbol | Internal::Unset,
+      ?resource: String | Symbol | Internal::Unset,
+      ?resource_instance: String | Symbol | Internal::Unset,
+      ?page: Integer,
+      ?per_page: Integer?
+    ) -> Page[Models::LocalRoleAssignment]
+    def get_all_local_role_assignments: (
+      ?user: String | Symbol | Internal::Unset,
+      ?role: String | Symbol | Internal::Unset,
+      ?tenant: String | Symbol | Internal::Unset,
+      ?resource: String | Symbol | Internal::Unset,
+      ?resource_instance: String | Symbol | Internal::Unset,
+      ?page: Integer,
+      ?per_page: Integer?
+    ) -> Pages[Models::LocalRoleAssignment]
+    def get_scope: () -> Scope
+
+    private
+
+    def decisions: () -> Internal::Decisions
+  end
+end

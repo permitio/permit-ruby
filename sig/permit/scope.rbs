@@ -1,0 +1,10 @@
+module Permit
+  class Scope < Data
+    attr_reader project: String?
+    attr_reader environment: String?
+
+    def self.new: (project: String?, environment: String?) -> Scope
+    def self.load: (json json, String at) -> Scope
+    private def self.key: (json value, String at) -> String
+  end
+end

@@ -1,0 +1,56 @@
+module Permit
+  module Services
+    class Users < Internal::Service
+      include Internal::WaitsForSync
+
+      def assign_role: (
+        String | Symbol user,
+        ?Models::UserRoleCreate | Internal::hash | Internal::Unset role,
+        **untyped fields
+      ) -> Models::RoleAssignmentRead
+      def bulk_create: (Array[Models::UserCreate | Internal::hash] users) -> nil
+      def bulk_delete: (Array[String | Symbol] users) -> nil
+      def bulk_replace: (Array[Models::UserCreate | Internal::hash] users) -> nil
+      def create: (
+        ?Models::UserCreate | Internal::hash | Internal::Unset user,
+        **untyped fields
+      ) -> Models::UserRead
+      def delete: (String | Symbol user) -> nil
+      def get: (String | Symbol user) -> Models::UserRead
+      def list: (
+        ?include_resource_instance_roles: bool,
+        ?role: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Internal::Unset,
+        ?search_operator: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::UserRead]
+      def all: (
+        ?include_resource_instance_roles: bool,
+        ?role: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Internal::Unset,
+        ?search_operator: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::UserRead]
+      def sync: (
+        ?Models::UserCreate | Internal::hash | Internal::Unset user,
+        **untyped fields
+      ) -> UserSyncResult
+      def unassign_role: (
+        String | Symbol user,
+        ?Models::UserRoleRemove | Internal::hash | Internal::Unset role,
+        **untyped fields
+      ) -> nil
+      def update: (
+        String | Symbol user,
+        ?Models::UserUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::UserRead
+      def get_assigned_roles: (
+        String | Symbol user,
+        ?tenant: String | Symbol | Internal::Unset
+      ) -> Pages[Models::RoleAssignmentRead]
+    end
+  end
+end

@@ -1,0 +1,61 @@
+module Permit
+  module Services
+    class RoleAssignments < Internal::Service
+      include Internal::WaitsForSync
+
+      def assign: (
+        ?Models::RoleAssignmentCreate | Internal::hash | Internal::Unset assignment,
+        **untyped fields
+      ) -> Models::RoleAssignmentRead
+      def bulk_assign: (
+        Array[Models::RoleAssignmentCreate | Internal::hash] assignments,
+        ?missing_users: String | Symbol
+      ) -> Models::BulkRoleAssignmentReport
+      def bulk_unassign: (
+        Array[Models::RoleAssignmentRemove | Internal::hash] assignments
+      ) -> Models::BulkRoleUnassignmentReport
+      def list: (
+        ?include_total_count: bool,
+        ?resource: String | Symbol | Internal::Unset,
+        ?resource_instance: String | Symbol | Internal::Unset,
+        ?role: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?tenant: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?user: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::RoleAssignmentRead]
+      def all: (
+        ?include_total_count: bool,
+        ?resource: String | Symbol | Internal::Unset,
+        ?resource_instance: String | Symbol | Internal::Unset,
+        ?role: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?tenant: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?user: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::RoleAssignmentRead]
+      def list_detailed: (
+        ?resource: String | Symbol | Internal::Unset,
+        ?resource_instance: String | Symbol | Internal::Unset,
+        ?role: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?tenant: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?user: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::RoleAssignmentDetailedRead]
+      def all_detailed: (
+        ?resource: String | Symbol | Internal::Unset,
+        ?resource_instance: String | Symbol | Internal::Unset,
+        ?role: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?tenant: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?user: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::RoleAssignmentDetailedRead]
+      def unassign: (
+        ?Models::RoleAssignmentRemove | Internal::hash | Internal::Unset assignment,
+        **untyped fields
+      ) -> nil
+    end
+  end
+end

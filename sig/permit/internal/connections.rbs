@@ -1,0 +1,132 @@
+module Permit
+  module Internal
+    class Request < Data
+      include Quiet
+
+      attr_reader http_method: String
+      attr_reader target: String
+      attr_reader headers: Hash[String, String]
+      attr_reader body: String?
+
+      def self.new: (
+        http_method: String,
+        target: String,
+        headers: Hash[String, String],
+        body: String?
+      ) -> Request
+    end
+
+    class Reply < Data
+      include Quiet
+
+      attr_reader status: Integer
+      attr_reader headers: Hash[String, String]
+      attr_reader body: String
+
+      def self.new: (status: Integer, headers: Hash[String, String], body: String) -> Reply
+    end
+
+    class Idle < Data
+      include Quiet
+
+      attr_reader connection: ^() -> Net::HTTP
+      attr_reader since: Float
+
+      def self.new: (connection: ^() -> Net::HTTP, since: Float) -> Idle
+      def http: () -> Net::HTTP
+    end
+
+    class NoReply < StandardError
+      type reason =
+        :lost | :timeout | :too_large | :closed | :proxy_password | :proxy_setting
+
+      attr_reader reason: reason
+      attr_reader arrived: bool
+      attr_reader reply: Reply?
+
+      def initialize: (reason reason, ?String text, arrived: bool, ?reply: Reply?) -> void
+    end
+
+    class Connections
+      include Quiet
+
+      type environment = Hash[String, String] | RBS::Unnamed::ENVClass
+
+      module Waiting : IO
+        @in_vain: bool?
+
+        def wait_readable: (?Numeric? timeout) -> boolish
+        # Is nil before the first wait.
+        def in_vain?: () -> bool?
+      end
+
+      module Rationed : IO
+        @ration: Integer
+
+        attr_writer ration: Integer
+        attr_reader ended: bool?
+
+        def read_nonblock: (*untyped, **untyped) -> untyped
+      end
+
+      module Limited : Net::HTTP
+        private
+
+        def on_connect: () -> void
+      end
+
+      class Late < Net::OpenTimeout
+      end
+
+      MAX_IDLE: Integer
+      MAX_BODY: Integer
+      MAX_HEAD: Integer
+      MAX_BETWEEN: Integer
+      MAX_ERROR_BODY: Integer
+      METHODS: Hash[String, singleton(Net::HTTPRequest)]
+      METHODS_WITH_BODY: Array[String]
+      LOST: Array[singleton(StandardError)]
+
+      @url: URI::Generic
+      @host: String
+      @store: OpenSSL::X509::Store?
+      @env: ^() -> environment
+      @mutex: Mutex
+      @idle: Array[Idle]
+      @pid: Integer
+      @closed: bool
+
+      def self.loopback?: (String host) -> bool
+      def self.socket: (Net::HTTP http) -> Rationed?
+
+      def initialize: (URI::Generic url, ?store: OpenSSL::X509::Store?, ?env: environment) -> void
+      def exchange: (Request request, Deadline deadline) -> Reply
+      def close: () -> void
+
+      private
+
+      def within: [T] (Deadline deadline) { (Float left) -> T } -> T
+      def take_out: () -> void
+      def connect: () -> Net::HTTP
+      def proxy: () -> [String, Integer?, String?, String?]?
+      def started: (Net::HTTP http, Deadline deadline) -> Net::HTTP
+      def limit: (Net::HTTP http, Deadline deadline, ?Integer ration) -> void
+      def receive: (
+        Net::HTTP http,
+        Net::HTTPRequest message,
+        Deadline deadline
+      ) -> [Reply, bool]
+      def message: (Request request) -> Net::HTTPRequest
+      def cut?: (Net::HTTPResponse head, String body) -> bool
+      def reply: (Net::HTTPResponse head, String body) -> Reply
+      def failure: (StandardError error, bool sent, Deadline deadline) -> NoReply
+      def late: (bool sent) -> NoReply
+      def checkout: () -> Net::HTTP?
+      def take: () -> Idle?
+      def checkin: (Net::HTTP http) -> void
+      def forget_after_fork: () -> void
+      def discard: (Net::HTTP? http) -> void
+      def quiet?: (Net::HTTP http) -> bool
+    end
+  end
+end

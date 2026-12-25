@@ -1,0 +1,36 @@
+module Permit
+  module Services
+    class UserInvites < Internal::Service
+      def approve: (
+        String | Symbol invite,
+        ?Models::UserInviteApprove | Internal::hash | Internal::Unset approval,
+        **untyped fields
+      ) -> Models::UserRead
+      def create: (
+        ?Models::UserInviteCreate | Internal::hash | Internal::Unset invite,
+        **untyped fields
+      ) -> Models::UserInviteRead
+      def delete: (String | Symbol invite) -> nil
+      def get: (String | Symbol invite) -> Models::UserInviteRead
+      def list: (
+        ?role: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::UserInviteRead]
+      def all: (
+        ?role: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::UserInviteRead]
+      def update: (
+        String | Symbol invite,
+        ?Models::UserInviteUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::UserInviteRead
+    end
+  end
+end

@@ -1,3 +1,8 @@
+plugins:
+  - rubocop-performance
+  - rubocop-rake
+  - rubocop-rspec
+
 AllCops:
   TargetRubyVersion: 3.3
   NewCops: enable
@@ -6,23 +11,68 @@ AllCops:
     - 'vendor/**/*'
     - 'node_modules/**/*'
 
+# `#:` gives Steep the type of an empty Hash or Array.
+Layout/LeadingCommentSpace:
+  AllowRBSInlineAnnotation: true
+
 Layout/LineLength:
   Max: 100
-
-# RSpec groups describe a suite of cases, not executable production blocks.
-Metrics/BlockLength:
   Exclude:
-    - 'spec/**/*'
+    - 'lib/permit/generated/routes.rb' # Some paths are longer.
 
-# Gem name and the public Permit#check and Permit.new signatures are part of the SDK API.
+# A generated initializer that only calls super names the required fields of a model.
+Lint/UselessMethodDefinition:
+  Exclude:
+    - 'lib/permit/generated/**/*'
+
+# Sending a request and reading its reply is easier to follow in one piece than in many.
+Metrics/AbcSize:
+  Max: 25
+Metrics/ClassLength:
+  Max: 200
+Metrics/CyclomaticComplexity:
+  Max: 10
+Metrics/MethodLength:
+  Max: 20
+Metrics/PerceivedComplexity:
+  Max: 10
+
+Metrics/ModuleLength:
+  Exclude:
+    - 'lib/permit/generated/**/*'
+
+Metrics/ParameterLists:
+  Max: 5
+  CountKeywordArgs: false
+
+# Names come from the registry in api-specs/, such as get_scope.
+Naming/AccessorMethodName:
+  Enabled: false
+
+# The name of the gem.
 Naming/FileName:
   Exclude:
     - 'lib/permit-sdk.rb'
-Naming/PredicateMethod:
-  AllowedMethods: ['check']
-Style/OptionalBooleanParameter:
+
+# A field has the name that the API gives it, such as is_role.
+Naming/PredicatePrefix:
   Exclude:
-    - 'lib/permit.rb'
-Metrics/ParameterLists:
-  CountKeywordArgs: false
-  MaxOptionalParameters: 4
+    - 'lib/permit/generated/**/*'
+
+# These specs are about files of the repository, not about one class.
+RSpec/DescribeClass:
+  Exclude:
+    - 'spec/*_spec.rb'
+
+RSpec/ExampleLength:
+  Max: 15
+  CountAsOne: ['array', 'hash', 'heredoc']
+
+# One behaviour can show in the error and in the requests that the server got.
+RSpec/MultipleExpectations:
+  Max: 4
+
+# The folders of the specs leave out the name of the module Permit.
+RSpec/SpecFilePathFormat:
+  CustomTransform:
+    Permit: ''

@@ -1,0 +1,58 @@
+module Permit
+  module Services
+    class RelationshipTuples < Internal::Service
+      include Internal::WaitsForSync
+
+      def bulk_create: (Array[Models::RelationshipTupleCreate | Internal::hash] tuples) -> nil
+      def bulk_delete: (Array[Models::RelationshipTupleDelete | Internal::hash] tuples) -> nil
+      def create: (
+        ?Models::RelationshipTupleCreate | Internal::hash | Internal::Unset tuple,
+        **untyped fields
+      ) -> Models::RelationshipTupleRead
+      def delete: (
+        ?Models::RelationshipTupleDelete | Internal::hash | Internal::Unset tuple,
+        **untyped fields
+      ) -> nil
+      def list: (
+        ?object: String | Symbol | Internal::Unset,
+        ?object_type: String | Symbol | Internal::Unset,
+        ?relation: String | Symbol | Internal::Unset,
+        ?subject: String | Symbol | Internal::Unset,
+        ?subject_type: String | Symbol | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::RelationshipTupleRead]
+      def all: (
+        ?object: String | Symbol | Internal::Unset,
+        ?object_type: String | Symbol | Internal::Unset,
+        ?relation: String | Symbol | Internal::Unset,
+        ?subject: String | Symbol | Internal::Unset,
+        ?subject_type: String | Symbol | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::RelationshipTupleRead]
+      def list_detailed: (
+        ?object: String | Symbol | Internal::Unset,
+        ?object_type: String | Symbol | Internal::Unset,
+        ?relation: String | Symbol | Internal::Unset,
+        ?subject: String | Symbol | Internal::Unset,
+        ?subject_type: String | Symbol | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::RelationshipTupleDetailedRead]
+      def all_detailed: (
+        ?object: String | Symbol | Internal::Unset,
+        ?object_type: String | Symbol | Internal::Unset,
+        ?relation: String | Symbol | Internal::Unset,
+        ?subject: String | Symbol | Internal::Unset,
+        ?subject_type: String | Symbol | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::RelationshipTupleDetailedRead]
+    end
+  end
+end

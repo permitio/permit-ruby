@@ -1,0 +1,33 @@
+module Permit
+  module Services
+    class ConditionSets < Internal::Service
+      def ancestors: (String | Symbol condition_set) -> Array[Models::ConditionSetRead]
+      def create: (
+        ?Models::ConditionSetCreate | Internal::hash | Internal::Unset condition_set,
+        **untyped fields
+      ) -> Models::ConditionSetRead
+      def delete: (String | Symbol condition_set) -> nil
+      def descendants: (String | Symbol condition_set) -> Array[Models::ConditionSetRead]
+      def get: (String | Symbol condition_set) -> Models::ConditionSetRead
+      def list: (
+        ?include_total_count: bool,
+        ?search: String | Symbol | Internal::Unset,
+        ?type: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::ConditionSetRead]
+      def all: (
+        ?include_total_count: bool,
+        ?search: String | Symbol | Internal::Unset,
+        ?type: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::ConditionSetRead]
+      def update: (
+        String | Symbol condition_set,
+        ?Models::ConditionSetUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::ConditionSetRead
+    end
+  end
+end

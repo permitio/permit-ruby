@@ -1,0 +1,35 @@
+module Permit
+  module Internal
+    class ScopeSource
+      include Quiet
+
+      class Lookup
+        attr_accessor done: bool?
+        attr_accessor error: (ApiError | UnexpectedResponseError)?
+        attr_accessor retry_in: (Integer | Float)?
+      end
+
+      SHARED: Array[singleton(ApiError) | singleton(UnexpectedResponseError)]
+
+      @found: Scope?
+      @mutex: Mutex
+      @changed: ConditionVariable
+      @running: Lookup?
+      @pid: Integer
+
+      def initialize: (?Scope? fixed) -> void
+      def get: (Deadline deadline, Gate gate) { () -> Scope } -> Scope?
+      def wake: () -> void
+
+      private
+
+      def join: (Lookup lookup) -> Lookup?
+      def run: (Lookup lookup, Deadline deadline) { () -> Scope } -> Scope
+      def again?: (Lookup lookup, Deadline deadline) -> bool
+      def copy: (ApiError | UnexpectedResponseError error) -> (ApiError | UnexpectedResponseError)
+      def finish: (Lookup lookup) -> void
+      def wait: (Lookup lookup, Deadline deadline, Gate gate) -> bool?
+      def forget_after_fork: () -> void
+    end
+  end
+end

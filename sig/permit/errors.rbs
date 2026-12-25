@@ -1,0 +1,81 @@
+module Permit
+  class Error < StandardError
+    attr_reader operation: String?
+
+    def initialize: (?String? message, ?operation: String?) -> void
+  end
+
+  class ApiError < Error
+    attr_reader status: Integer?
+    attr_reader code: String?
+    attr_reader detail: String?
+    attr_reader request_id: String?
+    attr_reader additional_info: json
+
+    def initialize: (
+      ?String? message,
+      ?operation: String?,
+      ?status: Integer?,
+      ?code: String?,
+      ?detail: String?,
+      ?request_id: String?,
+      ?additional_info: json
+    ) -> void
+  end
+
+  class UnauthorizedError < ApiError
+  end
+
+  class ForbiddenError < ApiError
+  end
+
+  class NotFoundError < ApiError
+  end
+
+  class ConflictError < ApiError
+  end
+
+  class FieldError < Data
+    attr_reader location: String
+    attr_reader message: String
+    attr_reader type: String?
+
+    def self.new: (location: String, message: String, type: String?) -> FieldError
+  end
+
+  class ValidationError < ApiError
+    attr_reader errors: Array[FieldError]
+
+    def initialize: (?String? message, ?errors: Array[FieldError], **untyped rest) -> void
+  end
+
+  class RateLimitedError < ApiError
+    attr_reader retry_after: Integer?
+
+    def initialize: (?String? message, ?retry_after: Integer?, **untyped rest) -> void
+  end
+
+  class ServerError < ApiError
+  end
+
+  class ConnectionError < Error
+  end
+
+  class TimeoutError < ConnectionError
+  end
+
+  class UnexpectedResponseError < Error
+    attr_reader status: Integer?
+    attr_reader request_id: String?
+
+    def initialize: (
+      ?String? message,
+      ?operation: String?,
+      ?status: Integer?,
+      ?request_id: String?
+    ) -> void
+  end
+
+  class StateError < StandardError
+  end
+end

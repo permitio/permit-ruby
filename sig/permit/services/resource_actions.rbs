@@ -1,0 +1,31 @@
+module Permit
+  module Services
+    class ResourceActions < Internal::Service
+      def create: (
+        String | Symbol resource,
+        ?Models::ResourceActionCreate | Internal::hash | Internal::Unset action,
+        **untyped fields
+      ) -> Models::ResourceActionRead
+      def delete: (String | Symbol resource, String | Symbol action) -> nil
+      def get: (String | Symbol resource, String | Symbol action) -> Models::ResourceActionRead
+      def list: (
+        String | Symbol resource,
+        ?attributes: Internal::hash | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::ResourceActionRead]
+      def all: (
+        String | Symbol resource,
+        ?attributes: Internal::hash | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::ResourceActionRead]
+      def update: (
+        String | Symbol resource,
+        String | Symbol action,
+        ?Models::ResourceActionUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::ResourceActionRead
+    end
+  end
+end

@@ -1,0 +1,16 @@
+module Permit
+  class AuthZenEvaluation < Model
+    FIELDS: Model::fields
+
+    def initialize: (
+      subject: Services::AuthZen::subject,
+      action: String | Symbol,
+      resource: Services::AuthZen::resource,
+      ?context: Hash[String | Symbol, untyped] | Internal::Unset
+    ) -> void
+    def subject: () -> AuthZenSubject
+    def action: () -> String
+    def resource: () -> AuthZenResource
+    def context: () -> Hash[String, json]
+  end
+end

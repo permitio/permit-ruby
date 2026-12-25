@@ -1,0 +1,13 @@
+module Permit
+  class AuthZenDecision < Model
+    FIELDS: Model::fields
+
+    def initialize: (
+      decision: bool,
+      ?context: Hash[String | Symbol, untyped] | Internal::Unset
+    ) -> void
+    def allowed?: () -> bool
+    def decision: () -> bool
+    def context: () -> Hash[String, json]
+  end
+end

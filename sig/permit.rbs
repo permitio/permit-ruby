@@ -1,0 +1,4 @@
+module Permit
+  module Internal
+  end
+end

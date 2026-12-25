@@ -1,0 +1,38 @@
+module Permit
+  module Internal
+    class ErrorBody < Data
+      include Quiet
+
+      attr_reader id: String?
+      attr_reader title: String?
+      attr_reader code: String?
+      attr_reader message: String?
+      attr_reader fields: Array[FieldError]
+      attr_reader info: json
+
+      def self.new: (
+        ?id: String?,
+        ?title: String?,
+        ?code: String?,
+        ?message: String?,
+        ?fields: Array[FieldError],
+        ?info: json
+      ) -> ErrorBody
+      def initialize: (
+        ?id: String?,
+        ?title: String?,
+        ?code: String?,
+        ?message: String?,
+        ?fields: Array[FieldError],
+        ?info: json
+      ) -> void
+      def self.parse: (String body) -> ErrorBody
+      def self.additional_info: (String body) -> json
+      def self.text: (json value) -> String?
+      def self.detail: (json value) -> [String?, Array[FieldError]]
+      def self.named: (json part) -> Array[FieldError]
+      def self.fields: (Array[json] rows) -> Array[FieldError]
+      def self.location: (Hash[String, json] row) -> String
+    end
+  end
+end

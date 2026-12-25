@@ -1,34 +1,39 @@
-# Permit.io Ruby SDK
+# Working on the Permit.io Ruby SDK
 
-Read [Contributing](CONTRIBUTING.md) for prerequisites and publishing. The gem is named
-`permit-sdk`. Its client is `Permit`, loaded by `require 'permit'`.
-
-## Setup and checks
+The gem is `permit-sdk` and the module is `Permit`. Everything in `Permit::Internal` can change in
+any version. [Contributing](CONTRIBUTING.md) has the tools and their versions. Run the checks from
+the root of the repository:
 
 ```sh
 bundle config set --local path vendor/bundle
-BUNDLE_FROZEN=true bundle install
-pnpm audit --audit-level=low
-pnpm install --frozen-lockfile --ignore-scripts
-node_modules/.bin/prek install
+bundle install
+bundle exec rspec spec/services/users_spec.rb
 bundle exec rubocop
-bundle exec rspec
-bundle exec bundle-audit check --update
-gem build --strict permit-sdk.gemspec
+bundle exec rake types
+bundle exec rake doc
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm run check
 pnpm run test
-node_modules/.bin/prek run --all-files
+pnpm exec prek run --all-files
 ```
 
-## Rules
-
-- Keep hand-written client changes in `lib/permit.rb`, `lib/permit/config.rb` and `lib/permit/api/`.
-  Avoid unrelated edits to generated files in `lib/openapi_client/` and `docs/`.
-- Add RSpec examples in `spec/`. Use loopback or simulated transports and synthetic credentials.
-  Exercise denied, malformed, failed and successful responses.
-- Never turn a failed permission check into an allow. Keep clients' credentials isolated.
-  Avoid logging authorization headers, user input or session data.
-- Match the Ruby floor in the gemspec. Preserve Bundler checksums and use the locked tools.
-- Test notification changes with `dry-run: true` of the shared Slack action, without a post to
-  Slack. Keep webhook values out of Git.
-- Leave releases and registry configuration to maintainers.
+- The SDK needs Ruby 3.3 and only the gem `json`. Do not use syntax or a method that only a later
+  Ruby has.
+- A failed call always raises. Never turn a failure or an unclear reply into a decision. See
+  [Decisions](docs/decisions.md).
+- Follow [Add an API operation](docs/adding-operations.md) to add a method. The [spec
+  kit](api-specs/README.md) lists the operations. Other SDKs have the same copy, so change a shared
+  file in all of them.
+- Never edit `lib/permit/generated` or `sig/permit/generated`. Change the spec kit, run
+  `python3 api-specs/kit.py models`, and commit both together.
+- Each file in `lib` has its types in `sig`. Steep is strict.
+- Within a major version, keep every public name, type and parameter name. After an intended change,
+  run `bundle exec ruby scripts/api_snapshot.rb > api.txt` and commit `api.txt`.
+- Test calls against the local stub server: allowed and denied decisions, bad bodies and failed
+  requests. Use synthetic users. Never log an API key, a whole reply or an error that is not
+  cleaned.
+- Do not call a real PDP or the Permit API, and do not post to Slack.
+- A published GitHub release uploads a gem. Never create a tag or a release, and never approve one,
+  without the word of a maintainer. See [Publishing](PUBLISHING.md).
+- Commit the lockfiles with a change of the development tools, and keep the checksums.
+- To move an application to version 1.0.0, follow [MIGRATION.md](MIGRATION.md).
