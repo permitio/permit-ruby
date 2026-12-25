@@ -390,7 +390,9 @@ users = permit.users.list(**filters.compact)
 ```
 
 `Permit::UNSET` says the same for one value: `list(role: role || Permit::UNSET)`. It is the default
-of everything that you can leave out.
+of the filters, and of the fields of an object that you can leave out. Most other options, such as
+`per_page`, `context` and `timeout`, have a default of their own, and raise an `ArgumentError` for
+`Permit::UNSET`.
 
 ### Attributes
 
