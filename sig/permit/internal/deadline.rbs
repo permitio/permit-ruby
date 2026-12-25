@@ -3,11 +3,14 @@ module Permit
     class Deadline
       @end: Float
 
+      attr_reader refused: (Integer | Float)?
+
       def self.now: () -> Float
 
       def initialize: (Integer | Float seconds) -> void
       def left: () -> Float
       def passed?: () -> bool
+      def allows?: (Integer | Float seconds) -> bool
     end
   end
 end

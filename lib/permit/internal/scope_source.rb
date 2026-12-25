@@ -9,9 +9,10 @@ module Permit
     class ScopeSource
       include Quiet
 
-      # A lookup that other threads can wait for.
+      # A lookup that other threads can wait for. `retry_in`: it failed because its thread had no
+      # time to wait so many seconds for another attempt.
       class Lookup
-        attr_accessor :done, :error
+        attr_accessor :done, :error, :retry_in
       end
 
       # What says something about the API key, and not about the thread that asked.
@@ -27,18 +28,18 @@ module Permit
 
       # Returns the scope. The block asks the API, and runs in one thread at a time. The threads
       # that wait for it get its result, or a copy of its error. If it told them nothing, such as
-      # after a timeout, the next of them asks. Returns nil if the time of the caller is over while
-      # another thread asks.
+      # after a timeout, or if they have the time for another attempt that it did not have, the
+      # next of them asks. Returns nil if the time of the caller is over while another thread asks.
       def get(deadline, &)
         until @found
           mine = Lookup.new
           begin
             running = join(mine) or next
-            return run(mine, &) if running.equal?(mine)
+            return run(mine, deadline, &) if running.equal?(mine)
             return unless wait(running, deadline)
 
             error = running.error
-            raise copy(error), cause: nil if error
+            raise copy(error), cause: nil if error && !again?(running, deadline)
           ensure # Also after Thread#kill, or the others would wait for nothing.
             finish(mine)
           end
@@ -59,11 +60,18 @@ module Permit
         end
       end
 
-      def run(lookup)
+      def run(lookup, deadline)
         @found = yield
       rescue *SHARED => e
         lookup.error = e
+        lookup.retry_in = deadline.refused
         raise
+      end
+
+      # Whether this call has the time for the attempt that the lookup had no time for.
+      def again?(lookup, deadline)
+        wait = lookup.retry_in
+        !wait.nil? && deadline.allows?(wait)
       end
 
       # The error of another thread, without its backtrace. `raise` then sets that of this one.

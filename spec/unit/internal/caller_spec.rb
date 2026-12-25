@@ -350,6 +350,42 @@ RSpec.describe 'Permit::Internal::Caller' do
       expect(permit.users.get('jane').key).to eq(jane['key'])
     end
 
+    describe 'for two calls, if the API asks for a second of patience' do
+      let(:short) { permit.with_timeout(0.5) }
+
+      # Makes a call of each client. The second waits for the lookup of the first.
+      def results_of(first, second)
+        waiting = nil
+        server.answer do |socket|
+          waiting = Thread.new { result_of(second) }
+          sleep(0.01) until waiting.stop?
+          socket.write(StubServer.http(429, '', headers: { 'Retry-After' => '1' }))
+        end
+        yield if block_given?
+        [result_of(first), waiting.value]
+      end
+
+      def result_of(client)
+        client.roles.delete('admin')
+      rescue Permit::RateLimitedError => e
+        e
+      end
+
+      it 'is asked for again by the call that has the time' do
+        results = results_of(short, permit) do
+          server.reply(200, scope)
+          server.reply(204)
+        end
+
+        expect(results).to match([be_a(Permit::RateLimitedError), nil])
+      end
+
+      it 'is not asked for again if neither has the time' do
+        expect(results_of(short, short)).to all be_a(Permit::RateLimitedError)
+        expect(asked.size).to eq(1)
+      end
+    end
+
     it 'raises for a scope without an organization' do
       server.reply(200, scope.except(:organization_id))
 

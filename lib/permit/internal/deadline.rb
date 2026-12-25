@@ -15,6 +15,17 @@ module Permit
       def left = @end - Deadline.now
 
       def passed? = left <= 0
+
+      # The wait that did not fit before the end, or nil.
+      attr_reader :refused
+
+      # Whether a wait of so many seconds ends in time.
+      def allows?(seconds)
+        return true if seconds < left
+
+        @refused = seconds
+        false
+      end
     end
   end
 end

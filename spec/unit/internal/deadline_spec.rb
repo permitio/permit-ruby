@@ -19,6 +19,13 @@ RSpec.describe 'Permit::Internal::Deadline' do
     expect(deadline(-1).left).to be < -0.9
   end
 
+  it 'allows a wait that ends before it, and keeps one that does not' do
+    limit = deadline(5)
+
+    expect([limit.allows?(4), limit.refused]).to eq([true, nil])
+    expect([limit.allows?(6), limit.refused]).to eq([false, 6])
+  end
+
   it 'does not move when somebody sets the clock of the system' do
     limit = deadline(5)
     allow(Time).to receive(:now).and_return(Time.now + 3600)

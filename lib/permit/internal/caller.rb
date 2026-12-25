@@ -144,7 +144,7 @@ module Permit
 
           again = number <= @config.max_retries && again?(rule, outcome, unclear)
           wait = again ? wait_after(outcome, number) : nil
-          raise failure(call, outcome) unless wait && wait < deadline.left
+          raise failure(call, outcome) unless wait && deadline.allows?(wait)
 
           unclear ||= unclear?(outcome)
           raise failure(call, NoReply.new(:closed, arrived: unclear)) unless @gate.sleep(wait)
