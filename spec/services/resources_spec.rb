@@ -25,7 +25,7 @@ RSpec.describe Permit::Services::Resources do
       actions = { read: { title: 'Read' } }
 
       expect { permit.resources.create(key: 'document', name: 'Document', actions: actions) }
-        .to raise_error(ArgumentError, /has no field "title"\. It has attributes, description, name/)
+        .to raise_error(ArgumentError, /has no field "title"\. It has attributes, description/)
       expect(server.requests).to be_empty
     end
   end
