@@ -26,6 +26,16 @@ module Permit
       def self.new: (status: Integer, headers: Hash[String, String], body: String) -> Reply
     end
 
+    class Idle < Data
+      include Quiet
+
+      attr_reader connection: ^() -> Net::HTTP
+      attr_reader since: Float
+
+      def self.new: (connection: ^() -> Net::HTTP, since: Float) -> Idle
+      def http: () -> Net::HTTP
+    end
+
     class NoReply < StandardError
       type reason =
         :lost | :timeout | :too_large | :closed | :proxy_password | :proxy_setting
@@ -40,15 +50,6 @@ module Permit
       include Quiet
 
       type environment = Hash[String, String] | RBS::Unnamed::ENVClass
-
-      class Idle < Data
-        include Quiet
-
-        attr_reader http: Net::HTTP
-        attr_reader since: Float
-
-        def self.new: (http: Net::HTTP, since: Float) -> Idle
-      end
 
       module Rationed : IO
         @ration: Integer
@@ -69,7 +70,7 @@ module Permit
       @url: URI::Generic
       @host: String
       @store: OpenSSL::X509::Store?
-      @env: environment
+      @env: ^() -> environment
       @mutex: Mutex
       @idle: Array[Idle]
       @pid: Integer

@@ -16,6 +16,14 @@ module Permit
     # A reply with any status. The names of its headers are in small letters, and its body is bytes.
     Reply = Data.define(:status, :headers, :body) { include Quiet }
 
+    Idle = Data.define(:connection, :since) { include Quiet }
+
+    # A connection without a request, and the time since when it has none. The connection knows the
+    # password of its proxy, so a closure keeps it away from tools that read variables.
+    class Idle
+      def http = connection.call
+    end
+
     # There is no complete reply.
     class NoReply < StandardError
       # Why there is none:
@@ -46,9 +54,6 @@ module Permit
     # the call. Else a call could read the reply to the call before it.
     class Connections
       include Quiet
-
-      # A connection without a request, and the time since when it has none.
-      Idle = Data.define(:http, :since) { include Quiet }
 
       # A socket that gives only so many bytes. Net::HTTP reads a line up to its end, however long
       # it is, and any number of headers.
@@ -102,7 +107,7 @@ module Permit
         @url = url
         @host = url.hostname.to_s
         @store = store
-        @env = env
+        @env = -> { env } # A closure, because the environment has secrets.
         @mutex = Mutex.new
         @idle = [] #: Array[Idle]
         @pid = Process.pid
@@ -190,7 +195,7 @@ module Permit
       def proxy
         return if @url.scheme == 'http' || Connections.loopback?(@host)
 
-        found = @url.find_proxy(@env)
+        found = @url.find_proxy(@env.call)
         return if found.nil?
 
         host = found.hostname.to_s
@@ -306,7 +311,7 @@ module Permit
       def checkin(http)
         gone = @mutex.synchronize do
           now = Deadline.now
-          idle = Idle.new(http: http, since: now)
+          idle = Idle.new(connection: -> { http }, since: now)
           next [idle] if @closed
 
           gone, @idle = @idle.partition { |old| now - old.since >= MAX_IDLE }

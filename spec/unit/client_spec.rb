@@ -3,12 +3,14 @@
 require 'pp'
 require 'support/error_helpers'
 require 'support/service_helpers'
+require 'support/stored_texts'
 require 'support/subprocess'
 require 'support/test_logger'
 require 'yaml'
 
 RSpec.describe Permit::Client do
   include ErrorHelpers
+  include StoredTexts
   include Subprocess
 
   include_context 'with a stub server'
@@ -71,6 +73,15 @@ RSpec.describe Permit::Client do
     it 'is in no copy of the client that a program can store' do
       expect { Marshal.dump(permit) }.to raise_error(TypeError)
       expect(YAML.dump(permit)).not_to include('canary')
+    end
+
+    it 'is in no variable of the client or a service, and neither is the environment' do
+      [permit, *services(permit).values].each do |object|
+        texts = texts_in(object)
+
+        expect(texts).to include('127.0.0.1')
+        expect(texts & [key, *ENV.keys]).to eq([])
+      end
     end
 
     it 'is in no object of the SDK that a program can print' do

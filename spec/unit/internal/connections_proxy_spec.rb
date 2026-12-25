@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
+require_relative '../../support/stored_texts'
 require_relative '../../support/subprocess'
 require_relative '../../support/test_authority'
 require_relative '../../support/transport'
 
 # 0.0.0.0 reaches this machine, but is no loopback address. So these examples need no other host.
 RSpec.describe 'Permit::Internal::Connections' do
+  include StoredTexts
   include Subprocess
 
   include_context 'with connections'
@@ -65,6 +67,16 @@ RSpec.describe 'Permit::Internal::Connections' do
         .to raise_no_reply(:lost, arrived: false)
       expect(proxy.requests.first.headers['proxy-authorization'])
         .to eq("Basic #{['usér:p@ss:'].pack('m0')}")
+    end
+
+    it 'has the password in no variable, also while it keeps a connection' do
+      tunnel
+      2.times { server.reply(200) }
+      connections = with_proxy(url, address: "http://user:a-hidden-text@127.0.0.1:#{proxy.port}")
+      2.times { send_one(on: connections) }
+
+      expect(server.requests.map(&:connection)).to eq([1, 1])
+      expect(texts_in(connections).grep(/a-hidden-text/)).to eq([])
     end
 
     it 'does not use a proxy for a host in no_proxy' do
