@@ -14,11 +14,10 @@ rest of your environment through the Permit API.
 
 ## Install
 
-The gem is `permit-sdk`. It needs Ruby 3.3 or later, and is tested on Ruby 3.3, 3.4, 4.0 and 4.1. It
-is not tested on JRuby or TruffleRuby.
+The gem is `permit-sdk`, and [RubyGems][gem] lists its published versions. It needs Ruby 3.3 or
+later, and is tested on Ruby 3.3, 3.4, 4.0 and 4.1. It is not tested on JRuby or TruffleRuby.
 
-This page describes version 1.0.0. As soon as this version is on [RubyGems][gem], add it to your
-`Gemfile` and run `bundle install`:
+Add it to your `Gemfile` and run `bundle install`:
 
 ```ruby
 gem 'permit-sdk', '~> 1.0'
