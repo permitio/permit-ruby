@@ -362,18 +362,33 @@ RSpec.describe 'Permit::Internal::Connections' do
       e.class
     end
 
-    it 'gives one error, which an application can rescue' do
-      server.always { sleep(1) && [200] }
+    # The error of a request in each thread, and the one that comes after it.
+    def errors(on)
       threads = Array.new(60) do |number|
         Thread.new do
-          limit = [0.099, 0.1, 0.101][number % 3]
-          [class_of_error { Timeout.timeout(limit) { send_one(seconds: 0.1) } },
+          sleep(0.02) # Until all threads are there.
+          limit = [0.0995, 0.1, 0.1005][number % 3]
+          [class_of_error { Timeout.timeout(limit) { send_one(on: on, seconds: 0.1) } },
            class_of_error { sleep(0.05) }]
         end
       end
+      threads.map(&:value).uniq
+    end
 
-      expect(threads.map(&:value).uniq - [[Timeout::Error, nil], [internal('NoReply'), nil]])
-        .to eq([])
+    let(:one_error) { [[Timeout::Error, nil], [internal('NoReply'), nil]] }
+
+    it 'gives one error, which an application can rescue' do
+      server.always { sleep(1) && [200] }
+
+      expect(errors(connections) - one_error).to eq([])
+    end
+
+    it 'gives one error while the connection is opened too' do
+      silent = TCPServer.new('127.0.0.1', 0) # Nobody accepts, so the handshake waits.
+
+      expect(errors(connect("https://localhost:#{silent.addr[1]}")) - one_error).to eq([])
+    ensure
+      silent.close
     end
   end
 

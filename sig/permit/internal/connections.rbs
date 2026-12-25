@@ -74,10 +74,11 @@ module Permit
 
       private
 
-      def within: [T] (Float seconds) { (Float seconds) -> T } -> T
-      def take_out: (String text) -> void
+      def within: [T] (Deadline deadline, ?singleton(StandardError)? error) { (?) -> T } -> T
+      def take_out: (singleton(Exception) error, String text) -> void
       def connect: () -> Net::HTTP
       def proxy: () -> [String, Integer?, String?, String?]?
+      def started: (Net::HTTP http, Deadline deadline) -> Net::HTTP
       def limit: (Net::HTTP http, Deadline deadline) -> void
       def receive: (Net::HTTP http, Request request, Deadline deadline) -> [Reply, bool]
       def message: (Request request) -> Net::HTTPRequest

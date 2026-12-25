@@ -94,16 +94,11 @@ module Permit
         http = checkout
         sent = whole = false
         begin
-          left = deadline.left
-          raise late(false) unless left.positive? # Timeout.timeout(0) would have no limit.
-
-          reply, whole = within(left) do
-            used = http ||= connect
-            limit(used, deadline)
-            used.start unless used.started?
-            sent = true
-            receive(used, request, deadline)
-          end
+          # Net::HTTP closes a socket that it is still opening only after a StandardError, which the
+          # error of Timeout.timeout without a class is not.
+          used = within(deadline, Net::OpenTimeout) { started(http ||= connect, deadline) }
+          sent = true
+          reply, whole = within(deadline) { receive(used, request, deadline) }
           reply
         rescue *LOST => e
           # With time left, a plain Timeout::Error comes from the application around this call.
@@ -127,20 +122,25 @@ module Permit
 
       private
 
-      # Runs the block for so many seconds at most. Else a Timeout::Error ends it.
+      # Runs the block until the deadline at most. Else this error ends it, or a Timeout::Error.
       #
       # If a Timeout of the application ends the block at the same moment, Ruby raises the
       # exception of this one some time later, where nobody rescues it. So it is taken out here.
-      def within(seconds, &)
+      def within(deadline, error = nil, &)
+        left = deadline.left
+        raise late(false) unless left.positive? # Timeout.timeout(0) would have no limit.
+
         text = +'the time limit is over' # The exception has this very object.
-        Timeout.timeout(seconds, nil, text, &)
-      ensure
-        take_out(text) if Thread.pending_interrupt?
+        begin
+          Timeout.timeout(left, error, text, &)
+        ensure
+          take_out(error || Timeout::ExitException, text) if Thread.pending_interrupt?
+        end
       end
 
-      def take_out(text)
-        Thread.handle_interrupt(Timeout::ExitException => :immediate) { Thread.pass }
-      rescue Timeout::ExitException => e
+      def take_out(error, text)
+        Thread.handle_interrupt(error => :immediate) { Thread.pass }
+      rescue error => e
         raise unless e.message.equal?(text)
       end
 
@@ -179,6 +179,12 @@ module Permit
       rescue URI::Error, ArgumentError
         # The message can quote the password of the proxy.
         raise NoReply.new(:proxy_setting, arrived: false), cause: nil
+      end
+
+      # Returns the connection, which is open then.
+      def started(http, deadline)
+        limit(http, deadline)
+        http.started? ? http : http.start
       end
 
       # Gives each step the time that is left. A step can be many reads, so this alone does not end

@@ -82,4 +82,10 @@ RSpec.describe 'Permit::Internal::Connections' do
   ensure
     silent.close
   end
+
+  it 'closes a connection whose handshake takes too long' do
+    left = left_open('https') { |url| send_one(on: connect(url), seconds: 0.05) }
+
+    expect(left).to eq(0)
+  end
 end

@@ -102,6 +102,14 @@ RSpec.describe 'Permit::Internal::Connections' do
         .to raise_no_reply(:timeout, arrived: false)
     end
 
+    it 'closes the connection to a proxy that says nothing' do
+      left = left_open('http') do |address|
+        send_one(on: with_proxy('https://0.0.0.0:1', address: address), seconds: 0.05)
+      end
+
+      expect(left).to eq(0)
+    end
+
     ['http://user:a-hidden-text@proxy.test:80a', 'http://user:a-hidden-text@',
      'https://user:a-hidden-text@proxy.test', 'socks5://user:a-hidden-text@proxy.test',
      'proxy.test:3128', '//proxy.test', "http://proxy.test\u00e9"].each do |address|
