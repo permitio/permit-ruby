@@ -5,7 +5,7 @@ require_relative '../internal/service'
 module Permit
   module Services
     # The roles of a resource, and their derivations. A user has such a role on one instance of the
-    # resource, such as `editor` on one document.
+    # resource, such as `editor` on one document. The roles in a whole tenant are in {Roles}.
     #
     # A role derivation gives the role to users who have another role on a related resource. For
     # example, the owner of a folder is an editor of each document in it.
@@ -26,6 +26,8 @@ module Permit
 
       # Adds permissions to a role of a resource, which keeps those that it has.
       #
+      #     permit.resource_roles.assign_permissions('document', 'editor', ['read', 'write'])
+      #
       # @param resource [String] the key or ID of the resource
       # @param role [String] the key or ID of the role
       # @param permissions [Array<String>] the permissions, each only the key of an action or an
@@ -42,14 +44,17 @@ module Permit
 
       # Creates a role of a resource.
       #
+      #     permit.resource_roles.create('document', key: 'editor', name: 'Editor',
+      #                                              permissions: ['read', 'write'])
+      #
       # @param resource [String] the key or ID of the resource
       # @param role [Models::ResourceRoleCreate, Hash] the role to create
       # @param fields the same as keywords, in place of `role`
       # @return [Models::ResourceRoleRead] the role as the API stored it
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
+      # @raise [ConflictError] if the resource already has a role with this key
       # @raise [NotFoundError] if there is no such resource, or the role names a permission or a
       #   role that the resource does not have
-      # @raise [ConflictError] if the resource already has a role with this key
       # @raise [Error] if the call fails
       def create(resource, role = UNSET, **fields)
         one(Routes::RESOURCE_ROLES_CREATE, Models::ResourceRoleRead,
@@ -58,12 +63,14 @@ module Permit
       end
 
       # Creates a role derivation, which gives a role to users who have another role on a related
-      # resource.
+      # resource. Here, the owner of a folder becomes an editor of each document in it:
+      #
+      #     rule = { role: 'owner', on_resource: 'folder', linked_by_relation: 'parent' }
+      #     permit.resource_roles.create_role_derivation('document', 'editor', rule)
       #
       # The API does not keep the settings of the rule, so users have the role without them from
-      # this call on. For a rule with settings, use {Permit::Services::ResourceRoles#update}
-      # instead: give it all rules that the role is to have in `granted_to`, with the settings of
-      # the new one.
+      # this call on. For a rule with settings, use {#update} instead: give it all rules that the
+      # role is to have in `granted_to`, with the settings of the new one.
       #
       # @param resource [String] the key or ID of the resource of the role that users get
       # @param role [String] the key or ID of the role that users get
@@ -72,8 +79,8 @@ module Permit
       # @param fields the same as keywords, in place of `rule`
       # @return [Models::DerivedRoleRuleRead] the rule
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [NotFoundError] if there is no such resource, role or relation
       # @raise [ConflictError] if the role already has this derivation
+      # @raise [NotFoundError] if there is no such resource, role or relation
       # @raise [Error] if the call fails
       def create_role_derivation(resource, role, rule = UNSET, **fields)
         one(Routes::RESOURCE_ROLES_CREATE_ROLE_DERIVATION, Models::DerivedRoleRuleRead,
@@ -97,7 +104,7 @@ module Permit
         none(Routes::RESOURCE_ROLES_DELETE, keys: { resource_id: resource, role_id: role })
       end
 
-      # Deletes a role derivation.
+      # Deletes a role derivation. It takes the same rule as {#create_role_derivation}.
       #
       # @param resource [String] the key or ID of the resource of the role that users get
       # @param role [String] the key or ID of the role that users get
@@ -156,13 +163,16 @@ module Permit
              keys: { resource_id: resource })
       end
 
-      # Reads all pages of {Permit::Services::ResourceRoles#list}, each one when a loop gets there.
+      # Reads all pages of {#list}, each one when a loop gets there.
+      #
+      #     permit.resource_roles.all('document').each { |role| puts role.key }
       #
       # @param resource [String] the key or ID of the resource
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.
-      # @return [Pages<Models::ResourceRoleRead>] the items of all pages
+      # @return [Pages<Models::ResourceRoleRead>] the items of all pages, or none if there is no
+      #   such resource
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [Error] if the call fails
       def all(resource, page: 1, per_page: nil)
@@ -189,9 +199,8 @@ module Permit
 
       # Changes a role of a resource. Fields that the update leaves out stay as they are, and each
       # field that it has replaces the whole old value, except for `granted_to`, see
-      # {Permit::Models::DerivedRoleBlockEdit}. To add or remove single permissions, use
-      # {Permit::Services::ResourceRoles#assign_permissions} and
-      # {Permit::Services::ResourceRoles#remove_permissions}.
+      # {Models::DerivedRoleBlockEdit}. To add or remove single permissions, use
+      # {#assign_permissions} and {#remove_permissions}.
       #
       # @param resource [String] the key or ID of the resource
       # @param role [String] the key or ID of the role
@@ -210,19 +219,25 @@ module Permit
 
       # Replaces the conditions for all derivations of a role, including those that it gets later.
       #
+      #     permit.resource_roles.update_role_derivation_conditions(
+      #       'document', 'editor', no_direct_roles_on_object: true
+      #     )
+      #
       # @param resource [String] the key or ID of the resource of the role that users get
       # @param role [String] the key or ID of the role that users get
-      # @param conditions [Models::RoleDerivationSettings, Hash] the new conditions
+      # @param conditions [Models::RoleDerivationSettings, Hash] the new conditions. A condition
+      #   that is left out is false.
       # @param fields the same as keywords, in place of `conditions`
       # @return [Models::RoleDerivationSettings] the conditions after the change
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [NotFoundError] if there is no such resource or role
       # @raise [Error] if the call fails
       def update_role_derivation_conditions(resource, role, conditions = UNSET, **fields)
+        given = body(Models::RoleDerivationSettings, conditions, fields, 'conditions')
         one(Routes::RESOURCE_ROLES_UPDATE_ROLE_DERIVATION_CONDITIONS,
             Models::RoleDerivationSettings,
             keys: { resource_id: resource, role_id: role },
-            body: body(Models::RoleDerivationSettings, conditions, fields, 'conditions'))
+            body: { 'no_direct_roles_on_object' => false, **given })
       end
     end
   end

@@ -6,9 +6,13 @@ module Permit
   module Services
     # The relations of a resource to other resources, such as a folder that is the parent of a
     # document. A relation is defined on its object, which is the document in this example, and
-    # names its subject.
+    # names its subject. The `resource` of a method is always the object. To connect two single
+    # objects, use {RelationshipTuples#create}.
     class ResourceRelations < Internal::Service
-      # Creates a relation.
+      # Creates a relation. Here, a folder can be the parent of a document:
+      #
+      #     permit.resource_relations.create('document', key: 'parent', name: 'Parent',
+      #                                                  subject_resource: 'folder')
       #
       # @param resource [String] the key or ID of the resource
       # @param relation [Models::RelationCreate, Hash] the relation to create
@@ -66,14 +70,16 @@ module Permit
              keys: { resource_id: resource })
       end
 
-      # Reads all pages of {Permit::Services::ResourceRelations#list}, each one when a loop gets
-      # there.
+      # Reads all pages of {#list}, each one when a loop gets there.
+      #
+      #     permit.resource_relations.all('document').each { |relation| puts relation.key }
       #
       # @param resource [String] the key or ID of the resource
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.
-      # @return [Pages<Models::RelationRead>] the items of all pages
+      # @return [Pages<Models::RelationRead>] the items of all pages, or none if there is no such
+      #   resource
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [Error] if the call fails
       def all(resource, page: 1, per_page: nil)

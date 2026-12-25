@@ -5,8 +5,7 @@ require_relative '../internal/service'
 module Permit
   module Services
     # The tenant roles of an environment. A user has such a role in a tenant, and it can grant
-    # permissions on every resource. For the roles of one resource, see
-    # {Permit::Services::ResourceRoles#create}.
+    # permissions on every resource. The roles of one resource are in {ResourceRoles}.
     class Roles < Internal::Service
       # Reads the roles that a role extends, those that they extend, and so on.
       #
@@ -22,6 +21,8 @@ module Permit
       end
 
       # Adds permissions to a role, which keeps those that it has.
+      #
+      #     permit.roles.assign_permissions('editor', ['document:read', 'document:write'])
       #
       # @param role [String] the key or ID of the role
       # @param permissions [Array<String>] the permissions, each an action or an action group with
@@ -39,11 +40,11 @@ module Permit
       # tenant roles and roles of resources. Other roles stay as they are. If the call fails with an
       # error of the API, it changes nothing.
       #
-      # This is not an {Permit::Services::Roles#update}. A role that exists loses its description,
-      # its attributes and its permissions for single actions if the new definition leaves them out.
-      # It keeps the roles that it extends, its derivations and its action groups. To change the
-      # settings of a derivation that the role already has, use an update of the role and not this
-      # call, as {Permit::Models::DerivedRoleBlockEdit} says.
+      # This is not the same as {#update}. A role that exists loses its description, its attributes
+      # and its permissions for single actions if the new definition leaves them out. It keeps the
+      # roles that it extends, its derivations and its action groups. To change the settings of a
+      # derivation that the role already has, use an update of the role and not this call, as
+      # {Models::DerivedRoleBlockEdit} says.
       #
       # The client sends the request again after a server error or a lost reply. The roles that an
       # earlier request created are then in `updated`, not in `created`.
@@ -62,6 +63,8 @@ module Permit
       end
 
       # Creates a role.
+      #
+      #     permit.roles.create(key: 'editor', name: 'Editor', permissions: ['document:read'])
       #
       # @param role [Models::RoleCreate, Hash] the role to create
       # @param fields the same as keywords, in place of `role`
@@ -112,15 +115,13 @@ module Permit
 
       # Reads one page of the roles.
       #
-      # @param attributes [Hash] a text, a number or a boolean, sent as its text. The name of the
-      #   attribute, which cannot be blank, comes after `attr_`. Lists only roles that have a value
-      #   for an attribute, such as `attr_tier=gold`. Send one parameter for each attribute; the
-      #   list has the roles that match all of them. The API compares the text of the values, with
-      #   the same case. So `true` also finds the text `"true"`, and `10` does not find a value that
-      #   was saved as `10.0`.
-      # @param include_total_count [Boolean] whether to ask for the total count of the page, which
-      #   is missing without this. The API marks this parameter as deprecated.
-      # @param search [String] lists only roles whose name or key has a text
+      # @param attributes [Hash] only roles that have all of these attributes with these values,
+      #   such as `{ tier: 'gold' }`. A value is a text, a number, true or false. The API compares
+      #   the text of the values, with the same case. So `true` also finds the text `"true"`, and
+      #   `10` does not find a value that was saved as `10.0`.
+      # @param include_total_count [Boolean] whether the page has a `total_count`, which is nil
+      #   without this. The API marks this parameter as deprecated.
+      # @param search [String] only roles whose name or key has this text
       # @param page [Integer] the number of the page, from 1
       # @param per_page [Integer, nil] how many items a page has, at most 100. The API gives 30 by
       #   default.
@@ -132,22 +133,21 @@ module Permit
              attributes: attributes, filters: { include_total_count:, search: })
       end
 
-      # Reads all pages of {Permit::Services::Roles#list}, each one when a loop gets there.
+      # Reads all pages of {#list}, each one when a loop gets there.
+      #
+      #     permit.roles.all(attributes: { tier: 'gold' }).each { |role| puts role.key }
       #
       # The API sorts them by the time of creation, which is the same for all roles of one
-      # {Permit::Services::Roles#bulk_replace}. If these fill more than one page, a loop can miss a
-      # role or give it twice, also when nothing changes. Before you act on a role that is missing,
-      # ask for it with {Permit::Services::Roles#get}.
+      # {#bulk_replace}. If these fill more than one page, a loop can miss a role or give it twice,
+      # also when nothing changes. Before you act on a role that is missing, ask for it with {#get}.
       #
-      # @param attributes [Hash] a text, a number or a boolean, sent as its text. The name of the
-      #   attribute, which cannot be blank, comes after `attr_`. Lists only roles that have a value
-      #   for an attribute, such as `attr_tier=gold`. Send one parameter for each attribute; the
-      #   list has the roles that match all of them. The API compares the text of the values, with
-      #   the same case. So `true` also finds the text `"true"`, and `10` does not find a value that
-      #   was saved as `10.0`.
-      # @param include_total_count [Boolean] whether to ask for the total count of the page, which
-      #   is missing without this. The API marks this parameter as deprecated.
-      # @param search [String] lists only roles whose name or key has a text
+      # @param attributes [Hash] only roles that have all of these attributes with these values,
+      #   such as `{ tier: 'gold' }`. A value is a text, a number, true or false. The API compares
+      #   the text of the values, with the same case. So `true` also finds the text `"true"`, and
+      #   `10` does not find a value that was saved as `10.0`.
+      # @param include_total_count [Boolean] whether to ask for the total count with each page. A
+      #   loop does not need it. The API marks this parameter as deprecated.
+      # @param search [String] only roles whose name or key has this text
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.
@@ -175,9 +175,8 @@ module Permit
 
       # Changes a role. Fields that the update leaves out stay as they are, and each field that it
       # has replaces the whole old value, except for `granted_to`, see
-      # {Permit::Models::DerivedRoleBlockEdit}. To add or remove single permissions, use
-      # {Permit::Services::Roles#assign_permissions} and
-      # {Permit::Services::Roles#remove_permissions}.
+      # {Models::DerivedRoleBlockEdit}. To add or remove single permissions, use
+      # {#assign_permissions} and {#remove_permissions}.
       #
       # @param role [String] the key or ID of the role
       # @param update [Models::RoleUpdate, Hash] the changes
