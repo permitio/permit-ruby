@@ -58,13 +58,15 @@ module Cases
   end
 
   class << self
-    # All cases, or those that the variable CASES picks by the beginnings of their `do`, such as
-    # `CASES=roles.,resourceRoles.`.
-    def all
-      beginnings = ENV.fetch('CASES', '').split(',')
-      found = Dir["#{KIT}/conformance/*.json"].flat_map { |path| read(path) }
-      found = found.select { |one| one.row['do'].start_with?(*beginnings) } if beginnings.any?
-      raise "There is no case for CASES=#{ENV.fetch('CASES', '')}" if found.empty?
+    def all = Dir["#{KIT}/conformance/*.json"].flat_map { |path| read(path) }
+
+    # The cases that the variable CASES picks by the beginnings of their `do`, such as
+    # `CASES=roles.,resourceRoles.`, or all.
+    def picked(beginnings = ENV.fetch('CASES', '').split(','))
+      return all if beginnings.empty?
+
+      found = all.select { |one| one.row['do'].start_with?(*beginnings) }
+      raise "No case begins with #{beginnings.join(' or ')}." if found.empty?
 
       found
     end

@@ -3,7 +3,7 @@
 require 'support/cases'
 
 RSpec.describe 'The shared wire cases' do
-  Cases.all.each do |test|
+  Cases.picked.each do |test|
     it test.id do
       pending test.skipped if test.skipped
 
