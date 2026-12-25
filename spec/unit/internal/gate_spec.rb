@@ -11,7 +11,7 @@ RSpec.describe 'Permit::Internal::Gate' do
   def wait_while_closing(waiting, closing)
     started = now
     waiter = Thread.new { waiting.sleep(10) }
-    sleep(0.01) until waiter.status == 'sleep'
+    sleep(0.01) until waiter.stop?
     closing.close
     [waiter.value, now - started]
   end
@@ -73,7 +73,7 @@ RSpec.describe 'Permit::Internal::Gate' do
     it 'does not end the wait of another view' do
       other = internal('Gate').new(gate)
       waiter = Thread.new { other.sleep(0.1) }
-      sleep(0.01) until waiter.status == 'sleep'
+      sleep(0.01) until waiter.stop?
       view.close
 
       expect(waiter.value).to be(true)
@@ -89,7 +89,7 @@ RSpec.describe 'Permit::Internal::Gate' do
 
   it 'works in a forked process, also if another thread waits' do
     waiter = Thread.new { gate.sleep(10) }
-    sleep(0.01) until waiter.status == 'sleep'
+    sleep(0.01) until waiter.stop?
     pid = fork { exit!(gate.sleep(0.01) && gate.close && gate.closed? ? 0 : 1) }
 
     expect(Process.wait2(pid).last).to be_success
