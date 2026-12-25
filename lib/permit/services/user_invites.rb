@@ -4,25 +4,29 @@ require_relative '../internal/service'
 
 module Permit
   module Services
-    # The invites for people to become users with a role in a tenant.
+    # The invites for people to become users with a role in a tenant. A method that acts on one
+    # invite takes its ID, because the `key` of an invite is that of the user.
     class UserInvites < Internal::Service
       # Approves a user invite. This creates the user, adds it to the tenant of the invite and
-      # assigns it the role of the invite. If there is already a user with the key, the API uses
-      # that user. If that user has another email or none, the API stores the email and the
-      # attributes of the approval. If the user has the same email already, the API ignores the
-      # attributes without an error. In that case, set them with {Permit::Services::Users#update}.
+      # assigns it the role of the invite.
       #
-      # The API refuses an invite that is approved already with status 400.
+      #     permit.user_invites.approve(invite.id, email: invite.email, key: 'jane')
+      #
+      # If there is already a user with the key, the API uses that user. If that user has another
+      # email or none, the API stores the email and the attributes of the approval. If the user has
+      # the same email already, the API ignores the attributes without an error. In that case, set
+      # them with {Users#update}.
       #
       # @param invite [String] the ID of the invite
       # @param approval [Models::UserInviteApprove, Hash] the key of the user, and the email, which
-      #   must be that of the invite
+      #   must be that of the invite. The attributes can be left out, and nil means the same.
       # @param fields the same as keywords, in place of `approval`
-      # @return [Models::UserRead] the user, without the role that this call assigned.
-      #   {Permit::Services::Users#get} returns the user with it. For a role on a resource instance,
-      #   use {Permit::Services::Users#get_assigned_roles}.
+      # @return [Models::UserRead] the user, without the role that this call assigned. {Users#get}
+      #   returns the user with it. For a role on a resource instance, use
+      #   {Users#get_assigned_roles}.
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [NotFoundError] if there is no such invite
+      # @raise [ApiError] if the invite is approved already, with the status 400
       # @raise [Error] if the call fails
       def approve(invite, approval = UNSET, **fields)
         one(Routes::USER_INVITES_APPROVE, Models::UserRead,
@@ -32,7 +36,13 @@ module Permit
 
       # Creates a user invite. The API stores it and sends no email.
       #
-      # @param invite [Models::UserInviteCreate, Hash] the invite to create
+      #     permit.user_invites.create(email: 'jane@example.com', role_id: role.id,
+      #                                tenant_id: tenant.id, status: 'pending')
+      #
+      # The key, the names and the resource instance can be left out, and nil means the same.
+      #
+      # @param invite [Models::UserInviteCreate, Hash] the invite to create, with the IDs of the
+      #   role and the tenant, and not their keys
       # @param fields the same as keywords, in place of `invite`
       # @return [Models::UserInviteRead] the invite as the API stored it
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
@@ -65,47 +75,52 @@ module Permit
 
       # Reads one page of the user invites.
       #
-      # @param role [String] the role. Lists only the invites to a role.
-      # @param search [String] lists only the invites whose email, key or name has a text
-      # @param tenant [String] the tenant. Lists only the invites to a tenant.
+      # @param role [String] only invites to this role. It cannot be blank.
+      # @param search [String] only invites whose email, key or name has this text
+      # @param tenant [String] only invites to this tenant. It cannot be blank.
       # @param page [Integer] the number of the page, from 1
       # @param per_page [Integer, nil] how many items a page has, at most 100. The API gives 30 by
       #   default.
       # @return [Page<Models::UserInviteRead>] the page
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [NotFoundError] if the options name a role or a tenant that does not exist
+      # @raise [NotFoundError] if there is no such role or tenant
       # @raise [Error] if the call fails
       def list(role: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
         page(Routes::USER_INVITES_LIST, Models::UserInviteRead, page, per_page,
              filters: { role:, search:, tenant: })
       end
 
-      # Reads all pages of {Permit::Services::UserInvites#list}, each one when a loop gets there.
+      # Reads all pages of {#list}, each one when a loop gets there.
       #
-      # @param role [String] the role. Lists only the invites to a role.
-      # @param search [String] lists only the invites whose email, key or name has a text
-      # @param tenant [String] the tenant. Lists only the invites to a tenant.
+      # @param role [String] only invites to this role. It cannot be blank.
+      # @param search [String] only invites whose email, key or name has this text
+      # @param tenant [String] only invites to this tenant. It cannot be blank.
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.
       # @return [Pages<Models::UserInviteRead>] the items of all pages
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [NotFoundError] if the options name a role or a tenant that does not exist
+      # @raise [NotFoundError] if there is no such role or tenant
       # @raise [Error] if the call fails
       def all(role: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
         pages(Routes::USER_INVITES_LIST, Models::UserInviteRead, page, per_page,
               filters: { role:, search:, tenant: })
       end
 
-      # Changes a user invite. The update needs the email, role, tenant and status, and must set or
-      # clear the key, the names and the resource instance.
+      # Changes a user invite. The update has to name every field of {Models::UserInviteUpdate}. For
+      # the key, the names and the resource instance, nil removes the value. None of them can be
+      # left out, so that no value is removed by mistake. Take those that stay from the invite:
+      #
+      #     kept = invite.to_h.slice(:email, :first_name, :key, :last_name, :resource_instance_id,
+      #                              :role_id, :status, :tenant_id)
+      #     permit.user_invites.update(invite.id, **kept, last_name: 'Smith')
       #
       # The API only stores a new status. With the status `approved`, the invite counts as approved,
-      # but there is no user and no role assignment. Use {Permit::Services::UserInvites#approve}
-      # instead.
+      # but there is no user and no role assignment. Use {#approve} instead.
       #
       # @param invite [String] the ID of the invite
-      # @param update [Models::UserInviteUpdate, Hash] the changes
+      # @param update [Models::UserInviteUpdate, Hash] the changes, with the IDs of the role and the
+      #   tenant, and not their keys
       # @param fields the same as keywords, in place of `update`
       # @return [Models::UserInviteRead] the invite after the change
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
