@@ -15,6 +15,7 @@ module Permit
     module Types
       BLANK: Regexp
       TEXT: Text
+      FILLED: Filled
       ENUM: Enum
       INTEGER: Whole
       BOOLEAN: Flag
@@ -50,6 +51,9 @@ module Permit
         def cast: (untyped value, String at) -> String
         def load: (json json, String at) -> String
         def dump: (String value) -> json
+      end
+
+      class Filled < Text
       end
 
       class Enum < Text

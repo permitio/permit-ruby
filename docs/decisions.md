@@ -51,7 +51,7 @@ the requests on this page.
 | | More or fewer decisions than questions, or one that `evaluation` would not accept | raises, for the whole call |
 | | No questions | an empty Array, and no request |
 | `auth_zen.search_subjects`, `search_resources`, `search_actions` | `{"results": [...], "page": {...}}` | the results of every page |
-| | A result without its type and ID, or an action without its name | raises, for the whole call |
+| | A result whose type or ID is missing or blank, or an action without its name | raises, for the whole call |
 | | `next_token` is one that an earlier page had | raises |
 | Every call | An empty body, HTML, cut JSON, `null`, or text after the JSON | raises |
 

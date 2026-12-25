@@ -8,8 +8,8 @@ module Permit
   class AuthZenSubject < Model
     # @api private
     FIELDS = {
-      type: Internal::Field.of('type', Internal::Types::TEXT, required: true, refuses: %i[blank]),
-      id: Internal::Field.of('id', Internal::Types::TEXT, required: true, refuses: %i[blank]),
+      type: Internal::Field.of('type', Internal::Types::FILLED, required: true, refuses: %i[blank]),
+      id: Internal::Field.of('id', Internal::Types::FILLED, required: true, refuses: %i[blank]),
       properties: Internal::Field.of(
         'properties',
         Internal::Types.map(Internal::Types::ANY),

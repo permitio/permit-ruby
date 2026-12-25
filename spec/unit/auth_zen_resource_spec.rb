@@ -54,6 +54,8 @@ RSpec.describe Permit::AuthZenResource do
         .to raise_error(internal('Malformed'), 'the reply.id is missing')
       expect { load({ 'type' => 'document', 'id' => nil }) }
         .to raise_error(internal('Malformed'), 'the reply.id is null')
+      expect { load({ 'type' => 'document', 'id' => '' }) }
+        .to raise_error(internal('Malformed'), 'the reply.id is blank')
     end
   end
 

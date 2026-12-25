@@ -89,6 +89,16 @@ module Permit
         def dump(value) = value
       end
 
+      # A text that is not blank in a reply. For a request, the field says so in its rules.
+      class Filled < Text
+        def load(json, at)
+          text = super
+          raise Malformed, "#{at} is blank" if BLANK.match?(text)
+
+          text
+        end
+      end
+
       # The value of an enum. The API can know more values than this version, so any text will do.
       class Enum < Text
         def cast(value, at) = Types.refuse(super, [:blank], at)
@@ -300,6 +310,7 @@ module Permit
       end
 
       TEXT = Text.new.freeze
+      FILLED = Filled.new.freeze
       ENUM = Enum.new.freeze
       INTEGER = Whole.new.freeze
       BOOLEAN = Flag.new.freeze

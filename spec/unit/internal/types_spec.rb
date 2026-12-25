@@ -50,6 +50,14 @@ RSpec.describe 'Permit::Internal::Types' do
       expect { load('TEXT', nil) }.to refuse_reply('user.x is null')
       expect { load('TEXT', 7) }.to refuse_reply('user.x is an Integer')
     end
+
+    it 'can be one that is not blank in a reply' do
+      expect(load('FILLED', ' jane')).to eq(' jane')
+      ['', " \n", "\u00a0"].each do |blank|
+        expect { load('FILLED', blank) }.to refuse_reply('user.x is blank')
+      end
+      expect { load('FILLED', 7) }.to refuse_reply('user.x is an Integer')
+    end
   end
 
   describe 'the value of an enum' do

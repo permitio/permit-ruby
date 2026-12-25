@@ -19,11 +19,11 @@ module Permit
     FIELDS = {
       type: Internal::Field.of(
         'type',
-        Internal::Types::TEXT,
+        Internal::Types::FILLED,
         required: true,
         refuses: %i[blank colon]
       ),
-      id: Internal::Field.of('id', Internal::Types::TEXT, refuses: %i[blank]),
+      id: Internal::Field.of('id', Internal::Types::FILLED, refuses: %i[blank]),
       tenant: Internal::Field.of('tenant', Internal::Types::TEXT, refuses: %i[blank]),
       properties: Internal::Field.of(
         'properties',
