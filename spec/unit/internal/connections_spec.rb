@@ -307,17 +307,21 @@ RSpec.describe 'Permit::Internal::Connections' do
     end
 
     it 'is replaced if bytes come after the reply was read' do
-      read, sent = Array.new(2) { Queue.new }
+      sockets = []
+      allow(TCPSocket).to(receive(:open).and_wrap_original do |open, *args, **options|
+        open.call(*args, **options).tap { |socket| sockets << socket }
+      end)
+      read = Queue.new
       server.answer do |socket|
         socket.write(StubServer.http(200, 'first'))
         read.pop
-        sent << socket.write(StubServer.http(200, 'wrong'))
+        socket.write(StubServer.http(200, 'wrong'))
       end
       server.reply(200, 'second')
 
       expect(send_one.body).to eq('first')
       read << true
-      sent.pop
+      expect(sockets.first.wait_readable(4)).to be_truthy # They need a moment to arrive.
       expect(send_one.body).to eq('second')
     end
 
