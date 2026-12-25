@@ -1,0 +1,2019 @@
+module Permit
+  UNSET = Permit::UNSET
+  VERSION
+
+class Permit::ApiError < Permit::Error
+  def self.new(message = nil, operation: nil, status: nil, code: nil, detail: nil, request_id: nil, additional_info: nil)
+  def additional_info
+  def code
+  def detail
+  def request_id
+  def status
+
+class Permit::AuthZenDecision < Permit::Model
+  def self.new(decision:, context: UNSET)
+  def allowed?
+  def context
+  def decision
+
+class Permit::AuthZenEvaluation < Permit::Model
+  def self.new(subject:, action:, resource:, context: UNSET)
+  def action
+  def context
+  def resource
+  def subject
+
+class Permit::AuthZenResource < Permit::Model
+  def self.new(type:, id: UNSET, tenant: UNSET, properties: UNSET)
+  def id
+  def properties
+  def tenant
+  def type
+
+class Permit::AuthZenSubject < Permit::Model
+  def self.new(type:, id:, properties: UNSET)
+  def id
+  def properties
+  def type
+
+class Permit::CheckRequest < Permit::Model
+  def self.new(user:, action:, resource:, context: UNSET)
+  def action
+  def context
+  def resource
+  def user
+
+module Permit::Checks
+  def bulk_check(checks)
+  def check(user, action, resource, context: {})
+  def check_in_all_tenants(user, action, resource, context: {})
+  def check_url(user, http_method, url, tenant:, context: {})
+  def filter_objects(user, action, objects, context: {}, &resource_of)
+  def get_all_local_role_assignments(user: UNSET, role: UNSET, tenant: UNSET, resource: UNSET, resource_instance: UNSET, page: 1, per_page: nil)
+  def get_authorized_users(action, resource, context: {})
+  def get_local_role_assignments(user: UNSET, role: UNSET, tenant: UNSET, resource: UNSET, resource_instance: UNSET, page: 1, per_page: nil)
+  def get_scope
+  def get_user_permissions(user, tenants: UNSET, resources: UNSET, resource_types: UNSET, context: {})
+  def get_user_tenants(user, context: {})
+
+class Permit::Client
+  include Permit::Checks
+  def self.new(api_key: UNSET, api_url: UNSET, pdp_url: UNSET, project: nil, environment: nil, timeout: 30, api_timeout: nil, pdp_timeout: nil, max_retries: 3, max_backoff: 5, default_tenant: 'default', context: {}, facts_via_pdp: false, wait_for_sync: nil, sync_policy: nil, ca_file: nil, logger: nil)
+  def access_requests
+  def api_keys
+  def audit_logs
+  def auth_zen
+  def close
+  def condition_set_rules
+  def condition_sets
+  def elements
+  def elements_configs
+  def environments
+  def groups
+  def inspect
+  def pdps
+  def policy_guards
+  def projects
+  def proxy_configs
+  def relationship_tuples
+  def resource_action_groups
+  def resource_actions
+  def resource_attributes
+  def resource_instances
+  def resource_relations
+  def resource_roles
+  def resources
+  def role_assignments
+  def roles
+  def tenants
+  def to_s
+  def user_attributes
+  def user_invites
+  def users
+  def with_scope(project, environment = nil)
+  def with_timeout(seconds)
+
+class Permit::ConflictError < Permit::ApiError
+
+class Permit::ConnectionError < Permit::Error
+
+class Permit::Error < StandardError
+  def self.new(message = nil, operation: nil)
+  def operation
+
+class Permit::FieldError < Data
+  def self.new(location:, message:, type:)
+  def location
+  def message
+  def type
+
+class Permit::ForbiddenError < Permit::ApiError
+
+class Permit::Model
+  def self.new(**given)
+  def ==(other)
+  def deconstruct_keys(_names)
+  def eql?(other)
+  def hash
+  def inspect
+  def key?(name)
+  def to_h
+  def to_s
+  def with(**changes)
+
+module Permit::Models
+
+class Permit::Models::AccessRequestCreateDetails < Permit::Model
+  def self.new(tenant:, role:, resource: UNSET, resource_instance: UNSET)
+  def resource
+  def resource_instance
+  def role
+  def tenant
+
+class Permit::Models::AccessRequestDetails < Permit::Model
+  def elements_config_id
+  def resource
+  def resource_instance
+  def role
+  def tenant
+
+class Permit::Models::AccessRequestListItem < Permit::Model
+  def created_at
+  def details
+  def environment_id
+  def id
+  def organization_id
+  def project_id
+  def reason
+  def requesting_user_email
+  def requesting_user_first_name
+  def requesting_user_id
+  def requesting_user_last_name
+  def reviewed_at
+  def reviewer_comment
+  def reviewer_user_id
+  def status
+  def type
+  def updated_at
+
+class Permit::Models::AccessRequestRead < Permit::Model
+  def created_at
+  def details
+  def environment_id
+  def id
+  def organization_id
+  def project_id
+  def reason
+  def requesting_user_id
+  def reviewed_at
+  def reviewer_comment
+  def reviewer_user_id
+  def status
+  def type
+  def updated_at
+
+class Permit::Models::AccessRequestReview < Permit::Model
+  def self.new(reviewer_comment: UNSET, role: UNSET)
+  def reviewer_comment
+  def role
+
+class Permit::Models::AccessRequestReviewDeny < Permit::Model
+  def self.new(reviewer_comment: UNSET)
+  def reviewer_comment
+
+class Permit::Models::AccessRequestUserCreate < Permit::Model
+  def self.new(details:, reason: UNSET)
+  def details
+  def reason
+
+class Permit::Models::ActionBlockEditable < Permit::Model
+  def self.new(attributes: UNSET, description: UNSET, name: UNSET)
+  def attributes
+  def description
+  def name
+
+class Permit::Models::ActionBlockRead < Permit::Model
+  def attributes
+  def description
+  def id
+  def key
+  def name
+
+module Permit::Models::ApiErrorCode
+  ALL = ["INVALID_INPUT", "INVALID_JWKS_CONFIGURATION", "UNEXPECTED_ERROR", "NOT_FOUND", "DUPLICATE_ENTITY", "EMPTY_DECISION_LOGS", "MISSING_REQUEST_ATTRIBUTE", "FORBIDDEN_ACCESS", "INVALID_PERMISSION_FORMAT", "MISSING_PERMISSIONS", "UNSUPPORTED_ATTRIBUTE_TYPE", "MISSING_RESOURCE_ATTRIBUTE", "MISMATCH_ATTRIBUTES_TYPES", "INVALID_POLICY_REPO_STATUS", "INVALID_SMTP_CONFIGURATION", "MISMATCH_RESOURCE_INSTANCES_TENANTS", "PAGINATION_SIZE_OVERREACHED", "MISMATCH_RELATION_TYPE", "CONCURRENT_OPERATION_DISALLOWED", "UNAUTHORIZED", "CONDITION_SET_OVER_DEPTH", "POLICY_GUARD_PROTECTED", "KEY_SCOPE", "NOT_PROVISIONED", "POLICY_BUILD_NOT_RECORDED"]
+  CONCURRENT_OPERATION_DISALLOWED = "CONCURRENT_OPERATION_DISALLOWED"
+  CONDITION_SET_OVER_DEPTH = "CONDITION_SET_OVER_DEPTH"
+  DUPLICATE_ENTITY = "DUPLICATE_ENTITY"
+  EMPTY_DECISION_LOGS = "EMPTY_DECISION_LOGS"
+  FORBIDDEN_ACCESS = "FORBIDDEN_ACCESS"
+  INVALID_INPUT = "INVALID_INPUT"
+  INVALID_JWKS_CONFIGURATION = "INVALID_JWKS_CONFIGURATION"
+  INVALID_PERMISSION_FORMAT = "INVALID_PERMISSION_FORMAT"
+  INVALID_POLICY_REPO_STATUS = "INVALID_POLICY_REPO_STATUS"
+  INVALID_SMTP_CONFIGURATION = "INVALID_SMTP_CONFIGURATION"
+  KEY_SCOPE = "KEY_SCOPE"
+  MISMATCH_ATTRIBUTES_TYPES = "MISMATCH_ATTRIBUTES_TYPES"
+  MISMATCH_RELATION_TYPE = "MISMATCH_RELATION_TYPE"
+  MISMATCH_RESOURCE_INSTANCES_TENANTS = "MISMATCH_RESOURCE_INSTANCES_TENANTS"
+  MISSING_PERMISSIONS = "MISSING_PERMISSIONS"
+  MISSING_REQUEST_ATTRIBUTE = "MISSING_REQUEST_ATTRIBUTE"
+  MISSING_RESOURCE_ATTRIBUTE = "MISSING_RESOURCE_ATTRIBUTE"
+  NOT_FOUND = "NOT_FOUND"
+  NOT_PROVISIONED = "NOT_PROVISIONED"
+  PAGINATION_SIZE_OVERREACHED = "PAGINATION_SIZE_OVERREACHED"
+  POLICY_BUILD_NOT_RECORDED = "POLICY_BUILD_NOT_RECORDED"
+  POLICY_GUARD_PROTECTED = "POLICY_GUARD_PROTECTED"
+  UNAUTHORIZED = "UNAUTHORIZED"
+  UNEXPECTED_ERROR = "UNEXPECTED_ERROR"
+  UNSUPPORTED_ATTRIBUTE_TYPE = "UNSUPPORTED_ATTRIBUTE_TYPE"
+
+class Permit::Models::ApiKeyCreate < Permit::Model
+  def self.new(organization_id:, access_level: UNSET, environment_id: UNSET, name: UNSET, object_type: UNSET, owner_type: UNSET, project_id: UNSET)
+  def access_level
+  def environment_id
+  def name
+  def object_type
+  def organization_id
+  def owner_type
+  def project_id
+
+module Permit::Models::ApiKeyObjectType
+  ALL = ["org", "project", "env"]
+  ENV = "env"
+  ORG = "org"
+  PROJECT = "project"
+
+module Permit::Models::ApiKeyOwnerType
+  ALL = ["pdp_config", "member", "elements", "nats_pdp_config"]
+  ELEMENTS = "elements"
+  MEMBER = "member"
+  NATS_PDP_CONFIG = "nats_pdp_config"
+  PDP_CONFIG = "pdp_config"
+
+class Permit::Models::ApiKeyRead < Permit::Model
+  def access_level
+  def created_at
+  def environment
+  def environment_id
+  def id
+  def last_used_at
+  def name
+  def object_type
+  def organization_id
+  def owner_type
+  def project
+  def project_id
+  def secret
+
+class Permit::Models::AttributeBlockEditable < Permit::Model
+  def self.new(type:, description: UNSET)
+  def description
+  def type
+
+class Permit::Models::AttributeBlockRead < Permit::Model
+  def description
+  def id
+  def key
+  def type
+
+module Permit::Models::AttributeType
+  ALL = ["bool", "number", "string", "time", "array", "json", "object", "object_array"]
+  ARRAY = "array"
+  BOOL = "bool"
+  JSON = "json"
+  NUMBER = "number"
+  OBJECT = "object"
+  OBJECT_ARRAY = "object_array"
+  STRING = "string"
+  TIME = "time"
+
+class Permit::Models::AuditLogAction < Permit::Model
+  def created_at
+  def id
+  def key
+  def name
+  def updated_at
+
+class Permit::Models::AuditLogDetailedRead < Permit::Model
+  def action
+  def context
+  def decision
+  def environment_id
+  def id
+  def input
+  def objects
+  def organization_id
+  def pdp_config_id
+  def project_id
+  def query
+  def raw_data
+  def resource_type
+  def result
+  def tenant
+  def timestamp
+  def user_email
+  def user_key
+  def user_name
+
+class Permit::Models::AuditLogObjects < Permit::Model
+  def action_object
+  def environment_object
+  def organization_object
+  def pdp_config_object
+  def project_object
+  def resource_type_object
+  def tenant_object
+  def user_object
+
+module Permit::Models::AuditLogQueryType
+  ALL = ["check", "get_user_permissions", "get_authorized_users", "none"]
+  CHECK = "check"
+  GET_AUTHORIZED_USERS = "get_authorized_users"
+  GET_USER_PERMISSIONS = "get_user_permissions"
+  NONE = "none"
+
+class Permit::Models::AuditLogRead < Permit::Model
+  def action
+  def context
+  def decision
+  def environment_id
+  def id
+  def input
+  def organization_id
+  def pdp_config_id
+  def project_id
+  def query
+  def resource_type
+  def result
+  def tenant
+  def timestamp
+  def user_email
+  def user_key
+  def user_name
+
+class Permit::Models::AuditLogResource < Permit::Model
+  def attributes
+  def created_at
+  def id
+  def key
+  def name
+  def updated_at
+
+class Permit::Models::AuditLogResourceAttribute < Permit::Model
+  def key
+  def type
+
+class Permit::Models::AuditLogTenant < Permit::Model
+  def attributes
+  def created_at
+  def id
+  def key
+  def name
+  def updated_at
+
+class Permit::Models::AuditLogUser < Permit::Model
+  def assigned_roles
+  def attributes
+  def created_at
+  def email
+  def first_name
+  def id
+  def key
+  def last_name
+  def updated_at
+
+module Permit::Models::AuthMechanism
+  ALL = ["Bearer", "Basic", "Headers"]
+  BASIC = "Basic"
+  BEARER = "Bearer"
+  HEADERS = "Headers"
+
+class Permit::Models::AuthZenMetadata < Permit::Model
+  def access_evaluation_endpoint
+  def access_evaluations_endpoint
+  def policy_decision_point
+  def search_action_endpoint
+  def search_resource_endpoint
+  def search_subject_endpoint
+
+class Permit::Models::AuthorizedUserAssignment < Permit::Model
+  def resource
+  def role
+  def tenant
+  def user
+
+class Permit::Models::AuthorizedUsers < Permit::Model
+  def resource
+  def tenant
+  def users
+
+class Permit::Models::BulkRoleAssignmentReport < Permit::Model
+  def assignments_created
+
+class Permit::Models::BulkRoleUnassignmentReport < Permit::Model
+  def assignments_removed
+
+class Permit::Models::ConditionSetCreate < Permit::Model
+  def self.new(key:, name:, conditions: UNSET, description: UNSET, parent_id: UNSET, resource_id: UNSET, type: UNSET)
+  def conditions
+  def description
+  def key
+  def name
+  def parent_id
+  def resource_id
+  def type
+
+class Permit::Models::ConditionSetRead < Permit::Model
+  def conditions
+  def created_at
+  def description
+  def environment_id
+  def id
+  def key
+  def name
+  def organization_id
+  def parent_id
+  def project_id
+  def render_issue
+  def resource
+  def resource_id
+  def type
+  def updated_at
+
+class Permit::Models::ConditionSetRenderIssueRead < Permit::Model
+  def code
+  def message
+  def since
+
+class Permit::Models::ConditionSetRuleCreate < Permit::Model
+  def self.new(user_set:, permission:, resource_set:, is_resource: UNSET, is_role: UNSET)
+  def is_resource
+  def is_role
+  def permission
+  def resource_set
+  def user_set
+
+class Permit::Models::ConditionSetRuleRead < Permit::Model
+  def created_at
+  def environment_id
+  def id
+  def key
+  def organization_id
+  def permission
+  def project_id
+  def resource_set
+  def updated_at
+  def user_set
+
+class Permit::Models::ConditionSetRuleRemove < Permit::Model
+  def self.new(user_set:, permission:, resource_set:, is_resource: UNSET, is_role: UNSET)
+  def is_resource
+  def is_role
+  def permission
+  def resource_set
+  def user_set
+
+module Permit::Models::ConditionSetType
+  ALL = ["userset", "resourceset"]
+  RESOURCESET = "resourceset"
+  USERSET = "userset"
+
+class Permit::Models::ConditionSetUpdate < Permit::Model
+  def self.new(conditions: UNSET, description: UNSET, name: UNSET, parent_id: UNSET)
+  def conditions
+  def description
+  def name
+  def parent_id
+
+class Permit::Models::DerivedRoleBlockEdit < Permit::Model
+  def self.new(users_with_role: UNSET, settings: UNSET)
+  def settings
+  def users_with_role
+
+class Permit::Models::DerivedRoleBlockRead < Permit::Model
+  def id
+  def settings
+  def users_with_role
+
+class Permit::Models::DerivedRoleRuleCreate < Permit::Model
+  def self.new(role:, on_resource:, linked_by_relation:, settings: UNSET)
+  def linked_by_relation
+  def on_resource
+  def role
+  def settings
+
+class Permit::Models::DerivedRoleRuleDelete < Permit::Model
+  def self.new(role:, on_resource:, linked_by_relation:, settings: UNSET)
+  def linked_by_relation
+  def on_resource
+  def role
+  def settings
+
+class Permit::Models::DerivedRoleRuleRead < Permit::Model
+  def linked_by_relation
+  def on_resource
+  def relation_id
+  def resource_id
+  def role
+  def role_id
+  def settings
+
+class Permit::Models::ElementsConfigCreate < Permit::Model
+  def self.new(key:, name:, elements_type:, settings:, roles_to_levels:, email_notifications: UNSET, webhook: UNSET)
+  def elements_type
+  def email_notifications
+  def key
+  def name
+  def roles_to_levels
+  def settings
+  def webhook
+
+class Permit::Models::ElementsConfigRead < Permit::Model
+  def created_at
+  def elements_type
+  def email_notifications
+  def environment_id
+  def id
+  def is_active
+  def key
+  def name
+  def organization_id
+  def project_id
+  def roles_to_levels
+  def settings
+  def updated_at
+  def webhook
+
+class Permit::Models::ElementsConfigUpdate < Permit::Model
+  def self.new(roles_to_levels:, elements_type: UNSET, email_notifications: UNSET, name: UNSET, settings: UNSET, webhook: UNSET)
+  def elements_type
+  def email_notifications
+  def name
+  def roles_to_levels
+  def settings
+  def webhook
+
+class Permit::Models::ElementsLogin < Permit::Model
+  def elements_token
+  def error
+  def error_code
+  def extra
+  def redirect_url
+  def token
+
+module Permit::Models::ElementsType
+  ALL = ["user_management", "audit_log", "approval_flow", "operation_approval", "approval_management"]
+  APPROVAL_FLOW = "approval_flow"
+  APPROVAL_MANAGEMENT = "approval_management"
+  AUDIT_LOG = "audit_log"
+  OPERATION_APPROVAL = "operation_approval"
+  USER_MANAGEMENT = "user_management"
+
+class Permit::Models::EnvironmentCopy < Permit::Model
+  def self.new(target_environment:, conflict_strategy: UNSET, delete_target_only_condition_sets: UNSET, scope: UNSET)
+  def conflict_strategy
+  def delete_target_only_condition_sets
+  def scope
+  def target_environment
+
+module Permit::Models::EnvironmentCopyConflictStrategy
+  ALL = ["fail", "overwrite"]
+  FAIL = "fail"
+  OVERWRITE = "overwrite"
+
+class Permit::Models::EnvironmentCopyScope < Permit::Model
+  def self.new(custom_policies: UNSET, resource_sets: UNSET, resources: UNSET, roles: UNSET, user_sets: UNSET)
+  def custom_policies
+  def resource_sets
+  def resources
+  def roles
+  def user_sets
+
+class Permit::Models::EnvironmentCopyScopeFilters < Permit::Model
+  def self.new(exclude: UNSET, include: UNSET)
+  def exclude
+  def include
+
+class Permit::Models::EnvironmentCopyTarget < Permit::Model
+  def self.new(existing: UNSET, new_environment: UNSET)
+  def existing
+  def new_environment
+
+class Permit::Models::EnvironmentCreate < Permit::Model
+  def self.new(key:, name:, custom_branch_name: UNSET, description: UNSET, jwks: UNSET, settings: UNSET)
+  def custom_branch_name
+  def description
+  def jwks
+  def key
+  def name
+  def settings
+
+class Permit::Models::EnvironmentRead < Permit::Model
+  def created_at
+  def custom_branch_name
+  def description
+  def email_configuration
+  def id
+  def jwks
+  def jwks_unpinned
+  def key
+  def name
+  def organization_id
+  def project_id
+  def settings
+  def updated_at
+
+class Permit::Models::EnvironmentStatistics < Permit::Model
+  def has_decision_logs
+  def mau
+  def policies
+  def resources
+  def roles
+  def tenants
+  def users
+
+class Permit::Models::EnvironmentUpdate < Permit::Model
+  def self.new(custom_branch_name: UNSET, description: UNSET, jwks: UNSET, name: UNSET, settings: UNSET)
+  def custom_branch_name
+  def description
+  def jwks
+  def name
+  def settings
+
+class Permit::Models::EnvironmentWithStatistics < Permit::Model
+  def created_at
+  def custom_branch_name
+  def description
+  def id
+  def jwks
+  def jwks_unpinned
+  def key
+  def name
+  def organization_id
+  def pdp_configs
+  def project_id
+  def settings
+  def stats
+  def updated_at
+
+class Permit::Models::ErrorDetails < Permit::Model
+  def additional_info
+  def error_code
+  def id
+  def message
+  def support_link
+  def title
+
+class Permit::Models::GroupAddRole < Permit::Model
+  def self.new(role:, resource_instance:, resource:, tenant:)
+  def resource
+  def resource_instance
+  def role
+  def tenant
+
+class Permit::Models::GroupAssignUser < Permit::Model
+  def self.new(tenant:)
+  def tenant
+
+class Permit::Models::GroupAssignment < Permit::Model
+  def self.new(group_instance_key:)
+  def group_instance_key
+
+class Permit::Models::GroupCreate < Permit::Model
+  def self.new(group_instance_key:, group_tenant:, group_resource_type_key: UNSET)
+  def group_instance_key
+  def group_resource_type_key
+  def group_tenant
+
+class Permit::Models::GroupRead < Permit::Model
+  def group_instance_key
+  def group_resource_type_key
+  def group_tenant
+  def id
+
+class Permit::Models::GroupRoleRead < Permit::Model
+  def key
+  def resource
+  def resource_instance
+
+class Permit::Models::GroupRoleResource < Permit::Model
+  def id
+  def key
+
+class Permit::Models::GroupUserRead < Permit::Model
+  def id
+  def key
+
+class Permit::Models::GroupWithMembers < Permit::Model
+  def assigned_roles
+  def group_instance_key
+  def group_resource_type_key
+  def group_tenant
+  def users
+
+class Permit::Models::Jwks < Permit::Model
+  def self.new(keys:)
+  def keys
+
+class Permit::Models::JwksConfig < Permit::Model
+  def self.new(audience: UNSET, issuer: UNSET, jwks: UNSET, ttl: UNSET, url: UNSET, user_key_claim: UNSET)
+  def audience
+  def issuer
+  def jwks
+  def ttl
+  def url
+  def user_key_claim
+
+class Permit::Models::LocalRoleAssignment < Permit::Model
+  def resource_instance
+  def role
+  def tenant
+  def user
+
+class Permit::Models::MappingRule < Permit::Model
+  def self.new(http_method:, url:, resource:, action: UNSET, headers: UNSET, priority: UNSET, url_type: UNSET)
+  def action
+  def headers
+  def http_method
+  def priority
+  def resource
+  def url
+  def url_type
+
+module Permit::Models::MappingRuleHttpMethod
+  ALL = ["get", "post", "put", "patch", "delete", "head", "options"]
+  DELETE = "delete"
+  GET = "get"
+  HEAD = "head"
+  OPTIONS = "options"
+  PATCH = "patch"
+  POST = "post"
+  PUT = "put"
+
+class Permit::Models::MappingRuleUpdate < Permit::Model
+  def self.new(http_method:, url:, resource:, action: UNSET, headers: UNSET, priority: UNSET, should_delete: UNSET, url_type: UNSET)
+  def action
+  def headers
+  def http_method
+  def priority
+  def resource
+  def should_delete
+  def url
+  def url_type
+
+module Permit::Models::MappingRuleUrlType
+  ALL = ["regex"]
+  REGEX = "regex"
+
+module Permit::Models::MemberAccessLevel
+  ADMIN = "admin"
+  ALL = ["admin", "write", "read", "no_access"]
+  NO_ACCESS = "no_access"
+  READ = "read"
+  WRITE = "write"
+
+module Permit::Models::MissingUserPolicy
+  ALL = ["fail", "ignore", "create"]
+  CREATE = "create"
+  FAIL = "fail"
+  IGNORE = "ignore"
+
+class Permit::Models::ObjectPermissions < Permit::Model
+  def permissions
+  def resource
+  def roles
+  def tenant
+
+class Permit::Models::OperationApprovalCreateDetails < Permit::Model
+  def self.new(tenant:, resource:, resource_instance: UNSET)
+  def resource
+  def resource_instance
+  def tenant
+
+class Permit::Models::OperationApprovalDetails < Permit::Model
+  def elements_config_id
+  def resource
+  def resource_instance
+  def tenant
+
+class Permit::Models::OperationApprovalListItem < Permit::Model
+  def created_at
+  def details
+  def environment_id
+  def id
+  def organization_id
+  def project_id
+  def reason
+  def requesting_user_email
+  def requesting_user_first_name
+  def requesting_user_id
+  def requesting_user_last_name
+  def resource_instance_key
+  def resource_key
+  def reviewed_at
+  def reviewer_comment
+  def reviewer_user_id
+  def status
+  def type
+  def updated_at
+
+class Permit::Models::OperationApprovalRead < Permit::Model
+  def created_at
+  def details
+  def environment_id
+  def id
+  def organization_id
+  def project_id
+  def reason
+  def requesting_user_id
+  def reviewed_at
+  def reviewer_comment
+  def reviewer_user_id
+  def status
+  def type
+  def updated_at
+
+class Permit::Models::OperationApprovalReview < Permit::Model
+  def self.new(reviewer_comment: UNSET)
+  def reviewer_comment
+
+class Permit::Models::OperationApprovalUserCreate < Permit::Model
+  def self.new(details:, reason: UNSET)
+  def details
+  def reason
+
+class Permit::Models::PdpConfigRead < Permit::Model
+  def debug_audit_logs
+  def environment_id
+  def id
+  def min_pdp_version
+  def name
+  def num_shards
+  def organization_id
+  def project_id
+
+class Permit::Models::PdpDataRefreshRequest < Permit::Model
+  def self.new(reason: UNSET, shard_id: UNSET)
+  def reason
+  def shard_id
+
+class Permit::Models::PdpDataRefreshResponse < Permit::Model
+  def pdp_ids
+  def update_id
+
+class Permit::Models::PermissionLevelRoleRead < Permit::Model
+  def id
+  def key
+  def name
+  def resource_id
+
+class Permit::Models::PolicyGuardConditionSet < Permit::Model
+  def self.new(key:, attribute:, operator:, value:)
+  def attribute
+  def key
+  def operator
+  def value
+
+class Permit::Models::PolicyGuardRuleCreate < Permit::Model
+  def self.new(resource_key:, action_key:, is_allowed:, resource_set: UNSET, role_key: UNSET, user_set: UNSET)
+  def action_key
+  def is_allowed
+  def resource_key
+  def resource_set
+  def role_key
+  def user_set
+
+class Permit::Models::PolicyGuardRuleItem < Permit::Model
+  def self.new(resource_key:, action_key:, resource_set: UNSET, role_key: UNSET, user_set: UNSET)
+  def action_key
+  def resource_key
+  def resource_set
+  def role_key
+  def user_set
+
+class Permit::Models::PolicyGuardRuleRead < Permit::Model
+  def action_key
+  def id
+  def is_allowed
+  def organization_id
+  def resource_key
+  def resource_set
+  def role_key
+  def scope_id
+  def user_set
+
+class Permit::Models::PolicyGuardScopeAssociate < Permit::Model
+  def self.new(project_id:)
+  def project_id
+
+class Permit::Models::PolicyGuardScopeCreate < Permit::Model
+  def self.new(key:, policy_guard_scope_details: UNSET)
+  def key
+  def policy_guard_scope_details
+
+class Permit::Models::PolicyGuardScopeDetail < Permit::Model
+  def project_id
+
+class Permit::Models::PolicyGuardScopeDetailCreate < Permit::Model
+  def self.new(project_id:)
+  def project_id
+
+class Permit::Models::PolicyGuardScopeRead < Permit::Model
+  def id
+  def key
+  def organization_id
+  def policy_guard_scope_details
+
+class Permit::Models::ProjectCreate < Permit::Model
+  def self.new(key:, name:, active_policy_repo_id: UNSET, description: UNSET, initial_environments: UNSET, settings: UNSET, urn_namespace: UNSET)
+  def active_policy_repo_id
+  def description
+  def initial_environments
+  def key
+  def name
+  def settings
+  def urn_namespace
+
+class Permit::Models::ProjectRead < Permit::Model
+  def active_policy_repo_id
+  def created_at
+  def description
+  def id
+  def key
+  def name
+  def organization_id
+  def settings
+  def updated_at
+  def urn_namespace
+
+class Permit::Models::ProjectUpdate < Permit::Model
+  def self.new(active_policy_repo_id: UNSET, description: UNSET, name: UNSET, settings: UNSET)
+  def active_policy_repo_id
+  def description
+  def name
+  def settings
+
+class Permit::Models::ProxyConfigCreate < Permit::Model
+  def self.new(key:, name:, secret:, auth_mechanism: UNSET, mapping_rules: UNSET)
+  def auth_mechanism
+  def key
+  def mapping_rules
+  def name
+  def secret
+
+class Permit::Models::ProxyConfigRead < Permit::Model
+  def auth_mechanism
+  def created_at
+  def environment_id
+  def id
+  def key
+  def mapping_rules
+  def name
+  def organization_id
+  def project_id
+  def secret
+  def updated_at
+
+class Permit::Models::ProxyConfigUpdate < Permit::Model
+  def self.new(auth_mechanism: UNSET, mapping_rules: UNSET, name: UNSET, secret: UNSET)
+  def auth_mechanism
+  def mapping_rules
+  def name
+  def secret
+
+class Permit::Models::RelationBlockRead < Permit::Model
+  def resource
+  def resource_id
+
+class Permit::Models::RelationCreate < Permit::Model
+  def self.new(key:, name:, subject_resource:, description: UNSET)
+  def description
+  def key
+  def name
+  def subject_resource
+
+class Permit::Models::RelationRead < Permit::Model
+  def created_at
+  def description
+  def environment_id
+  def id
+  def key
+  def name
+  def object_resource
+  def object_resource_id
+  def organization_id
+  def project_id
+  def subject_resource
+  def subject_resource_id
+  def updated_at
+
+class Permit::Models::RelationSummary < Permit::Model
+  def description
+  def key
+  def name
+
+class Permit::Models::RelationshipTupleCreate < Permit::Model
+  def self.new(subject:, relation:, object_key:, tenant: UNSET)
+  def object_key
+  def relation
+  def subject
+  def tenant
+
+class Permit::Models::RelationshipTupleDelete < Permit::Model
+  def self.new(subject:, relation:, object_key:)
+  def object_key
+  def relation
+  def subject
+
+class Permit::Models::RelationshipTupleDetailedRead < Permit::Model
+  def created_at
+  def environment_id
+  def id
+  def object_details
+  def object_key
+  def object_uuid
+  def organization_id
+  def project_id
+  def relation
+  def relation_details
+  def relation_id
+  def subject
+  def subject_details
+  def subject_id
+  def tenant
+  def tenant_details
+  def tenant_id
+  def updated_at
+
+class Permit::Models::RelationshipTupleRead < Permit::Model
+  def created_at
+  def environment_id
+  def id
+  def object_key
+  def object_uuid
+  def organization_id
+  def project_id
+  def relation
+  def relation_id
+  def subject
+  def subject_id
+  def tenant
+  def tenant_id
+  def updated_at
+
+class Permit::Models::RelationshipTupleSummary < Permit::Model
+  def object_key
+  def relation
+  def subject
+
+module Permit::Models::RenderIssueCode
+  ALL = ["opa_check", "unreadable", "portability", "too_large"]
+  OPA_CHECK = "opa_check"
+  PORTABILITY = "portability"
+  TOO_LARGE = "too_large"
+  UNREADABLE = "unreadable"
+
+module Permit::Models::RequestStatus
+  ALL = ["pending", "approved", "denied", "canceled"]
+  APPROVED = "approved"
+  CANCELED = "canceled"
+  DENIED = "denied"
+  PENDING = "pending"
+
+module Permit::Models::RequestType
+  ACCESS_REQUEST = "access_request"
+  ALL = ["access_request", "operation_approval"]
+  OPERATION_APPROVAL = "operation_approval"
+
+class Permit::Models::ResourceActionCreate < Permit::Model
+  def self.new(key:, name:, attributes: UNSET, description: UNSET)
+  def attributes
+  def description
+  def key
+  def name
+
+class Permit::Models::ResourceActionGroupCreate < Permit::Model
+  def self.new(key:, name:, actions: UNSET, attributes: UNSET, description: UNSET)
+  def actions
+  def attributes
+  def description
+  def key
+  def name
+
+class Permit::Models::ResourceActionGroupRead < Permit::Model
+  def actions
+  def attributes
+  def created_at
+  def description
+  def environment_id
+  def id
+  def key
+  def name
+  def organization_id
+  def project_id
+  def resource_id
+  def updated_at
+
+class Permit::Models::ResourceActionGroupUpdate < Permit::Model
+  def self.new(actions: UNSET, attributes: UNSET, description: UNSET, name: UNSET)
+  def actions
+  def attributes
+  def description
+  def name
+
+class Permit::Models::ResourceActionRead < Permit::Model
+  def attributes
+  def created_at
+  def description
+  def environment_id
+  def id
+  def key
+  def name
+  def organization_id
+  def permission_name
+  def project_id
+  def resource_id
+  def updated_at
+
+class Permit::Models::ResourceActionUpdate < Permit::Model
+  def self.new(attributes: UNSET, description: UNSET, name: UNSET)
+  def attributes
+  def description
+  def name
+
+class Permit::Models::ResourceAttributeCreate < Permit::Model
+  def self.new(key:, type:, description: UNSET)
+  def description
+  def key
+  def type
+
+class Permit::Models::ResourceAttributeRead < Permit::Model
+  def built_in
+  def created_at
+  def description
+  def environment_id
+  def id
+  def key
+  def organization_id
+  def project_id
+  def resource_id
+  def resource_key
+  def type
+  def updated_at
+
+class Permit::Models::ResourceAttributeUpdate < Permit::Model
+  def self.new(description: UNSET, type: UNSET)
+  def description
+  def type
+
+class Permit::Models::ResourceCreate < Permit::Model
+  def self.new(key:, name:, actions:, attributes: UNSET, description: UNSET, relations: UNSET, roles: UNSET, type_attributes: UNSET, urn: UNSET)
+  def actions
+  def attributes
+  def description
+  def key
+  def name
+  def relations
+  def roles
+  def type_attributes
+  def urn
+
+class Permit::Models::ResourceDetails < Permit::Model
+  def attributes
+  def key
+  def type
+
+class Permit::Models::ResourceInstanceCreate < Permit::Model
+  def self.new(key:, resource:, tenant:, attributes: UNSET)
+  def attributes
+  def key
+  def resource
+  def tenant
+
+class Permit::Models::ResourceInstanceDetailedRead < Permit::Model
+  def attributes
+  def created_at
+  def environment_id
+  def id
+  def key
+  def organization_id
+  def project_id
+  def relationships
+  def resource
+  def resource_id
+  def tenant
+  def tenant_id
+  def updated_at
+
+class Permit::Models::ResourceInstanceRead < Permit::Model
+  def attributes
+  def created_at
+  def environment_id
+  def id
+  def key
+  def organization_id
+  def project_id
+  def resource
+  def resource_id
+  def tenant
+  def tenant_id
+  def updated_at
+
+class Permit::Models::ResourceInstanceSummary < Permit::Model
+  def attributes
+  def key
+  def resource
+  def tenant
+
+class Permit::Models::ResourceInstanceUpdate < Permit::Model
+  def self.new(attributes: UNSET)
+  def attributes
+
+class Permit::Models::ResourceRead < Permit::Model
+  def action_groups
+  def actions
+  def attributes
+  def created_at
+  def description
+  def environment_id
+  def id
+  def key
+  def name
+  def organization_id
+  def project_id
+  def relations
+  def roles
+  def type_attributes
+  def updated_at
+  def urn
+
+class Permit::Models::ResourceReplace < Permit::Model
+  def self.new(name:, actions:, attributes: UNSET, description: UNSET, relations: UNSET, roles: UNSET, type_attributes: UNSET, urn: UNSET)
+  def actions
+  def attributes
+  def description
+  def name
+  def relations
+  def roles
+  def type_attributes
+  def urn
+
+class Permit::Models::ResourceRoleCreate < Permit::Model
+  def self.new(key:, name:, attributes: UNSET, description: UNSET, extended_roles: UNSET, granted_to: UNSET, permissions: UNSET)
+  def attributes
+  def description
+  def extended_roles
+  def granted_to
+  def key
+  def name
+  def permissions
+
+class Permit::Models::ResourceRoleRead < Permit::Model
+  def attributes
+  def created_at
+  def description
+  def environment_id
+  def extended_roles
+  def granted_to
+  def id
+  def key
+  def name
+  def organization_id
+  def permissions
+  def project_id
+  def resource
+  def resource_id
+  def updated_at
+
+class Permit::Models::ResourceRoleUpdate < Permit::Model
+  def self.new(attributes: UNSET, description: UNSET, extended_roles: UNSET, granted_to: UNSET, name: UNSET, permissions: UNSET)
+  def attributes
+  def description
+  def extended_roles
+  def granted_to
+  def name
+  def permissions
+
+class Permit::Models::ResourceUpdate < Permit::Model
+  def self.new(actions: UNSET, attributes: UNSET, description: UNSET, name: UNSET, relations: UNSET, roles: UNSET, type_attributes: UNSET, urn: UNSET)
+  def actions
+  def attributes
+  def description
+  def name
+  def relations
+  def roles
+  def type_attributes
+  def urn
+
+class Permit::Models::RoleAssignmentCreate < Permit::Model
+  def self.new(role:, user:, resource_instance: UNSET, tenant: UNSET)
+  def resource_instance
+  def role
+  def tenant
+  def user
+
+class Permit::Models::RoleAssignmentDetailedRead < Permit::Model
+  def created_at
+  def environment_id
+  def id
+  def organization_id
+  def project_id
+  def resource_instance
+  def role
+  def tenant
+  def user
+
+class Permit::Models::RoleAssignmentRead < Permit::Model
+  def created_at
+  def environment_id
+  def id
+  def organization_id
+  def project_id
+  def resource_instance
+  def resource_instance_id
+  def role
+  def role_id
+  def tenant
+  def tenant_id
+  def user
+  def user_id
+
+class Permit::Models::RoleAssignmentRemove < Permit::Model
+  def self.new(role:, user:, tenant:, resource_instance: UNSET)
+  def resource_instance
+  def role
+  def tenant
+  def user
+
+class Permit::Models::RoleAssignmentResourceInstance < Permit::Model
+  def attributes
+  def id
+  def key
+  def resource
+
+class Permit::Models::RoleAssignmentRole < Permit::Model
+  def id
+  def key
+  def name
+  def permissions
+
+class Permit::Models::RoleAssignmentTenant < Permit::Model
+  def attributes
+  def id
+  def key
+  def name
+
+class Permit::Models::RoleAssignmentUser < Permit::Model
+  def attributes
+  def email
+  def first_name
+  def id
+  def key
+  def last_name
+
+class Permit::Models::RoleBlockEditable < Permit::Model
+  def self.new(name:, attributes: UNSET, description: UNSET, extended_roles: UNSET, granted_to: UNSET, permissions: UNSET)
+  def attributes
+  def description
+  def extended_roles
+  def granted_to
+  def name
+  def permissions
+
+class Permit::Models::RoleCreate < Permit::Model
+  def self.new(key:, name:, attributes: UNSET, description: UNSET, extended_roles: UNSET, granted_to: UNSET, permissions: UNSET)
+  def attributes
+  def description
+  def extended_roles
+  def granted_to
+  def key
+  def name
+  def permissions
+
+class Permit::Models::RoleCreateBulk < Permit::Model
+  def self.new(key:, name:, attributes: UNSET, description: UNSET, extended_roles: UNSET, granted_to: UNSET, permissions: UNSET, resource: UNSET)
+  def attributes
+  def description
+  def extended_roles
+  def granted_to
+  def key
+  def name
+  def permissions
+  def resource
+
+class Permit::Models::RoleCreateBulkOperationResult < Permit::Model
+  def created
+  def updated
+
+class Permit::Models::RoleDerivationSettings < Permit::Model
+  def self.new(no_direct_roles_on_object: UNSET)
+  def no_direct_roles_on_object
+
+class Permit::Models::RoleRead < Permit::Model
+  def attributes
+  def created_at
+  def description
+  def environment_id
+  def extended_roles
+  def granted_to
+  def id
+  def key
+  def name
+  def organization_id
+  def permissions
+  def project_id
+  def updated_at
+
+class Permit::Models::RoleUpdate < Permit::Model
+  def self.new(attributes: UNSET, description: UNSET, extended_roles: UNSET, granted_to: UNSET, name: UNSET, permissions: UNSET)
+  def attributes
+  def description
+  def extended_roles
+  def granted_to
+  def name
+  def permissions
+
+module Permit::Models::SearchOperator
+  ALL = ["startswith", "endswith", "contains"]
+  CONTAINS = "contains"
+  ENDSWITH = "endswith"
+  STARTSWITH = "startswith"
+
+class Permit::Models::TaskResultEnvironmentRead < Permit::Model
+  def error
+  def result
+  def status
+  def task_id
+
+class Permit::Models::TaskResultPolicyGuardScopeRead < Permit::Model
+  def error
+  def result
+  def status
+  def task_id
+
+module Permit::Models::TaskStatus
+  ALL = ["processing", "success", "failure", "cancelled"]
+  CANCELLED = "cancelled"
+  FAILURE = "failure"
+  PROCESSING = "processing"
+  SUCCESS = "success"
+
+class Permit::Models::TenantCreate < Permit::Model
+  def self.new(key:, name:, attributes: UNSET, description: UNSET)
+  def attributes
+  def description
+  def key
+  def name
+
+class Permit::Models::TenantDetails < Permit::Model
+  def attributes
+  def key
+
+class Permit::Models::TenantRead < Permit::Model
+  def attributes
+  def created_at
+  def description
+  def environment_id
+  def id
+  def key
+  def last_action_at
+  def name
+  def organization_id
+  def project_id
+  def updated_at
+
+class Permit::Models::TenantSummary < Permit::Model
+  def attributes
+  def description
+  def key
+  def name
+
+class Permit::Models::TenantUpdate < Permit::Model
+  def self.new(attributes: UNSET, description: UNSET, name: UNSET)
+  def attributes
+  def description
+  def name
+
+class Permit::Models::UserCreate < Permit::Model
+  def self.new(key:, attributes: UNSET, email: UNSET, first_name: UNSET, last_name: UNSET, role_assignments: UNSET)
+  def attributes
+  def email
+  def first_name
+  def key
+  def last_name
+  def role_assignments
+
+class Permit::Models::UserInTenant < Permit::Model
+  def resource_instance_roles
+  def roles
+  def status
+  def tenant
+
+class Permit::Models::UserInviteApprove < Permit::Model
+  def self.new(email:, key:, attributes: UNSET)
+  def attributes
+  def email
+  def key
+
+class Permit::Models::UserInviteCreate < Permit::Model
+  def self.new(email:, role_id:, tenant_id:, status:, first_name: UNSET, key: UNSET, last_name: UNSET, resource_instance_id: UNSET)
+  def email
+  def first_name
+  def key
+  def last_name
+  def resource_instance_id
+  def role_id
+  def status
+  def tenant_id
+
+class Permit::Models::UserInviteRead < Permit::Model
+  def created_at
+  def email
+  def environment_id
+  def first_name
+  def id
+  def key
+  def last_name
+  def organization_id
+  def project_id
+  def resource_instance_id
+  def role_id
+  def status
+  def tenant_id
+  def updated_at
+
+module Permit::Models::UserInviteStatus
+  ALL = ["pending", "approved"]
+  APPROVED = "approved"
+  PENDING = "pending"
+
+class Permit::Models::UserInviteUpdate < Permit::Model
+  def self.new(email:, role_id:, tenant_id:, status:, first_name:, key:, last_name:, resource_instance_id:)
+  def email
+  def first_name
+  def key
+  def last_name
+  def resource_instance_id
+  def role_id
+  def status
+  def tenant_id
+
+class Permit::Models::UserRead < Permit::Model
+  def associated_tenants
+  def attributes
+  def created_at
+  def email
+  def environment_id
+  def first_name
+  def id
+  def key
+  def last_name
+  def organization_id
+  def project_id
+  def roles
+  def updated_at
+
+class Permit::Models::UserResourceInstanceRole < Permit::Model
+  def resource
+  def resource_instance
+  def role
+
+class Permit::Models::UserRole < Permit::Model
+  def role
+  def tenant
+
+class Permit::Models::UserRoleCreate < Permit::Model
+  def self.new(role:, resource_instance: UNSET, tenant: UNSET)
+  def resource_instance
+  def role
+  def tenant
+
+class Permit::Models::UserRoleRemove < Permit::Model
+  def self.new(role:, tenant:, resource_instance: UNSET)
+  def resource_instance
+  def role
+  def tenant
+
+module Permit::Models::UserStatus
+  ACTIVE = "active"
+  ALL = ["active", "pending"]
+  PENDING = "pending"
+
+class Permit::Models::UserUpdate < Permit::Model
+  def self.new(attributes: UNSET, email: UNSET, first_name: UNSET, last_name: UNSET)
+  def attributes
+  def email
+  def first_name
+  def last_name
+
+class Permit::Models::WebhookCreateWithElements < Permit::Model
+  def self.new(url:, bearer_token: UNSET)
+  def bearer_token
+  def url
+
+class Permit::Models::WebhookRead < Permit::Model
+  def created_at
+  def environment_id
+  def id
+  def organization_id
+  def project_id
+  def type
+  def updated_at
+  def url
+
+module Permit::Models::WebhookType
+  ALL = ["elements", "pdp_sync_error"]
+  ELEMENTS = "elements"
+  PDP_SYNC_ERROR = "pdp_sync_error"
+
+class Permit::Models::WebhookUpdate < Permit::Model
+  def self.new(url:, bearer_token: UNSET)
+  def bearer_token
+  def url
+
+class Permit::NotFoundError < Permit::ApiError
+
+class Permit::Page
+  include Enumerable
+  def self.new(items:, page: 1, total_count: nil, page_count: nil)
+  def each(&block)
+  def inspect
+  def items
+  def page
+  def page_count
+  def to_s
+  def total_count
+
+class Permit::Pages
+  include Enumerable
+  def each(&block)
+  def inspect
+  def to_s
+
+class Permit::ProxyConfigSecret
+  def self.basic(username, password)
+  def self.bearer(token)
+  def self.headers(values)
+  def ==(other)
+  def eql?(other)
+  def hash
+  def inspect
+  def marshal_dump
+  def mechanism
+  def reveal
+  def to_s
+
+class Permit::RateLimitedError < Permit::ApiError
+  def self.new(message = nil, retry_after: nil, **rest)
+  def retry_after
+
+class Permit::Resource < Permit::Model
+  def self.new(type:, key: UNSET, tenant: UNSET, attributes: UNSET, context: UNSET)
+  def attributes
+  def context
+  def key
+  def tenant
+  def type
+
+class Permit::Scope < Data
+  def self.new(project:, environment:)
+  def environment
+  def project
+
+class Permit::Secret
+  def self.new(text)
+  def ==(other)
+  def eql?(other)
+  def hash
+  def inspect
+  def marshal_dump
+  def reveal
+  def to_s
+
+class Permit::ServerError < Permit::ApiError
+
+module Permit::Services
+
+class Permit::Services::AccessRequests
+  def all(config:, user:, tenant:, resource: UNSET, resource_instance_id: UNSET, role: UNSET, status: UNSET, page: 1, per_page: nil)
+  def approve(request, review = UNSET, config:, user:, tenant:, **fields)
+  def cancel(request, config:, user:, tenant:)
+  def create(request = UNSET, config:, user:, tenant:, **fields)
+  def deny(request, review = UNSET, config:, user:, tenant:, **fields)
+  def get(request, config:, user:, tenant:)
+  def list(config:, user:, tenant:, resource: UNSET, resource_instance_id: UNSET, role: UNSET, status: UNSET, page: 1, per_page: nil)
+  def update_reviewer(request, review = UNSET, config:, user:, tenant:, **fields)
+
+class Permit::Services::ApiKeys
+  def all(object_type: UNSET, project: UNSET, page: 1, per_page: nil)
+  def create(api_key = UNSET, **fields)
+  def delete(api_key_id)
+  def get(api_key_id)
+  def get_environment_key(project, environment)
+  def list(object_type: UNSET, project: UNSET, page: 1, per_page: nil)
+  def rotate_secret(api_key_id)
+
+class Permit::Services::AuditLogs
+  def all(action: UNSET, decision: UNSET, pdp_id: UNSET, query: UNSET, resources: UNSET, tenant: UNSET, timestamp_from: UNSET, timestamp_to: UNSET, users: UNSET, page: 1, per_page: nil)
+  def get(audit_log_id)
+  def list(action: UNSET, decision: UNSET, pdp_id: UNSET, query: UNSET, resources: UNSET, tenant: UNSET, timestamp_from: UNSET, timestamp_to: UNSET, users: UNSET, page: 1, per_page: nil)
+
+class Permit::Services::AuthZen
+  def evaluation(evaluation = UNSET, **fields)
+  def evaluations(evaluations)
+  def metadata
+  def search_actions(subject, resource, context: {})
+  def search_resources(subject, action, resource_type, context: {})
+  def search_subjects(subject_type, action, resource, context: {})
+
+class Permit::Services::ConditionSetRules
+  def all(permission: UNSET, resource_set: UNSET, user_set: UNSET, page: 1, per_page: nil)
+  def create(rule = UNSET, **fields)
+  def delete(rule = UNSET, **fields)
+  def list(permission: UNSET, resource_set: UNSET, user_set: UNSET, page: 1, per_page: nil)
+
+class Permit::Services::ConditionSets
+  def all(include_total_count: false, search: UNSET, type: UNSET, page: 1, per_page: nil)
+  def ancestors(condition_set)
+  def create(condition_set = UNSET, **fields)
+  def delete(condition_set)
+  def descendants(condition_set)
+  def get(condition_set)
+  def list(include_total_count: false, search: UNSET, type: UNSET, page: 1, per_page: nil)
+  def update(condition_set, update = UNSET, **fields)
+
+class Permit::Services::Elements
+  def all_access_requests(config, elements_token:, resource: UNSET, resource_instance_id: UNSET, role: UNSET, status: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def approve_access_request(config, request, review = UNSET, elements_token:, **fields)
+  def approve_operation_approval(config, approval, review = UNSET, elements_token:, **fields)
+  def cancel_access_request(config, request, elements_token:)
+  def cancel_operation_approval(config, approval, elements_token:)
+  def create_access_request(config, request = UNSET, elements_token:, **fields)
+  def create_operation_approval(config, approval = UNSET, elements_token:, **fields)
+  def deny_access_request(config, request, review = UNSET, elements_token:, **fields)
+  def deny_operation_approval(config, approval, review = UNSET, elements_token:, **fields)
+  def get_access_request(config, request, elements_token:)
+  def get_operation_approval(config, approval, elements_token:)
+  def list_access_requests(config, elements_token:, resource: UNSET, resource_instance_id: UNSET, role: UNSET, status: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def list_operation_approvals(config, elements_token:, resource: UNSET, resource_instance: UNSET, status: UNSET, page: 1, per_page: nil)
+  def login_as(user:, tenant:)
+  def update_access_request_reviewer(config, request, review = UNSET, elements_token:, **fields)
+  def update_operation_approval_reviewer(config, approval, review = UNSET, elements_token:, **fields)
+
+class Permit::Services::ElementsConfigs
+  def all(page: 1, per_page: nil)
+  def create(config = UNSET, **fields)
+  def delete(config)
+  def get(config)
+  def list(page: 1, per_page: nil)
+  def update(config, update = UNSET, **fields)
+
+class Permit::Services::Environments
+  def all(project, page: 1, per_page: nil)
+  def copy(project, environment, copy = UNSET, **fields)
+  def create(project, environment = UNSET, **fields)
+  def delete(project, environment)
+  def get(project, environment)
+  def get_copy_result(project, environment, task_id, wait: UNSET)
+  def list(project, page: 1, per_page: nil)
+  def start_copy(project, environment, copy = UNSET, wait: UNSET, **fields)
+  def stats(project, environment)
+  def update(project, environment, changes = UNSET, **fields)
+
+class Permit::Services::Groups
+  def all(resource: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def all_children(group, page: 1, per_page: nil)
+  def all_parents(group, page: 1, per_page: nil)
+  def all_roles(group, page: 1, per_page: nil)
+  def all_users(group, page: 1, per_page: nil)
+  def assign_role_to_group(group, role = UNSET, **fields)
+  def assign_user_to_group(user, group, assignment = UNSET, **fields)
+  def create(group = UNSET, **fields)
+  def delete(group)
+  def get(group)
+  def join_group(member, group = UNSET, **fields)
+  def leave_group(member, group = UNSET, **fields)
+  def list(resource: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def list_children(group, page: 1, per_page: nil)
+  def list_parents(group, page: 1, per_page: nil)
+  def list_roles(group, page: 1, per_page: nil)
+  def list_users(group, page: 1, per_page: nil)
+  def remove_role_from_group(group, role = UNSET, **fields)
+  def remove_user_from_group(user, group, assignment = UNSET, **fields)
+
+class Permit::Services::Pdps
+  def all(page: 1, per_page: nil)
+  def list(page: 1, per_page: nil)
+  def refresh(request = UNSET, **fields)
+  def refresh_pdp(pdp_id, request = UNSET, **fields)
+
+class Permit::Services::PolicyGuards
+  def all_rules(scope, page: 1, per_page: nil)
+  def all_scopes(page: 1, per_page: nil)
+  def associate_project(scope, project = UNSET, wait: UNSET, **fields)
+  def create_rule(scope, rule = UNSET, wait: UNSET, **fields)
+  def create_scope(scope = UNSET, **fields)
+  def delete_rule(scope, rule = UNSET, **fields)
+  def delete_scope(scope)
+  def disassociate_project(scope, project = UNSET, **fields)
+  def get_scope(scope)
+  def list_rules(scope, page: 1, per_page: nil)
+  def list_scopes(page: 1, per_page: nil)
+
+class Permit::Services::Projects
+  def all(page: 1, per_page: nil)
+  def create(project = UNSET, **fields)
+  def delete(project)
+  def get(project)
+  def list(page: 1, per_page: nil)
+  def update(project, changes = UNSET, **fields)
+
+class Permit::Services::ProxyConfigs
+  def all(page: 1, per_page: nil)
+  def create(proxy_config = UNSET, **fields)
+  def delete(proxy_config)
+  def get(proxy_config)
+  def list(page: 1, per_page: nil)
+  def update(proxy_config, update = UNSET, **fields)
+
+class Permit::Services::RelationshipTuples
+  def all(object: UNSET, object_type: UNSET, relation: UNSET, subject: UNSET, subject_type: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def all_detailed(object: UNSET, object_type: UNSET, relation: UNSET, subject: UNSET, subject_type: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def bulk_create(tuples)
+  def bulk_delete(tuples)
+  def create(tuple = UNSET, **fields)
+  def delete(tuple = UNSET, **fields)
+  def list(object: UNSET, object_type: UNSET, relation: UNSET, subject: UNSET, subject_type: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def list_detailed(object: UNSET, object_type: UNSET, relation: UNSET, subject: UNSET, subject_type: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def wait_for_sync(seconds, policy: nil)
+
+class Permit::Services::ResourceActionGroups
+  def all(resource, attributes: UNSET, page: 1, per_page: nil)
+  def create(resource, action_group = UNSET, **fields)
+  def delete(resource, action_group)
+  def get(resource, action_group)
+  def list(resource, attributes: UNSET, page: 1, per_page: nil)
+  def update(resource, action_group, update = UNSET, **fields)
+
+class Permit::Services::ResourceActions
+  def all(resource, attributes: UNSET, page: 1, per_page: nil)
+  def create(resource, action = UNSET, **fields)
+  def delete(resource, action)
+  def get(resource, action)
+  def list(resource, attributes: UNSET, page: 1, per_page: nil)
+  def update(resource, action, update = UNSET, **fields)
+
+class Permit::Services::ResourceAttributes
+  def all(resource, page: 1, per_page: nil)
+  def create(resource, attribute = UNSET, **fields)
+  def delete(resource, attribute)
+  def get(resource, attribute)
+  def list(resource, page: 1, per_page: nil)
+  def update(resource, attribute, update = UNSET, **fields)
+
+class Permit::Services::ResourceInstances
+  def all(resource: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def all_detailed(resource: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def bulk_delete(instances)
+  def bulk_replace(instances)
+  def create(instance = UNSET, **fields)
+  def delete(instance)
+  def get(instance)
+  def list(resource: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def list_detailed(resource: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def update(instance, update = UNSET, **fields)
+  def wait_for_sync(seconds, policy: nil)
+
+class Permit::Services::ResourceRelations
+  def all(resource, page: 1, per_page: nil)
+  def create(resource, relation = UNSET, **fields)
+  def delete(resource, relation)
+  def get(resource, relation)
+  def list(resource, page: 1, per_page: nil)
+
+class Permit::Services::ResourceRoles
+  def all(resource, page: 1, per_page: nil)
+  def ancestors(resource, role)
+  def assign_permissions(resource, role, permissions)
+  def create(resource, role = UNSET, **fields)
+  def create_role_derivation(resource, role, rule = UNSET, **fields)
+  def delete(resource, role)
+  def delete_role_derivation(resource, role, rule = UNSET, **fields)
+  def descendants(resource, role)
+  def get(resource, role)
+  def list(resource, page: 1, per_page: nil)
+  def remove_permissions(resource, role, permissions)
+  def update(resource, role, update = UNSET, **fields)
+  def update_role_derivation_conditions(resource, role, conditions = UNSET, **fields)
+
+class Permit::Services::Resources
+  def all(attributes: UNSET, include_built_in: false, include_total_count: false, search: UNSET, page: 1, per_page: nil)
+  def create(resource = UNSET, **fields)
+  def delete(resource)
+  def get(resource)
+  def list(attributes: UNSET, include_built_in: false, include_total_count: false, search: UNSET, page: 1, per_page: nil)
+  def replace(resource, replacement = UNSET, **fields)
+  def update(resource, update = UNSET, **fields)
+
+class Permit::Services::RoleAssignments
+  def all(include_total_count: false, resource: UNSET, resource_instance: UNSET, role: UNSET, tenant: UNSET, user: UNSET, page: 1, per_page: nil)
+  def all_detailed(resource: UNSET, resource_instance: UNSET, role: UNSET, tenant: UNSET, user: UNSET, page: 1, per_page: nil)
+  def assign(assignment = UNSET, **fields)
+  def bulk_assign(assignments, missing_users: 'fail')
+  def bulk_unassign(assignments)
+  def list(include_total_count: false, resource: UNSET, resource_instance: UNSET, role: UNSET, tenant: UNSET, user: UNSET, page: 1, per_page: nil)
+  def list_detailed(resource: UNSET, resource_instance: UNSET, role: UNSET, tenant: UNSET, user: UNSET, page: 1, per_page: nil)
+  def unassign(assignment = UNSET, **fields)
+  def wait_for_sync(seconds, policy: nil)
+
+class Permit::Services::Roles
+  def all(attributes: UNSET, include_total_count: false, search: UNSET, page: 1, per_page: nil)
+  def ancestors(role)
+  def assign_permissions(role, permissions)
+  def bulk_replace(roles)
+  def create(role = UNSET, **fields)
+  def delete(role)
+  def descendants(role)
+  def get(role)
+  def list(attributes: UNSET, include_total_count: false, search: UNSET, page: 1, per_page: nil)
+  def remove_permissions(role, permissions)
+  def update(role, update = UNSET, **fields)
+
+class Permit::Services::Tenants
+  def add_user(tenant, user = UNSET, **fields)
+  def all(attributes: UNSET, include_total_count: false, search: UNSET, page: 1, per_page: nil)
+  def all_tenant_users(tenant, include_resource_instance_roles: false, role: UNSET, search: UNSET, page: 1, per_page: nil)
+  def bulk_create(tenants)
+  def bulk_delete(tenants)
+  def create(tenant = UNSET, **fields)
+  def delete(tenant)
+  def get(tenant)
+  def list(attributes: UNSET, include_total_count: false, search: UNSET, page: 1, per_page: nil)
+  def list_tenant_users(tenant, include_resource_instance_roles: false, role: UNSET, search: UNSET, page: 1, per_page: nil)
+  def remove_user(tenant, user)
+  def update(tenant, update = UNSET, **fields)
+  def wait_for_sync(seconds, policy: nil)
+
+class Permit::Services::UserAttributes
+  def all(page: 1, per_page: nil)
+  def create(attribute = UNSET, **fields)
+  def delete(attribute)
+  def get(attribute)
+  def list(page: 1, per_page: nil)
+  def update(attribute, update = UNSET, **fields)
+
+class Permit::Services::UserInvites
+  def all(role: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def approve(invite, approval = UNSET, **fields)
+  def create(invite = UNSET, **fields)
+  def delete(invite)
+  def get(invite)
+  def list(role: UNSET, search: UNSET, tenant: UNSET, page: 1, per_page: nil)
+  def update(invite, update = UNSET, **fields)
+
+class Permit::Services::Users
+  def all(include_resource_instance_roles: false, role: UNSET, search: UNSET, search_operator: UNSET, page: 1, per_page: nil)
+  def assign_role(user, role = UNSET, **fields)
+  def bulk_create(users)
+  def bulk_delete(users)
+  def bulk_replace(users)
+  def create(user = UNSET, **fields)
+  def delete(user)
+  def get(user)
+  def get_assigned_roles(user, tenant: UNSET)
+  def list(include_resource_instance_roles: false, role: UNSET, search: UNSET, search_operator: UNSET, page: 1, per_page: nil)
+  def sync(user = UNSET, **fields)
+  def unassign_role(user, role = UNSET, **fields)
+  def update(user, update = UNSET, **fields)
+  def wait_for_sync(seconds, policy: nil)
+
+class Permit::StateError < StandardError
+
+class Permit::TimeoutError < Permit::ConnectionError
+
+class Permit::UnauthorizedError < Permit::ApiError
+
+class Permit::UnexpectedResponseError < Permit::Error
+  def self.new(message = nil, operation: nil, status: nil, request_id: nil)
+  def request_id
+  def status
+
+class Permit::User < Permit::Model
+  def self.new(key:, first_name: UNSET, last_name: UNSET, email: UNSET, attributes: UNSET)
+  def attributes
+  def email
+  def first_name
+  def key
+  def last_name
+
+class Permit::UserSyncResult < Data
+  def self.new(user:, created:)
+  def created
+  def created?
+  def inspect
+  def to_s
+  def user
+
+class Permit::ValidationError < Permit::ApiError
+  def self.new(message = nil, errors: [], **rest)
+  def errors

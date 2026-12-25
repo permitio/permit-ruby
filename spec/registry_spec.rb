@@ -73,11 +73,19 @@ RSpec.describe 'The operations of the spec kit' do
     end
   end
 
+  # Calls a method with a text for each argument that it needs, with these keywords, and with
+  # `others` in place of the texts of some arguments.
+  def call(row, method, others = {}, **keywords)
+    by_name, by_position = split(row)
+    needed = by_name.select { |argument| argument['required'] }
+                    .to_h { |argument| [argument['name'].to_sym, 'a'] }
+    method.call(*by_position.map { |argument| others.fetch(argument['name'], 'a') },
+                **needed, **keywords)
+  end
+
   # Calls a list with a filter, and returns the message of the ArgumentError, or nil.
   def refusal(row, method, filter)
-    by_name, by_position = split(row)
-    needed = by_name.to_h { |argument| [argument['name'].to_sym, 'a'] }
-    method.call(*by_position.map { 'a' }, **needed, **filter)
+    call(row, method, **filter)
     nil
   rescue ArgumentError => e
     e.message
@@ -155,6 +163,31 @@ RSpec.describe 'The operations of the spec kit' do
   Dispatcher::OPERATIONS.select { |_, row| row.dig('paging', 'iterator') }.each do |name, row|
     it "gives the iterator of #{name} the same parameters" do
       expect(parameters(iterator_of(row))).to eq(parameters(method_of(row)))
+    end
+
+    it "starts the iterator of #{name} at the page that it gets" do
+      server.reply(200, [])
+
+      expect(call(row, iterator_of(row), page: 3).to_a).to eq([])
+      expect(asked).to contain_exactly(match(/[?&]page=3(&|\z)/))
+    end
+  end
+
+  # The arguments that are a model or a list of models, with the name of the model.
+  with_models = Dispatcher::OPERATIONS.except('permit.getUserPermissions').flat_map do |name, row|
+    given = row['arguments'].select { |argument| argument['in'] == 'body' }
+    given.map { |one| [name, row, one, one['type']['name'] || one.dig('type', 'items', 'name')] }
+         .select { |*, model| model && Permit::Models.const_defined?(model) }
+  end
+  # Two models can have the same fields, so no request shows which of them a method takes.
+  with_models.each do |name, row, argument, model|
+    it "takes a #{model} for #{argument['name']} of #{name}, and no other object" do
+      wrong = argument['type']['kind'] == 'list' ? [Object.new] : Object.new
+      message = " is an Object. Use a Hash or a Permit::Models::#{model}."
+
+      expect { call(row, method_of(row), { argument['name'] => wrong }) }
+        .to raise_error(ArgumentError, end_with(message))
+      expect(server.requests).to be_empty
     end
   end
 
