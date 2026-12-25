@@ -80,7 +80,11 @@ module Permit
       def proxy: () -> [String, Integer?, String?, String?]?
       def started: (Net::HTTP http, Deadline deadline) -> Net::HTTP
       def limit: (Net::HTTP http, Deadline deadline) -> void
-      def receive: (Net::HTTP http, Request request, Deadline deadline) -> [Reply, bool]
+      def receive: (
+        Net::HTTP http,
+        Net::HTTPRequest message,
+        Deadline deadline
+      ) -> [Reply, bool]
       def message: (Request request) -> Net::HTTPRequest
       def cut?: (Net::HTTPResponse head, String body) -> bool
       def reply: (Net::HTTPResponse head, String body) -> Reply

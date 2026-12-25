@@ -84,6 +84,14 @@ RSpec.describe 'Permit::Internal::Connections' do
       expect(send_one.body).to eq('abc')
     end
 
+    ['0-1/9', '5-3/9', "#{'9' * 30}-3/9", 'some'].each do |range|
+      it "is read to its end, also if it says that it is the part #{range}" do
+        server.stall(0, "HTTP/1.1 200 OK\r\nContent-Range: bytes #{range}\r\n\r\nabcd")
+
+        expect(send_one.body).to eq('abcd')
+      end
+    end
+
     it 'is not unpacked' do
       packed = Zlib.gzip('{}')
       server.reply(200, packed, headers: { 'Content-Encoding' => 'gzip' })
@@ -148,7 +156,8 @@ RSpec.describe 'Permit::Internal::Connections' do
     end
 
     ["no HTTP\r\n\r\n", "HTTP/1.1 200 OK\r\nContent-Length: some\r\n\r\n",
-     "HTTP/1.1 200 OK\r\nno header\r\n\r\n",
+     "HTTP/1.1 200 OK\r\nno header\r\n\r\n", "HTTP 200 OK\r\nContent-Length: 0\r\n\r\n",
+     "HTTP/1.1 503 No\r\nX-Note: a\rb\r\nContent-Length: 0\r\n\r\n",
      "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nsome\r\n"].each do |bytes|
       it "is also a reply such as #{bytes.inspect}" do
         server.stall(0, bytes)
@@ -156,6 +165,11 @@ RSpec.describe 'Permit::Internal::Connections' do
         expect { send_one }.to raise_no_reply(:lost, arrived: true)
       end
     end
+  end
+
+  it 'raises for a request that is not valid, and sends nothing' do
+    expect { send_one(headers: { 'X-Note' => "a\nb" }) }.to raise_error(ArgumentError)
+    expect(server.requests).to be_empty
   end
 
   describe 'the time limit' do

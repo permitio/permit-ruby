@@ -64,10 +64,11 @@ module Permit
       # Some servers refuse these without a length.
       METHODS_WITH_BODY = %w[POST PUT PATCH].freeze
 
-      # What Ruby raises if a connection cannot be opened, breaks, or gives no HTTP.
+      # What Ruby raises if a connection cannot be opened, breaks, or gives no HTTP. An
+      # ArgumentError is about a line break inside a header of the reply.
       LOST = [IOError, SystemCallError, SocketError, OpenSSL::SSL::SSLError, Net::ProtocolError,
               Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError, Net::OpenTimeout, Net::ReadTimeout,
-              Net::WriteTimeout].freeze
+              Net::WriteTimeout, ArgumentError].freeze
 
       # Whether a host is a name or an address of this machine itself.
       def self.loopback?(host)
@@ -92,6 +93,7 @@ module Permit
 
       # Sends the request once. Returns the {Reply} with any status, or raises {NoReply}.
       def exchange(request, deadline)
+        message = message(request) # First, because its ArgumentError is not about a reply.
         http = checkout
         sent = whole = false
         begin
@@ -99,7 +101,7 @@ module Permit
           # error of Timeout.timeout without a class is not.
           used = within(deadline, Net::OpenTimeout) { started(http ||= connect, deadline) }
           sent = true
-          reply, whole = within(deadline) { receive(used, request, deadline) }
+          reply, whole = within(deadline) { receive(used, message, deadline) }
           reply
         rescue *LOST => e
           raise failure(e, sent, deadline), cause: nil
@@ -201,9 +203,14 @@ module Permit
       end
 
       # Returns the reply, and whether the connection is at the end of it.
-      def receive(http, request, deadline)
+      def receive(http, message, deadline)
         body = ''.b
-        response = http.request(message(request)) do |head|
+        response = http.request(message) do |head|
+          # Net::HTTP needs a version to decide about the connection, and takes the size of a part,
+          # which nobody asked for, for that of the body.
+          raise Net::HTTPBadResponse, 'no HTTP version' if head.http_version.nil?
+
+          head.delete('Content-Range')
           head.read_body do |piece|
             body << piece
             next limit(http, deadline) unless cut?(head, body)

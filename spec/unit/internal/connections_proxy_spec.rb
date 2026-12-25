@@ -88,9 +88,10 @@ RSpec.describe 'Permit::Internal::Connections' do
 
     it 'takes any other refusal of the proxy, or no answer, for a lost connection' do
       proxy.reply(403)
+      proxy.reply(403, headers: { 'X-Note' => "a\rb" })
       proxy.drop
 
-      2.times do
+      3.times do
         expect { send_one(on: with_proxy(url)) }.to raise_no_reply(:lost, arrived: false)
       end
     end
