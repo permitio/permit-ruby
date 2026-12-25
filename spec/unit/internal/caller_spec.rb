@@ -301,11 +301,10 @@ RSpec.describe 'Permit::Internal::Caller' do
       )
     end
 
-    it 'counts for the lookup of the scope, the waits and all requests together' do
-      server.reply(200, scope, delay: 0.3)
-      server.reply(503, delay: 0.3)
-      server.reply(200, jane, delay: 0.3)
-      permit = client(project: nil, environment: nil, max_backoff: 0, timeout: 0.8)
+    it 'counts for the lookup of the scope and all requests together' do
+      slow_replies(14.5, [200, scope], [503])
+      server.stall(5) # The last request has the second that is left.
+      permit = client(project: nil, environment: nil, max_backoff: 0, timeout: 30)
 
       expect { permit.users.get('jane') }.to raise_error(Permit::TimeoutError, /\Aget_user: /)
       expect(asked.size).to eq(3)

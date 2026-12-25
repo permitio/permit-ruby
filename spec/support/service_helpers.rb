@@ -29,6 +29,19 @@ RSpec.shared_context 'with a stub server' do
                        project: 'default', environment: 'dev', **settings)
   end
 
+  # Plans replies, each with a status and a body. Each one moves the clock of the SDK by so many
+  # seconds, and takes no real time.
+  def slow_replies(seconds, *replies)
+    ahead = 0
+    allow(internal('Deadline')).to(receive(:now).and_wrap_original { |now| now.call + ahead })
+    replies.each do |status, body|
+      server.answer do |socket|
+        ahead += seconds
+        socket.write(StubServer.http(status, body))
+      end
+    end
+  end
+
   # What the server was asked, as `GET /v2/...`.
   def asked = server.requests.map { |request| "#{request.http_method} #{request.target}" }
 
