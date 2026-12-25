@@ -251,6 +251,9 @@ module Permit
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [Error] if the call fails
       def get_assigned_roles(user, tenant: UNSET)
+        # As filters, both could also be a list, and a user that is not given would mean every user.
+        user = Types.text(user, 'user')
+        tenant = Types.text(tenant, 'tenant') unless [nil, UNSET].include?(tenant)
         RoleAssignments.new(@api.api).all(user: user, tenant: tenant)
       end
     end

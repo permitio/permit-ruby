@@ -43,6 +43,19 @@ RSpec.describe Permit::Services::Users do
       expect { permit.users.get_assigned_roles('jane', tenant: nil) }
         .to raise_error(ArgumentError, /\Atenant is nil/)
     end
+
+    [Permit::UNSET, %w[jane joe], nil].each do |user|
+      it "refuses #{user.inspect} as the user instead of reading the roles of others" do
+        expect { permit.users.get_assigned_roles(user).to_a }
+          .to raise_error(ArgumentError, /\Auser is .+\. Use a String\.\z/)
+        expect(server.requests).to be_empty
+      end
+    end
+
+    it 'refuses several tenants' do
+      expect { permit.users.get_assigned_roles('jane', tenant: %w[acme globex]) }
+        .to raise_error(ArgumentError, 'tenant is an Array. Use a String.')
+    end
   end
 
   describe '#assign_role' do
