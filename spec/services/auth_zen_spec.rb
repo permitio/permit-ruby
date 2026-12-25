@@ -180,17 +180,13 @@ RSpec.describe Permit::Services::AuthZen do
       expect { auth_zen.search_actions(jane, report) }.to raise_error(Permit::StateError)
     end
 
-    it 'have the time limit of one call together', :unhooked do
-      count = 0
-      server.always do
-        sleep(0.05)
-        count += 1
-        [200, page('a', token: count < 20 ? count.to_s : nil)]
-      end
+    it 'have the time limit of one call together' do
+      slow_replies(14.5, [200, page('a', token: 'one')], [200, page('b', token: 'two')])
+      server.stall(5) # The last page has the second that is left.
 
-      expect { permit.with_timeout(0.3).auth_zen.search_actions(jane, report) }
+      expect { permit.with_timeout(30).auth_zen.search_actions(jane, report) }
         .to raise_error(Permit::TimeoutError)
-      expect(server.requests.size).to be_between(2, 7)
+      expect(server.requests.size).to eq(3)
     end
   end
 
