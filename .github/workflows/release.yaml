@@ -52,7 +52,7 @@ jobs:
     permissions:
       contents: read
     # A local workflow runs at the caller's commit. actionlint does not yet accept the $/ form.
-    uses: ./.github/workflows/validate.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/build.yml # zizmor: ignore[self-repository]
 
   publish:
     name: Sign and publish to RubyGems
@@ -189,7 +189,7 @@ jobs:
               "publish-job": "publish",
               "jobs": [
                 { "job": "check", "title": "Check the release" },
-                { "job": "candidate", "title": "Build and test" },
+                { "job": "candidate", "title": "Build and use the gem" },
                 {
                   "job": "publish",
                   "title": "Publish to RubyGems",

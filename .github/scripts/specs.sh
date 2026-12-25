@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Runs all specs with the warnings of Ruby on. It also fails for a warning about our own files, and
-# for a spec that did not run. Only the wire cases may be pending, for the reason null_left_out.
+# Runs all specs with the warnings of Ruby on, and stops at the first failure. It also fails for a
+# warning about our own files, and for a spec that did not run. Only the wire cases may be pending,
+# for the reason null_left_out.
 fail() {
   echo "::error::$1"
   exit 1
@@ -11,8 +12,8 @@ report=$RUNNER_TEMP/specs.json
 warnings=$RUNNER_TEMP/warnings.txt
 
 status=0
-RUBYOPT=-w bundle exec rspec --format progress --format json --out "$report" 2>"$warnings" ||
-  status=$?
+RUBYOPT=-w bundle exec rspec --fail-fast --format progress --format json --out "$report" \
+  2>"$warnings" || status=$?
 cat "$warnings" >&2
 if ((status != 0)); then exit "$status"; fi
 

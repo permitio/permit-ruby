@@ -24,7 +24,7 @@ end
 desc 'Check the spec kit and its emitter, and that the generated files are current'
 task :kit do
   sh 'python3', '-B', 'api-specs/kit.py', 'check'
-  sh 'python3', '-B', '-m', 'unittest', 'discover',
+  sh 'python3', '-B', '-m', 'unittest', 'discover', '--failfast',
      '-s', 'api-specs/emitter_tests', '-t', 'api-specs'
   sh 'python3', '-B', 'api-specs/kit.py', 'models', '--check'
 end

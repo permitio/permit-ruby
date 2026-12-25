@@ -31,9 +31,9 @@ gh workflow run release.yaml --repo permitio/permit-ruby --ref main
 
 This does everything that a release does before the approval, with the number in
 `lib/permit/version.rb`. It checks the version, the changelog, `CI`, RubyGems and the settings of
-the environment `release`. Then it runs all tests, builds the gem twice and compares the two, and
-uses it in an empty folder on a stand-in for the PDP. It creates nothing, needs no approval and
-posts nothing to Slack.
+the environment `release`. All tests of the commit ran in `CI`, which has to be green. Then it
+builds the gem twice and compares the two, and uses it in an empty folder on a stand-in for the
+PDP. It creates nothing, needs no approval and posts nothing to Slack.
 
 A rehearsal cannot try what needs the approval: the signature, the credentials from RubyGems and the
 upload. A release candidate tries these.
@@ -57,7 +57,7 @@ deployments** and approve the environment `release`.
 | Job | What it does |
 | --- | --- |
 | `check` | Checks that the tag, the code and the changelog have the same version, that the commit is on `main` with a green `CI`, that RubyGems does not have the version, and that publishing needs an approval |
-| `candidate` | Runs the checks of `CI`, builds the gem and uses it in an empty folder |
+| `candidate` | Builds the gem twice, compares the two and uses it in an empty folder |
 | Approval | A person allows the upload |
 | `publish` | Compares the gem with the tested one, signs it, and uploads it with its signature |
 | `verify` | Compares the gem on RubyGems with the tested one, checks its signatures, and uses it in an empty application on Ruby 3.3 and 4.0 |

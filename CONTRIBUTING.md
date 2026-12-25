@@ -60,6 +60,7 @@ an API key, a whole reply or an error that is not cleaned, and use synthetic use
 
 `CI` runs the specs on Ruby 3.3, 3.4, 4.0 and 4.1, with the lowest and the highest version of
 `json`, and once on Debian. It fails for a warning of Ruby, and for an example that was left out.
+The first failure stops the whole run, so the log of the job that failed has the reason.
 One job also compares each result with its type in `sig` while the specs run:
 
 ```sh
@@ -79,9 +80,9 @@ and the Git history.
 Dependabot opens pull requests for Bundler, npm, GitHub Actions and the Git hooks. It does not know
 these versions, so update them by hand:
 
-- the Ruby versions in [validate.yml](.github/workflows/validate.yml),
+- the Ruby versions in [ci.yml](.github/workflows/ci.yml),
   [release.yaml](.github/workflows/release.yaml) and [.ruby-version](.ruby-version)
-- the image of the job `debian` in [validate.yml](.github/workflows/validate.yml), with its digest
+- the image of the job `debian` in [ci.yml](.github/workflows/ci.yml), with its digest
 - Gitleaks in [install-gitleaks.sh](.github/scripts/install-gitleaks.sh), and Trivy and zizmor in
   the workflows
 

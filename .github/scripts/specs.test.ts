@@ -67,12 +67,12 @@ exit ${code}
   return { status, output: stdout + stderr, command };
 }
 
-test('a complete run passes, with the warnings of Ruby on', (context) => {
+test('a complete run passes, with the warnings of Ruby on and an end at the first failure', (context) => {
   const warnings = 'HERE/vendor/bundle/gems/other/lib/other.rb:3: warning: not ours\n';
   const { status, output, command } = run(context, { warnings });
   assert.equal(status, 0, output);
   assert.match(output, /not ours/u);
-  assert.match(command, /^-w exec rspec --format progress --format json --out \S+specs\.json$/mu);
+  assert.match(command, /^-w exec rspec --fail-fast .* --format json --out \S+specs\.json$/mu);
 });
 
 test('a failed run fails with its own status', (context) => {

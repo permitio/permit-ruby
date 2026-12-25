@@ -19,7 +19,8 @@ interface Job {
   needs: string | string[];
   container?: string;
   'continue-on-error'?: string;
-  strategy?: { matrix: { ruby?: string[]; resolution?: string[] } };
+  permissions?: Record<string, string>;
+  strategy?: { 'fail-fast'?: boolean; matrix: { ruby?: string[]; resolution?: string[] } };
   'runs-on': string;
   'timeout-minutes': number;
   steps: Step[];
@@ -28,7 +29,7 @@ interface Job {
 interface Workflow {
   on: { pull_request: null; push: { branches: string[] } };
   jobs: Record<string, Job> & {
-    candidate: Job;
+    test: Job;
     gate: Job & { needs: string[] };
     alert: Job;
   };
@@ -43,11 +44,45 @@ const ci = workflow('ci.yml');
 test('CI runs on all PRs and checks every job that can run on them', () => {
   assert.equal(ci.on.pull_request, null);
   assert.deepEqual(ci.on.push.branches, ['main']);
-  const { gate, alert, ...jobs } = ci.jobs;
+  const { gate, alert, ...others } = ci.jobs;
+  const jobs = Object.keys(others).filter((name) => !name.startsWith('stop-after-'));
   assert.equal(gate.name, 'CI');
   assert.equal(gate.if, 'always()');
   assert.equal(alert.needs, 'gate');
-  assert.deepEqual(gate.needs.toSorted(), Object.keys(jobs).toSorted());
+  assert.deepEqual(gate.needs.toSorted(), jobs.toSorted());
+});
+
+test('the first failure of a long job stops the whole run', () => {
+  const stops = Object.entries(ci.jobs).filter(([name]) => name.startsWith('stop-after-'));
+  for (const [name, { needs, if: condition, permissions, steps }] of stops) {
+    assert.equal(name, `stop-after-${String(needs)}`);
+    // It runs only after a failure, so that it never cancels a good run.
+    assert.match(condition ?? '', /^failure\(\) && /u);
+    assert.deepEqual(permissions, { actions: 'write' });
+    // Nothing else runs next to this permission.
+    assert.equal(steps.length, 1);
+    assert.match(steps[0]?.run ?? '', /^gh run cancel "\$GITHUB_RUN_ID" [^\n]*$/u);
+  }
+  assert.deepEqual(
+    stops.map(([, { needs }]) => needs),
+    ['check', 'test', 'debian', 'types', 'build'],
+  );
+  for (const [name, { strategy }] of Object.entries(ci.jobs)) {
+    assert.equal(strategy?.['fail-fast'], undefined, name);
+  }
+  const runs = Object.values(ci.jobs).flatMap(({ steps = [] }) => steps.map(({ run = '' }) => run));
+  const commands = runs.join('\n').match(/^.*(?:-S rspec|-m unittest) .*$/gmu) ?? [];
+  assert.equal(commands.length, 2);
+  for (const command of commands) assert.match(command, / --fail-?fast /u);
+});
+
+test('no other workflow can stop a run, so that nothing cuts a release in half', () => {
+  for (const file of readdirSync('.github/workflows').filter((name) => name !== 'ci.yml')) {
+    for (const [name, { permissions, steps = [] }] of Object.entries(workflow(file).jobs)) {
+      assert.notEqual(permissions?.['actions'], 'write', `${file} ${name}`);
+      for (const { run = '' } of steps) assert.doesNotMatch(run, /gh run cancel/u, file);
+    }
+  }
 });
 
 test('CI rejects failures, cancellations and unexpected skips', () => {
@@ -100,18 +135,16 @@ test('every job has a time limit, pinned actions and no credentials in its check
   }
 });
 
-test('the specs run on each supported Ruby, and the build waits for all of them', () => {
-  const { build, ...others } = workflow('validate.yml').jobs;
-  assert.deepEqual([build?.needs].flat().toSorted(), Object.keys(others).toSorted());
+test('the specs run on each supported Ruby', () => {
   const [, oldest] =
     /required_ruby_version = '>= (\d+\.\d+)'/u.exec(readFileSync('permit-sdk.gemspec', 'utf8')) ??
     [];
-  const { ruby = [], resolution } = others['test']?.strategy?.matrix ?? {};
+  const { ruby = [], resolution } = ci.jobs.test.strategy?.matrix ?? {};
   assert.ok(oldest && ruby[0]?.startsWith(`${oldest}.`));
   assert.ok(ruby.includes(readFileSync('.ruby-version', 'utf8').trim()));
   assert.deepEqual(resolution, ['locked', 'lowest-direct', 'highest']);
   // Only a Ruby that has no release yet may fail.
-  assert.equal(others['test']?.['continue-on-error'], "${{ matrix.ruby == '4.1' }}");
+  assert.equal(ci.jobs.test['continue-on-error'], "${{ matrix.ruby == '4.1' }}");
   assert.ok(!ruby.includes('4.1'));
 });
 
