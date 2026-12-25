@@ -29,7 +29,11 @@ module Permit
     # @return [String, nil] the error code of the API, such as `NOT_FOUND`
     attr_reader :code
 
-    # @return [String, nil] what the API says about the error, without credentials
+    # What the API says about the error, without credentials. With status 400 from
+    # {Services::UserInvites#approve} it can have personal data, so do not log it there. The message
+    # does not repeat it.
+    #
+    # @return [String, nil]
     attr_reader :detail
 
     # @return [String, nil] the ID by which the Permit support finds the request

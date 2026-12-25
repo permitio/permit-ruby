@@ -25,8 +25,10 @@ module Permit
       #   returns the user with it. For a role on a resource instance, use
       #   {Users#get_assigned_roles}.
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
+      # @raise [ApiError] with status 400 if the invite is approved already, or if the email is not
+      #   that of the invite. The message of this error does not repeat the text of the API, which
+      #   can have personal data. {ApiError#detail} has it.
       # @raise [NotFoundError] if there is no such invite
-      # @raise [ApiError] if the invite is approved already, with the status 400
       # @raise [Error] if the call fails
       def approve(invite, approval = UNSET, **fields)
         one(Routes::USER_INVITES_APPROVE, Models::UserRead,

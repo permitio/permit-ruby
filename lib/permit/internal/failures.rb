@@ -21,6 +21,8 @@ module Permit
       SAME_KEY = 'Check that the PDP runs with the same API key as this client.'
       NOT_SYNCED = 'Permit made the change, and it did not reach the PDP within the wait.'
       CONTAINER_ONLY = 'Only the PDP container serves this call. The cloud PDP does not.'
+      APPROVAL_REFUSED = 'Check that the invite is not approved already, and that the email is ' \
+                         'that of the invite.'
       ALL_TENANTS = "#{CONTAINER_ONLY} There, get_user_permissions without tenants returns the " \
                     'permissions of the user in every tenant.'.freeze
 
@@ -37,9 +39,8 @@ module Permit
           status: reply.status, code: clean(body.code), detail: detail(body, fields),
           request_id: clean(body.id) || request_id(reply)
         }
-        hint = @endpoint.pdp ? pdp_hint(route, reply) : api_hint(reply, body)
         kind(reply.status).new(
-          summary(route, parts, hint),
+          message(route, parts, @endpoint.pdp ? pdp_hint(route, reply) : api_hint(reply, body)),
           operation: route.operation, additional_info: @redactor.clean_json(body.info),
           **parts, **more(reply, fields)
         )
@@ -111,6 +112,15 @@ module Permit
         more = fields.size - MAX_LISTED
         texts << "and #{more} more" if more.positive?
         texts.join('; ')
+      end
+
+      # What this reply says can have personal data, such as the email of the invite.
+      def message(route, parts, hint)
+        if parts[:status] == 400 && route == Routes::USER_INVITES_APPROVE
+          return summary(route, parts.except(:detail), APPROVAL_REFUSED)
+        end
+
+        summary(route, parts, hint)
       end
 
       def summary(route, parts, hint)

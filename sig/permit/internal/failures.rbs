@@ -9,6 +9,7 @@ module Permit
       SAME_KEY: String
       NOT_SYNCED: String
       CONTAINER_ONLY: String
+      APPROVAL_REFUSED: String
       ALL_TENANTS: String
 
       @endpoint: Endpoint
@@ -29,6 +30,7 @@ module Permit
       def more: (Reply reply, Array[FieldError] fields) -> Hash[Symbol, untyped]
       def detail: (ErrorBody body, Array[FieldError] fields) -> String?
       def listed: (Array[FieldError] fields) -> String?
+      def message: (Route route, Hash[Symbol, untyped] parts, String? hint) -> String
       def summary: (Route route, Hash[Symbol, untyped] parts, String? hint) -> String
       def why: (NoReply lost) -> String
       def what_to_check: () -> String

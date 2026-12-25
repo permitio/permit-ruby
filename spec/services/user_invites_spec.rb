@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
+require 'pp'
+require 'support/error_helpers'
 require 'support/service_helpers'
 
 RSpec.describe Permit::Services::UserInvites do
+  include ErrorHelpers
+
   include_context 'with a stub server'
 
   let(:invite) { reply_for('userInvites.get/all') }
@@ -49,6 +53,27 @@ RSpec.describe Permit::Services::UserInvites do
 
       expect(user).to be_a(Permit::Models::UserRead)
       expect(sent).to eq('attributes' => nil, 'email' => 'a@example.com', 'key' => 'jane')
+    end
+
+    it 'keeps the text of a refusal out of the message, because it can have personal data' do
+      said = 'The invite is for bea@example.org'
+      server.reply(400, { id: 'request-1', error_code: 'REFUSED', title: said, message: said,
+                          additional_info: { email: 'bea@example.org' } })
+      error = error_of { permit.user_invites.approve('1', email: 'a@example.com', key: 'jane') }
+
+      expect(error).to have_attributes(
+        message: 'approve_user_invite: status 400 REFUSED (request request-1). Check that the ' \
+                 'invite is not approved already, and that the email is that of the invite.',
+        detail: said, additional_info: { 'email' => 'bea@example.org' }
+      )
+      expect([error.inspect, error.full_message, PP.pp(error, +'')].join).not_to include('bea@')
+    end
+
+    it 'says in the message what the API says about another status' do
+      server.reply(404, { message: 'No such invite' })
+      error = error_of { permit.user_invites.approve('1', email: 'a@example.com', key: 'jane') }
+
+      expect(error.message).to eq('approve_user_invite: status 404: No such invite.')
     end
   end
 end
