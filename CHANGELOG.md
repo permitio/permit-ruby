@@ -23,19 +23,21 @@ application has to make.
 - 27 more services manage users, tenants, roles, resources, relationships, condition sets, projects,
   environments and the other parts of the Permit API. Each one has an
   [example](https://github.com/permitio/permit-ruby/tree/main/examples).
-- A list returns one `Permit::Page`, and `all` reads the pages as a loop needs them. Models have a
-  reader for each field. An update tells nil from a value that you leave out.
+- A list returns one `Permit::Page`, and `all` reads the pages as a loop needs them. Both have
+  `empty?`, which `present?` and `blank?` of Rails use. Models have a reader for each field, and
+  `to_h` and `to_json`. An update tells nil from a value that you leave out.
 - Every call that fails raises a `Permit::Error`, also when a reply is not what the SDK expects.
   Common statuses have a class of their own, such as `Permit::NotFoundError`. A wrong argument
-  raises an `ArgumentError`, and nothing is sent.
+  raises an `ArgumentError`, and nothing is sent. This includes nil and a blank text as a key or a
+  filter.
 - Each call has one time limit for all its attempts, 30 seconds by default. The SDK sends a request
   again only where this cannot do the same thing twice. See [the HTTP
   client](https://github.com/permitio/permit-ruby/blob/main/docs/http-client.md).
 - `facts_via_pdp: true` sends users, tenants, role assignments, resource instances and relationship
   tuples through the PDP container, and `wait_for_sync` asks it to wait until a change reaches it.
 - `inspect`, errors and log lines show no API key and no other credential. `inspect` of a model and
-  log lines show no personal data of a user either. `to_h` of a model has it, and the message of an
-  error can have it, because it quotes the reply.
+  log lines show no personal data of a user either. `to_h` and `to_json` of a model have it, and the
+  message of an error can have it, because it quotes the reply.
 - The gem has RBS types for its public API, for Steep and other type checkers.
 - Each gem has a signature with the commit and the workflow that built it. [Verify a
   gem](https://github.com/permitio/permit-ruby/blob/main/SECURITY.md#verify-a-gem) says how to check

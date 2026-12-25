@@ -316,7 +316,8 @@ The fields of a new or changed object are keywords, as above, or one Hash, as in
 that exist, before anything is sent.
 
 A reply is an object of `Permit::Models`, with a method for each field. It cannot change. `to_h`
-gives its fields as a Hash. Times are `Time` objects in UTC, and enum values are Strings.
+gives its fields as a Hash, and `to_json` as JSON with the names of the API. Times are `Time`
+objects in UTC, and enum values are Strings.
 
 ### Resources and roles in code
 
@@ -354,9 +355,10 @@ A page has 30 items if you don't say `per_page`. `total_count` and `page_count` 
 whose reply has no counts. Both a page and `all` are `Enumerable`, so `map`, `select`, `each_slice`
 and `lazy` work.
 
-**Ask `any?` or `none?` whether a list has items.** A page and `all` are objects, so an `if` takes
-them for true, also without items. In Rails, `present?` is then true too, and `blank?` is false. To
-decide whether a user may do something, use `check` and not a list of roles.
+**Ask `empty?` whether a list has items.** `present?` and `blank?` of Rails ask that too. A page and
+`all` are objects, so an `if` alone takes them for true, also without items. `all.empty?` reads the
+first page, and the next loop starts with that page and does not read it again. To decide whether a
+user may do something, use `check` and not a list of roles.
 
 ### nil, and a value that is not set
 
@@ -373,14 +375,19 @@ What `nil` does depends on where it is, and the doc of each field says it:
 | --- | --- |
 | A field of an update that can be cleared | It clears the stored value. |
 | `email`, `first_name` and `last_name` of a new user, and `description` in most calls that create something | It is left out, so you can pass a value that may be missing. |
-| `key`, `first_name`, `last_name` and `resource_instance_id` of a new invite, `attributes` of its approval, and a few other fields that can be empty | It is sent, and means that there is no value. |
+| `key`, `first_name` and `last_name` of a new invite, `attributes` of its approval, and a few other fields that can be empty | It is sent, and means that there is no value. |
 | Any other field, and the key or tenant of a resource in a check | It raises an `ArgumentError`. |
 | A filter of a list. An empty Array counts the same. | It raises an `ArgumentError`. |
 
 The last two rows protect you from a lookup that found nothing. Without them, `list(role: nil)`
-would list every user. An invite does not have this protection: check its `key` and
-`resource_instance_id` before the call, if it needs them. To leave out a filter that is `nil`, use
-`compact`:
+would list every user. The `key` of an invite does not have this protection: check it before the
+call, if the invite needs one.
+
+A blank text is refused too, as a filter, and as the tenant or the resource instance of a role. Only
+`role` in `users.list` and `tenants.list_tenant_users` can be an empty text, which finds the users
+without a role.
+
+To leave out a filter that is `nil`, use `compact`:
 
 ```ruby
 filters = { role: ENV.fetch('ROLE', nil), search: 'example.com' }
@@ -533,15 +540,19 @@ alice = permit.users.get('alice')
 puts alice # #<Permit::Models::UserRead ... email=[REDACTED], ... key="alice", ...>
 ```
 
-It still shows the keys, so use keys that say nothing about a person. **`to_h` shows everything**,
-and so does a tool that reads instance variables, such as `to_yaml` or the `to_json` of Rails. For a
-log or a reply of your own, pick single fields.
+It still shows the keys, so use keys that say nothing about a person. **`to_h`, `as_json` and
+`to_json` show the personal data**, and so do `JSON.generate`, `render json:` of Rails, and a tool
+that reads instance variables, such as `to_yaml`. For a log or a reply of your own, pick single
+fields, such as `alice.as_json.slice('key', 'created_at')`. The options `only` and `except` of Rails
+do not work for a model.
 
 A credential in a reply, such as the secret of an API key, is a `Permit::Secret`. No form shows it,
-and `reveal` returns it.
+also not JSON, and `reveal` returns it.
 
 The message of a `Permit::Error` quotes what the API or the PDP answered. The SDK takes out every
 credential, and leaves the rest. So the message can repeat a value that you sent, such as an email.
+If the API refuses `user_invites.approve` with status 400, the message does not repeat its text,
+which can have personal data. `detail` of the error has it.
 
 ## Rails, threads and workers
 
