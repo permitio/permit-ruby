@@ -1,6 +1,8 @@
 module Permit
   module Services
     class AuditLogs < Internal::Service
+      ANY_TIME: Hash[Symbol, Integer]
+
       def get: (String | Symbol audit_log_id) -> Models::AuditLogDetailedRead
       def list: (
         ?action: String | Symbol | Internal::Unset,

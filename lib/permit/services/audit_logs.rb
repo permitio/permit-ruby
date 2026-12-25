@@ -10,6 +10,10 @@ module Permit
     # An audit log holds what the application sent to the PDP, such as the attributes of a user. Its
     # text form leaves these values out, and still shows keys.
     class AuditLogs < Internal::Service
+      # From the first second that the API does not take for "no time" to the end of the year 9999.
+      ANY_TIME = { timestamp_from: 1, timestamp_to: 253_402_300_799 }.freeze
+      private_constant :ANY_TIME
+
       # Reads an audit log with the decision log of the policy engine. For a short time, there can
       # be no such audit log here although {#list} has returned it. Then try again.
       #
@@ -120,7 +124,8 @@ module Permit
 
       private
 
-      # The filters for the time. The API ignores both if one of them is 0, so 1 is the least.
+      # The filters for the time: both or none. The API ignores one without the other, and both if
+      # one of them is 0.
       def span(from, to)
         from = time(from, 'timestamp_from')
         to = time(to, 'timestamp_to')
@@ -128,8 +133,10 @@ module Permit
           raise ArgumentError, 'timestamp_to is before timestamp_from.'
         end
 
-        { timestamp_from: from.is_a?(Time) ? [from.to_r.floor, 1].max : from,
-          timestamp_to: to.is_a?(Time) ? [to.to_r.ceil, 1].max : to }
+        given = { timestamp_from: from.is_a?(Time) ? [from.to_r.floor, 1].max : from,
+                  timestamp_to: to.is_a?(Time) ? [to.to_r.ceil, 1].max : to }
+                .reject { |_, second| UNSET.equal?(second) }
+        given.empty? ? given : ANY_TIME.merge(given)
       end
 
       # The rules of the filters have the message for nil.

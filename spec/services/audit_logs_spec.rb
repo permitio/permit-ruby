@@ -23,11 +23,21 @@ RSpec.describe Permit::Services::AuditLogs do
       expect(query(Time.at(-9.5), Time.at(-3))).to eq('timestamp_from=1&timestamp_to=1')
     end
 
-    it 'can be one alone' do
-      server.reply(200, [])
-      permit.audit_logs.list(timestamp_to: Time.at(7.5))
+    it 'are always both, because the API ignores one alone' do
+      open = Permit::UNSET
 
-      expect(asked).to eq(['GET /v2/pdps/default/dev/audit_logs?timestamp_to=8&page=1'])
+      expect(query(Time.at(5.5), open)).to eq('timestamp_from=5&timestamp_to=253402300799')
+      expect(query(open, Time.at(7.5))).to eq('timestamp_from=1&timestamp_to=8')
+      expect(query(open, Time.at(-3))).to eq('timestamp_from=1&timestamp_to=1')
+    end
+
+    it 'are the same on each page' do
+      server.reply(200, reply_for('auditLogs.list/all'))
+      server.reply(200, [])
+      permit.audit_logs.all(timestamp_from: Time.at(5)).to_a
+
+      times = 'timestamp_from=5&timestamp_to=253402300799'
+      expect(asked).to match([include("?#{times}&page=1&"), include("?#{times}&page=2&")])
     end
 
     it 'cannot be in the wrong order, nil or no Time' do
