@@ -65,7 +65,7 @@ RSpec.describe 'Permit::Internal::Types' do
       expect(cast('ENUM', :number)).to eq('number')
       expect(cast('ENUM', 'a-new-one')).to eq('a-new-one')
       expect(load('ENUM', 'a-new-one')).to eq('a-new-one')
-      expect { cast('ENUM', ' ') }.to refuse_input('user.x is blank.')
+      expect { cast('ENUM', ' ') }.to refuse_input('user.x is blank. It needs a value.')
     end
   end
 
@@ -338,8 +338,8 @@ RSpec.describe 'Permit::Internal::Types' do
     end
 
     {
-      [' ', [:blank]] => 'key is blank.',
-      [['a', ''], [:blank]] => 'key is blank.',
+      [' ', [:blank]] => 'key is blank. It needs a value.',
+      [['a', ''], [:blank]] => 'key is blank. It needs a value.',
       ['a:b', %i[blank colon]] => 'key holds a colon.',
       [[], %i[blank empty]] => 'key is empty. Leave it out.'
     }.each do |(value, rules), message|

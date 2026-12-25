@@ -46,7 +46,7 @@ module Permit
           resource: Param.of(Types::TEXT, filled: true),
           resource_instance_id: Param.of(Types::TEXT, filled: true),
           role: Param.of(Types::TEXT, filled: true),
-          status: Param.of(Types::TEXT)
+          status: Param.of(Types::TEXT, filled: true)
         }
       )
       ACCESS_REQUESTS_UPDATE_REVIEWER = Route.of(
@@ -76,8 +76,8 @@ module Permit
         resend: :if_failed,
         max_per_page: 100,
         filters: {
-          object_type: Param.of(Types::TEXT),
-          project: Param.of(Types::TEXT, wire: 'proj_id')
+          object_type: Param.of(Types::TEXT, filled: true),
+          project: Param.of(Types::TEXT, filled: true, wire: 'proj_id')
         }
       )
       API_KEYS_ROTATE_SECRET = Route.of(
@@ -99,12 +99,12 @@ module Permit
         resend: :if_failed,
         max_per_page: 100,
         filters: {
-          action: Param.of(Types::TEXT),
+          action: Param.of(Types::TEXT, filled: true),
           decision: Param.of(Types::BOOLEAN),
-          pdp_id: Param.of(Types::TEXT),
-          query: Param.of(Types::TEXT),
-          resources: Param.of(Types::TEXT, repeated: true),
-          tenant: Param.of(Types::TEXT),
+          pdp_id: Param.of(Types::TEXT, filled: true),
+          query: Param.of(Types::TEXT, filled: true),
+          resources: Param.of(Types::TEXT, repeated: true, filled: true),
+          tenant: Param.of(Types::TEXT, filled: true),
           timestamp_from: Param.of(Types::INTEGER),
           timestamp_to: Param.of(Types::INTEGER),
           users: Param.of(Types::TEXT, repeated: true, filled: true)
@@ -171,9 +171,9 @@ module Permit
         resend: :if_failed,
         max_per_page: 100,
         filters: {
-          permission: Param.of(Types::TEXT),
-          resource_set: Param.of(Types::TEXT),
-          user_set: Param.of(Types::TEXT)
+          permission: Param.of(Types::TEXT, filled: true),
+          resource_set: Param.of(Types::TEXT, filled: true),
+          user_set: Param.of(Types::TEXT, filled: true)
         }
       )
       CONDITION_SETS_ANCESTORS = Route.of(
@@ -214,8 +214,8 @@ module Permit
         max_per_page: 100,
         filters: {
           include_total_count: Param.of(Types::BOOLEAN, switch: true),
-          search: Param.of(Types::TEXT),
-          type: Param.of(Types::TEXT)
+          search: Param.of(Types::TEXT, filled: true),
+          type: Param.of(Types::TEXT, filled: true)
         }
       )
       CONDITION_SETS_UPDATE = Route.of(
@@ -294,7 +294,7 @@ module Permit
           resource: Param.of(Types::TEXT, filled: true),
           resource_instance_id: Param.of(Types::TEXT, filled: true),
           role: Param.of(Types::TEXT, filled: true),
-          status: Param.of(Types::TEXT),
+          status: Param.of(Types::TEXT, filled: true),
           tenant: Param.of(Types::TEXT, filled: true)
         }
       )
@@ -307,7 +307,7 @@ module Permit
         filters: {
           resource: Param.of(Types::TEXT, filled: true),
           resource_instance: Param.of(Types::TEXT, filled: true),
-          status: Param.of(Types::TEXT)
+          status: Param.of(Types::TEXT, filled: true)
         }
       )
       ELEMENTS_LOGIN_AS = Route.of(
@@ -464,7 +464,7 @@ module Permit
         max_per_page: 100,
         filters: {
           resource: Param.of(Types::TEXT, filled: true),
-          search: Param.of(Types::TEXT),
+          search: Param.of(Types::TEXT, filled: true),
           tenant: Param.of(Types::TEXT, filled: true)
         }
       )
@@ -1051,7 +1051,7 @@ module Permit
         filters: {
           include_built_in: Param.of(Types::BOOLEAN, switch: true),
           include_total_count: Param.of(Types::BOOLEAN, switch: true),
-          search: Param.of(Types::TEXT)
+          search: Param.of(Types::TEXT, filled: true)
         }
       )
       RESOURCES_REPLACE = Route.of(
@@ -1178,7 +1178,7 @@ module Permit
         max_per_page: 100,
         filters: {
           include_total_count: Param.of(Types::BOOLEAN, switch: true),
-          search: Param.of(Types::TEXT)
+          search: Param.of(Types::TEXT, filled: true)
         }
       )
       ROLES_REMOVE_PERMISSIONS = Route.of(
@@ -1245,7 +1245,7 @@ module Permit
         max_per_page: 100,
         filters: {
           include_total_count: Param.of(Types::BOOLEAN, switch: true),
-          search: Param.of(Types::TEXT)
+          search: Param.of(Types::TEXT, filled: true)
         }
       )
       TENANTS_LIST_TENANT_USERS = Route.of(
@@ -1258,7 +1258,7 @@ module Permit
         filters: {
           include_resource_instance_roles: Param.of(Types::BOOLEAN, switch: true),
           role: Param.of(Types::TEXT),
-          search: Param.of(Types::TEXT)
+          search: Param.of(Types::TEXT, filled: true)
         }
       )
       TENANTS_REMOVE_USER = Route.of(
@@ -1338,7 +1338,7 @@ module Permit
         max_per_page: 100,
         filters: {
           role: Param.of(Types::TEXT, filled: true),
-          search: Param.of(Types::TEXT),
+          search: Param.of(Types::TEXT, filled: true),
           tenant: Param.of(Types::TEXT, filled: true)
         }
       )
@@ -1410,8 +1410,8 @@ module Permit
         filters: {
           include_resource_instance_roles: Param.of(Types::BOOLEAN, switch: true),
           role: Param.of(Types::TEXT),
-          search: Param.of(Types::TEXT),
-          search_operator: Param.of(Types::TEXT)
+          search: Param.of(Types::TEXT, filled: true),
+          search_operator: Param.of(Types::TEXT, filled: true)
         }
       )
       USERS_SYNC = Route.of(

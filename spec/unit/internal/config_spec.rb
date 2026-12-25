@@ -56,7 +56,7 @@ RSpec.describe 'Permit::Internal::Config' do
     it 'are never taken from the environment instead of a value that is not valid' do
       %i[api_key api_url pdp_url].each do |name|
         expect { config(env: env, name => nil) }.to refuse("#{name} is nil. Use a String.")
-        expect { config(env: env, name => ' ') }.to refuse("#{name} is blank.")
+        expect { config(env: env, name => ' ') }.to refuse("#{name} is blank. It needs a value.")
       end
     end
   end
@@ -150,7 +150,7 @@ RSpec.describe 'Permit::Internal::Config' do
 
     {
       { environment: 'e' } => 'environment needs project.',
-      { project: ' ' } => 'project is blank.',
+      { project: ' ' } => 'project is blank. It needs a value.',
       { project: '..' } => /\Aproject is or holds a part that is only/,
       { project: 'a/b' } => /\Aproject /,
       { project: 'p', environment: "e\n" } => /\Aenvironment /
@@ -188,7 +188,7 @@ RSpec.describe 'Permit::Internal::Config' do
 
   it 'takes a default tenant or none' do
     expect(config(default_tenant: nil).default_tenant).to be_nil
-    expect { config(default_tenant: '') }.to refuse('default_tenant is blank.')
+    expect { config(default_tenant: '') }.to refuse('default_tenant is blank. It needs a value.')
     expect { config(default_tenant: 5) }.to refuse('default_tenant is an Integer. Use a String.')
   end
 

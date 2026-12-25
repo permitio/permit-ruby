@@ -25,7 +25,7 @@ module Permit
 
     # A key that cannot be a part of a URL is a mistake of the reply, and not of the caller.
     def self.key(value, at)
-      Internal::Url.key(Internal::Types::TEXT.load(value, at), at)
+      Internal::Url.key(Internal::Types::FILLED.load(value, at), at)
     rescue ArgumentError => e
       raise Internal::Malformed, e.message.chomp('.'), cause: nil
     end

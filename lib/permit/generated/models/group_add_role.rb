@@ -13,10 +13,16 @@ module Permit
         resource_instance: Internal::Field.of(
           'resource_instance',
           Internal::Types::TEXT,
-          required: true
+          required: true,
+          refuses: %i[blank]
         ),
         role: Internal::Field.of('role', Internal::Types::TEXT, required: true),
-        tenant: Internal::Field.of('tenant', Internal::Types::TEXT, required: true)
+        tenant: Internal::Field.of(
+          'tenant',
+          Internal::Types::TEXT,
+          required: true,
+          refuses: %i[blank]
+        )
       }.freeze
 
       def initialize(role:, resource_instance:, resource:, tenant:)

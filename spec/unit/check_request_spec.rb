@@ -23,7 +23,7 @@ RSpec.describe Permit::CheckRequest do
   {
     'CheckRequest.user is nil. It needs a value.' => { user: nil },
     'CheckRequest.user is an Integer. Use a String.' => { user: 7 },
-    'CheckRequest.action is blank.' => { action: '' },
+    'CheckRequest.action is blank. It needs a value.' => { action: '' },
     'CheckRequest.resource is nil. It needs a value.' => { resource: nil },
     'CheckRequest.context is nil. Leave it out.' => { context: nil },
     'CheckRequest.context is a String. Use a Hash.' => { context: 'web' }

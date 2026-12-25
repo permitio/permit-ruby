@@ -35,7 +35,7 @@ RSpec.describe Permit::User do
     'user is an Integer. Use a String.' => 7,
     'user is nil. Use a String.' => nil,
     'user is an Array. Use a String.' => ['jane'],
-    'User.key is blank.' => " \n",
+    'User.key is blank. It needs a value.' => " \n",
     'User.key is an Integer. Use a String.' => { key: 7 },
     'User.key is nil. It needs a value.' => { key: nil },
     'User.attributes is nil. Leave it out.' => { key: 'jane', attributes: nil },

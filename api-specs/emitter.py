@@ -50,8 +50,9 @@ LEFT_OUT = {
 ALWAYS_SENT = {"RoleDerivationSettings.no_direct_roles_on_object"}
 """The fields that a request has with their default if the caller leaves them out."""
 
-FILLED = {"auditLogs.list.users"}
-"""The filters that refuse a blank text beside those of the kit: the API can take it for all."""
+NIL_REFUSED = {"UserInviteCreate.resource_instance_id"}
+"""The fields that are sent as null if the caller leaves them out, and still refuse nil: a lookup
+that found nothing gives nil too, and says nothing about what the caller wants."""
 
 _FORMAT = 1
 _WIDTH = 100
@@ -94,8 +95,12 @@ class _Nil:
     """What nil means for a field of a request."""
 
     rule: str
-    """The value of `null:`, or nothing if nil is refused."""
+    """The value of `null:`, or nothing if nil is refused and the field has no other rule."""
     says: str
+    taken: bool = True
+    """Whether a caller can give nil."""
+    sent_if_left_out: bool = False
+    """Whether a request has null for a field that the caller did not name."""
 
 
 @dataclass(frozen=True)
@@ -150,10 +155,11 @@ _FILTERS = {
 
 _REMOVES = _Nil(":clears", "`nil` removes the value.")
 _REMOVES_IF_NAMED = _Nil(":clears", "It has to be given. `nil` removes the value.")
-_SENT = _Nil(":always", "`nil` is the same as not given: the API gets null.")
+_SENT = _Nil(":always", "`nil` is the same as not given: the API gets null.", sent_if_left_out=True)
+_SENT_IF_LEFT_OUT = _Nil(":if_left_out", "`nil` is refused.", taken=False, sent_if_left_out=True)
 _NOT_SENT = _Nil(":left_out", "`nil` is the same as not given.")
-_REFUSED = _Nil("", "`nil` is refused, so leave the field out if there is no value.")
-_NEEDS_A_VALUE = _Nil("", "")
+_REFUSED = _Nil("", "`nil` is refused, so leave the field out if there is no value.", taken=False)
+_NEEDS_A_VALUE = _Nil("", "", taken=False)
 
 
 def emit(ir: Json) -> dict[str, str]:
@@ -206,7 +212,7 @@ def _field(model: Json, field: Json) -> _Field:
     always_has_a_value = field["required"] and not field["nullable"]
     default = field["default"] if returned else None
     null = _nil_in_request(model, field) if sent else _NEEDS_A_VALUE
-    needed = field["required"] and null is not _SENT
+    needed = field["required"] and not null.sent_if_left_out
     rules = []
     if needed:
         rules.append("required: true")
@@ -232,7 +238,7 @@ def _field(model: Json, field: Json) -> _Field:
         wire=field["name"],
         type=_type_of_field(model, field),
         needed=needed,
-        takes_nil=bool(null.rule),
+        takes_nil=null.taken,
         can_be_nil=not always_has_a_value and default is None,
         rules=rules,
         texts=texts,
@@ -247,7 +253,7 @@ def _nil_in_request(model: Json, field: Json) -> _Nil:
     if field["required"]:
         if model["direction"] == "both":
             raise ValueError("a reply has to have it and a caller does not, which needs two rules.")
-        return _SENT
+        return _SENT_IF_LEFT_OUT if f"{model['name']}.{field['name']}" in NIL_REFUSED else _SENT
     return _NOT_SENT if f"{model['name']}.{field['name']}" in LEFT_OUT else _REFUSED
 
 
@@ -459,7 +465,6 @@ def _route(operation: Json) -> list[str]:
 
 
 def _route_arguments(operation: Json) -> Iterator[str]:
-    method = f"{operation['service']}.{operation['method']}"
     yield from (_quoted(operation[key]) for key in ("name", "http_method", "path"))
     resend = operation["resend"]
     yield f"resend: :{_known(resend['rule'], _RESEND_RULES, 'rule')}"
@@ -482,7 +487,7 @@ def _route_arguments(operation: Json) -> Iterator[str]:
         yield f"max_per_page: {operation['paging']['max_size']}"
     filters = [
         f"          {_KEYWORDS.get(parameter['name'], parameter['name'])}: "
-        f"Param.of({_filter(parameter, method)})"
+        f"Param.of({_filter(parameter)})"
         for parameter in operation["query"]
         if _known(parameter["source"], _SOURCES, "source") == "filter"
         and parameter["name"] != "attr_*"
@@ -491,14 +496,14 @@ def _route_arguments(operation: Json) -> Iterator[str]:
         yield "filters: {\n" + ",\n".join(filters) + "\n        }"
 
 
-def _filter(parameter: Json, method: str) -> str:
+def _filter(parameter: Json) -> str:
     kind = parameter["type"]["kind"]
     parts = [f"Types::{_FILTERS[_known(kind, tuple(_FILTERS), 'type of a filter')]}"]
     if parameter["repeated"]:
         parts.append("repeated: true")
     # The filters of Ruby refuse an empty list without a rule.
     refusals = [_known(r, ("blank", "empty"), "refusal") for r in parameter["refuses"]]
-    if "blank" in refusals or f"{method}.{parameter['name']}" in FILLED:
+    if "blank" in refusals:
         parts.append("filled: true")
     if _known(parameter["send"], ("if_set", "if_true"), "rule to send") == "if_true":
         if kind != "boolean":

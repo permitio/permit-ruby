@@ -20,7 +20,7 @@ RSpec.describe Permit::AuthZenEvaluation do
 
   {
     'AuthZenEvaluation.subject is nil. It needs a value.' => { subject: nil },
-    'AuthZenEvaluation.action is blank.' => { action: ' ' },
+    'AuthZenEvaluation.action is blank. It needs a value.' => { action: ' ' },
     'AuthZenEvaluation.context is nil. Leave it out.' => { context: nil }
   }.each do |message, change|
     it "says: #{message}" do

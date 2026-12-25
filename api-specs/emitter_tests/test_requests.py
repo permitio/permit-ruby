@@ -112,6 +112,22 @@ class RequestTest(unittest.TestCase):
         self.assertIn("'key', Internal::Types::TEXT)", user)
         self.assertIn("      # `nil` is the same as not given.\n", user)
 
+    def test_refuses_nil_for_the_object_of_an_invite_and_sends_null_without_it(self) -> None:
+        name = "resource_instance_id"
+        fields = (
+            field(name, required=True, nullable=True, refuses=["blank"]),
+            field("last_name", required=True, nullable=True),
+        )
+        code = ruby(model("UserInviteCreate", "request", *fields))
+        self.assertIn("          null: :if_left_out,\n          refuses: %i[blank]\n", code)
+        self.assertIn(
+            "      # `nil` is refused.\n      # @return [String, nil]\n"
+            "      def resource_instance_id",
+            code,
+        )
+        self.assertIn(f"def initialize({name}: UNSET, last_name: UNSET)", code)
+        self.assertIn("'last_name', Internal::Types::TEXT, null: :always)", code)
+
     def test_a_field_that_needs_its_keyword_only_for_null_is_a_required_keyword(self) -> None:
         fields = (
             field("a", required=True),

@@ -142,7 +142,7 @@ module Permit
       #   resource instances do not count. An empty text lists the users who have no role at all,
       #   also none on a resource instance.
       # @param search [String] only users whose key, email, first name or last name has this text,
-      #   in upper or lower case. An empty text does not filter.
+      #   in upper or lower case
       # @param search_operator [String] where the text of `search` has to be, one of
       #   {Models::SearchOperator}. The default is `contains`.
       # @param page [Integer] the number of the page, from 1
@@ -167,7 +167,7 @@ module Permit
       #   resource instances do not count. An empty text lists the users who have no role at all,
       #   also none on a resource instance.
       # @param search [String] only users whose key, email, first name or last name has this text,
-      #   in upper or lower case. An empty text does not filter.
+      #   in upper or lower case
       # @param search_operator [String] where the text of `search` has to be, one of
       #   {Models::SearchOperator}. The default is `contains`.
       # @param page [Integer] the number of the first page to read

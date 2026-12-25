@@ -25,11 +25,17 @@ module Permit
         resource_instance_id: Internal::Field.of(
           'resource_instance_id',
           Internal::Types::TEXT,
-          null: :always
+          null: :if_left_out,
+          refuses: %i[blank]
         ),
         role_id: Internal::Field.of('role_id', Internal::Types::TEXT, required: true),
         status: Internal::Field.of('status', Internal::Types::ENUM, required: true),
-        tenant_id: Internal::Field.of('tenant_id', Internal::Types::TEXT, required: true)
+        tenant_id: Internal::Field.of(
+          'tenant_id',
+          Internal::Types::TEXT,
+          required: true,
+          refuses: %i[blank]
+        )
       }.freeze
 
       def initialize(
@@ -66,8 +72,11 @@ module Permit
       # @return [String, nil]
       def last_name = read(:last_name)
 
+      # Leave it out for a role in the tenant. The SDK then sends null, because the API requires the
+      # field.
+      #
       # The resource instance id of the user that is being invited.
-      # `nil` is the same as not given: the API gets null.
+      # `nil` is refused.
       # @return [String, nil]
       def resource_instance_id = read(:resource_instance_id)
 

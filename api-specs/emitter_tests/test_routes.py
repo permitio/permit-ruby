@@ -79,23 +79,14 @@ class RouteTest(unittest.TestCase):
                 "string",
                 (("repeated", True), ("refuses", ("empty",))),
             ): "Types::TEXT, repeated: true",
+            (
+                "string",
+                (("repeated", True), ("refuses", ("blank", "empty"))),
+            ): "Types::TEXT, repeated: true, filled: true",
         }.items():
             with self.subTest(kind=kind, changes=changes):
                 code = _routes(query=[query("a", kind, **dict(changes))])
                 self.assertIn(f"\n          a: Param.of({written})\n", code)
-
-    def test_the_users_of_audit_logs_refuse_a_blank_text(self) -> None:
-        for service, written in {
-            "auditLogs": "Types::TEXT, repeated: true, filled: true",
-            "pets": "Types::TEXT, repeated: true",
-        }.items():
-            with self.subTest(service):
-                users = query("users", repeated=True, refuses=["empty"])
-                files = emit(operations=(operation(service, "list", query=[users]),))
-                self.assertIn(
-                    f"\n          users: Param.of({written})\n",
-                    files["lib/permit/generated/routes.rb"],
-                )
 
     def test_gives_each_filter_a_line(self) -> None:
         code = _routes(query=[query("a"), query("b")])

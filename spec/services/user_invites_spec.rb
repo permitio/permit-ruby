@@ -24,6 +24,13 @@ RSpec.describe Permit::Services::UserInvites do
       expect(server.requests.map { |request| JSON.parse(request.body) })
         .to eq([needed.transform_keys(&:to_s).merge(unknown)] * 2)
     end
+
+    it 'refuses nil for the resource instance, because the role would be for the whole tenant' do
+      expect { permit.user_invites.create(**needed, resource_instance_id: nil) }.to raise_error(
+        ArgumentError, 'UserInviteCreate.resource_instance_id is nil. Leave it out.'
+      )
+      expect(server.requests).to be_empty
+    end
   end
 
   describe '#update' do

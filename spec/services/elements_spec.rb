@@ -38,7 +38,8 @@ RSpec.describe Permit::Services::Elements do
 
     it 'refuses a login without a user or a tenant' do
       { { user: nil, tenant: 'acme' } => 'user is nil. Use a String.',
-        { user: 'jane', tenant: ' ' } => 'tenant is blank.' }.each do |who, message|
+        { user: 'jane', tenant: ' ' } =>
+          'tenant is blank. It needs a value.' }.each do |who, message|
         expect { permit.elements.login_as(**who) }.to raise_error(ArgumentError, message)
       end
       expect(server.requests).to be_empty

@@ -19,11 +19,11 @@ RSpec.describe Permit::AuthZenResource do
 
   {
     'AuthZenResource.type holds a colon.' => { type: 'document:report-7' },
-    'AuthZenResource.type is blank.' => { type: '' },
-    'AuthZenResource.id is blank.' => { id: ' ' },
+    'AuthZenResource.type is blank. It needs a value.' => { type: '' },
+    'AuthZenResource.id is blank. It needs a value.' => { id: ' ' },
     'AuthZenResource.id is nil. Leave it out.' => { id: nil },
     'AuthZenResource.tenant is nil. Leave it out.' => { tenant: nil },
-    'AuthZenResource.tenant is blank.' => { tenant: '' },
+    'AuthZenResource.tenant is blank. It needs a value.' => { tenant: '' },
     'AuthZenResource.properties has the name tenant, which the PDP takes for the tenant. Leave ' \
     'it out, and give the tenant as tenant.' => { properties: { tenant: 'acme' } }
   }.each do |message, change|

@@ -28,11 +28,17 @@ module Permit
           'resource_instance_id',
           Internal::Types::TEXT,
           required: true,
-          null: :clears
+          null: :clears,
+          refuses: %i[blank]
         ),
         role_id: Internal::Field.of('role_id', Internal::Types::TEXT, required: true),
         status: Internal::Field.of('status', Internal::Types::ENUM, required: true),
-        tenant_id: Internal::Field.of('tenant_id', Internal::Types::TEXT, required: true)
+        tenant_id: Internal::Field.of(
+          'tenant_id',
+          Internal::Types::TEXT,
+          required: true,
+          refuses: %i[blank]
+        )
       }.freeze
 
       def initialize(

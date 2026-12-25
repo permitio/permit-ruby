@@ -9,9 +9,18 @@ module Permit
     class RoleAssignmentRemove < Model
       # @api private
       FIELDS = {
-        resource_instance: Internal::Field.of('resource_instance', Internal::Types::TEXT),
+        resource_instance: Internal::Field.of(
+          'resource_instance',
+          Internal::Types::TEXT,
+          refuses: %i[blank]
+        ),
         role: Internal::Field.of('role', Internal::Types::TEXT, required: true),
-        tenant: Internal::Field.of('tenant', Internal::Types::TEXT, required: true),
+        tenant: Internal::Field.of(
+          'tenant',
+          Internal::Types::TEXT,
+          required: true,
+          refuses: %i[blank]
+        ),
         user: Internal::Field.of('user', Internal::Types::TEXT, required: true)
       }.freeze
 

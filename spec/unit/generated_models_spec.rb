@@ -144,7 +144,6 @@ RSpec.describe 'Permit::Models' do
       expect(user.dump).to eq('key' => 'jane')
     end
 
-    # The wire cases about these fields are skipped, so nothing else tests them.
     %w[ConditionSetCreate EnvironmentCreate ProjectCreate RelationCreate ResourceActionCreate
        ResourceActionGroupCreate ResourceAttributeCreate ResourceCreate ResourceRoleCreate
        RoleCreate TenantCreate].each do |name|
@@ -159,6 +158,9 @@ RSpec.describe 'Permit::Models' do
     it 'is refused where it would make a request wider, or drop a stored text' do
       expect { model('UserRoleCreate').new(role: 'editor', tenant: nil) }
         .to raise_error(ArgumentError, 'UserRoleCreate.tenant is nil. Leave it out.')
+      expect { model('UserInviteCreate').new(**invite, resource_instance_id: nil) }.to raise_error(
+        ArgumentError, 'UserInviteCreate.resource_instance_id is nil. Leave it out.'
+      )
       expect { model('RoleCreateBulk').new(key: 'a', name: 'b', description: nil) }
         .to raise_error(ArgumentError, 'RoleCreateBulk.description is nil. Leave it out.')
     end
@@ -168,6 +170,34 @@ RSpec.describe 'Permit::Models' do
 
       expect(model('EnvironmentUpdate').new(jwks: config).dump).to eq('jwks' => { 'ttl' => 600 })
     end
+  end
+
+  {
+    'UserRoleCreate' => { role: 'editor', tenant: ' ' },
+    'UserRoleRemove' => { role: 'editor', tenant: 'acme', resource_instance: '' },
+    'RoleAssignmentCreate' => { user: 'jane', role: 'editor', resource_instance: "\n" },
+    'RoleAssignmentRemove' => { user: 'jane', role: 'editor', tenant: '' },
+    'GroupAddRole' => { role: 'editor', resource: 'document', tenant: 'acme',
+                        resource_instance: ' ' },
+    'UserInviteCreate' => { email: 'a@example.com', role_id: 'r', status: 'pending',
+                            tenant_id: '' },
+    'UserInviteUpdate' => { email: 'a@example.com', role_id: 'r', status: 'pending',
+                            tenant_id: 't', first_name: nil, key: nil, last_name: nil,
+                            resource_instance_id: ' ' }
+  }.each do |name, fields|
+    it "refuses a blank key in a #{name}, because it says where a role applies" do
+      blank = fields.select { |_, value| value&.strip&.empty? }.keys.first
+
+      expect { model(name).new(**fields) }
+        .to raise_error(ArgumentError, "#{name}.#{blank} is blank. It needs a value.")
+    end
+  end
+
+  it 'refuses a blank tenant in the role of a new user too' do
+    user = { key: 'jane', role_assignments: [{ role: 'editor', tenant: '' }] }
+
+    expect { model('UserCreate').new(**user) }
+      .to raise_error(ArgumentError, 'UserRoleCreate.tenant is blank. It needs a value.')
   end
 
   it 'keeps credentials out of the texts of a program' do
@@ -192,7 +222,7 @@ RSpec.describe 'Permit::Models' do
     expect(invite.status).to eq('new')
     expect(model('ConditionSetCreate').new(key: 'a', name: 'b', type: :new).type).to eq('new')
     expect { model('ConditionSetCreate').new(key: 'a', name: 'b', type: ' ') }
-      .to raise_error(ArgumentError, 'ConditionSetCreate.type is blank.')
+      .to raise_error(ArgumentError, 'ConditionSetCreate.type is blank. It needs a value.')
   end
 
   it 'gives a field without a value the default of the API' do
@@ -200,6 +230,7 @@ RSpec.describe 'Permit::Models' do
 
     expect(user.attributes).to eq({}).and be_frozen
     expect(user.key?(:attributes)).to be(false)
+    expect(model('ObjectPermissions').load({ 'permissions' => [] }, 'reply').roles).to eq([])
   end
 
   it 'refuses a number that the API cannot store' do

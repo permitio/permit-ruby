@@ -109,8 +109,9 @@ For a new service, also add the method to `lib/permit/client.rb`, the class to
 7. A method returns a model, an Array, a `Page`, a `Pages` or nil.
 
 A filter that a caller can leave out is `UNSET`, and not nil. The core refuses nil as a filter, and
-also an empty Array, because such a call would list everything. The defaults of the others are
-`page: 1`, `per_page: nil`, `wait: UNSET`, and `false` for a filter that is a switch.
+also an empty Array, because such a call would list everything. It refuses a blank text where
+`refuses` in the spec kit has `blank`. The defaults of the others are `page: 1`, `per_page: nil`,
+`wait: UNSET`, and `false` for a filter that is a switch.
 
 ## The texts
 

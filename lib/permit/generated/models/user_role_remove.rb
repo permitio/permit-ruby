@@ -8,9 +8,18 @@ module Permit
     class UserRoleRemove < Model
       # @api private
       FIELDS = {
-        resource_instance: Internal::Field.of('resource_instance', Internal::Types::TEXT),
+        resource_instance: Internal::Field.of(
+          'resource_instance',
+          Internal::Types::TEXT,
+          refuses: %i[blank]
+        ),
         role: Internal::Field.of('role', Internal::Types::TEXT, required: true),
-        tenant: Internal::Field.of('tenant', Internal::Types::TEXT, required: true)
+        tenant: Internal::Field.of(
+          'tenant',
+          Internal::Types::TEXT,
+          required: true,
+          refuses: %i[blank]
+        )
       }.freeze
 
       def initialize(role:, tenant:, resource_instance: UNSET)

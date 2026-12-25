@@ -39,6 +39,7 @@ RSpec.describe Permit::Model do
              role: field('role', required: true),
              user: field('user', null: :clears, required: true),
              invite: field('invite', null: :always),
+             place: field('place', null: :if_left_out),
              change: field('change', nested('Change'))
            }, required: %i[role user])
     define('Record', {
@@ -77,7 +78,7 @@ RSpec.describe Permit::Model do
       expect { Models::Change.new(name: 7) }
         .to raise_error(ArgumentError, 'Change.name is an Integer. Use a String.')
       expect { Models::Change.new(object_key: '') }
-        .to raise_error(ArgumentError, 'Change.object_key is blank.')
+        .to raise_error(ArgumentError, 'Change.object_key is blank. It needs a value.')
     end
   end
 
@@ -98,9 +99,16 @@ RSpec.describe Permit::Model do
 
     it 'is sent for a field that the API always needs, also if the caller does not name it' do
       expect(Models::Grant.new(role: 'a', user: nil).dump)
-        .to eq('role' => 'a', 'user' => nil, 'invite' => nil)
-      expect(Models::Grant.new(role: 'a', user: 'b', invite: 'c').dump)
-        .to eq('role' => 'a', 'user' => 'b', 'invite' => 'c')
+        .to eq('role' => 'a', 'user' => nil, 'invite' => nil, 'place' => nil)
+      expect(Models::Grant.new(role: 'a', user: 'b', invite: 'c', place: 'd').dump)
+        .to eq('role' => 'a', 'user' => 'b', 'invite' => 'c', 'place' => 'd')
+    end
+
+    it 'is refused for a field that the API gets as null only if the caller leaves it out' do
+      expect { Models::Grant.new(role: 'a', user: 'b', place: nil) }
+        .to raise_error(ArgumentError, 'Grant.place is nil. Leave it out.')
+      expect(Models::Grant.new(role: 'a', user: 'b', place: Permit::UNSET).dump)
+        .to include('place' => nil)
     end
   end
 
@@ -160,7 +168,8 @@ RSpec.describe Permit::Model do
 
     it 'makes the models inside from Hashes too' do
       expect(from({ role: 'a', user: 'b', change: { email: nil } }).dump)
-        .to eq('role' => 'a', 'user' => 'b', 'invite' => nil, 'change' => { 'email' => nil })
+        .to eq('role' => 'a', 'user' => 'b', 'invite' => nil, 'place' => nil,
+               'change' => { 'email' => nil })
     end
 
     {
@@ -170,7 +179,8 @@ RSpec.describe Permit::Model do
       { role: 'a' } => 'grants[1]: missing keyword: :user',
       { 'role' => 'a', role: 'b' } => 'grants[1] has the name "role" twice.',
       { 1 => 2 } => 'a name in grants[1] is an Integer. Use a String.',
-      { "a\n" => 1 } => 'grants[1] has no field "a\\n". It has role, user, invite, change.'
+      { "a\n" => 1 } =>
+        'grants[1] has no field "a\\n". It has role, user, invite, place, change.'
     }.each do |value, message|
       it "refuses #{value.inspect}" do
         expect { from(value) }.to raise_error(ArgumentError, message)

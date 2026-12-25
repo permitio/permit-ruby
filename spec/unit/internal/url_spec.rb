@@ -39,9 +39,9 @@ RSpec.describe 'Permit::Internal::Url' do
     {
       nil => 'user_id is nil. Use a String.',
       7 => 'user_id is an Integer. Use a String.',
-      '' => 'user_id is blank.',
-      " \t" => 'user_id is blank.',
-      "\u00A0" => 'user_id is blank.',
+      '' => 'user_id is blank. It needs a value.',
+      " \t" => 'user_id is blank. It needs a value.',
+      "\u00A0" => 'user_id is blank. It needs a value.',
       'hidden/x' => 'user_id holds a slash.',
       "hidden\n" => 'user_id holds a control character.',
       "hidden\u0085" => 'user_id holds a control character.',

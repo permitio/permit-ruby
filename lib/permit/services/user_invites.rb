@@ -41,7 +41,8 @@ module Permit
       #     permit.user_invites.create(email: 'jane@example.com', role_id: role.id,
       #                                tenant_id: tenant.id, status: 'pending')
       #
-      # The key, the names and the resource instance can be left out, and nil means the same.
+      # The key and the names can be left out, and nil means the same. The resource instance can be
+      # left out too. The role is then for the whole tenant, so nil is refused.
       #
       # @param invite [Models::UserInviteCreate, Hash] the invite to create, with the IDs of the
       #   role and the tenant, and not their keys
@@ -77,9 +78,9 @@ module Permit
 
       # Reads one page of the user invites.
       #
-      # @param role [String] only invites to this role. It cannot be blank.
+      # @param role [String] only invites to this role
       # @param search [String] only invites whose email, key or name has this text
-      # @param tenant [String] only invites to this tenant. It cannot be blank.
+      # @param tenant [String] only invites to this tenant
       # @param page [Integer] the number of the page, from 1
       # @param per_page [Integer, nil] how many items a page has, at most 100. The API gives 30 by
       #   default.
@@ -94,9 +95,9 @@ module Permit
 
       # Reads all pages of {#list}, each one when a loop gets there.
       #
-      # @param role [String] only invites to this role. It cannot be blank.
+      # @param role [String] only invites to this role
       # @param search [String] only invites whose email, key or name has this text
-      # @param tenant [String] only invites to this tenant. It cannot be blank.
+      # @param tenant [String] only invites to this tenant
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.

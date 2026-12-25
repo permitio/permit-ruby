@@ -16,7 +16,7 @@ RSpec.describe Permit::Services::ResourceAttributes do
     expect(server.requests.map { |request| JSON.parse(request.body) })
       .to all(eq('key' => 'pages', 'type' => 'number'))
     expect { permit.resource_attributes.create('document', key: 'pages', type: ' ') }
-      .to raise_error(ArgumentError, 'ResourceAttributeCreate.type is blank.')
+      .to raise_error(ArgumentError, 'ResourceAttributeCreate.type is blank. It needs a value.')
   end
 
   it 'refuses a key that would delete the resource in place of the attribute' do

@@ -61,7 +61,7 @@ module Permit
       # @return [String, nil]
       def parent_id = read(:parent_id)
 
-      # The key or ID of the resource. A resource set needs it.
+      # The key or ID of the resource. A resource set needs it, and also the type `resourceset`.
       #
       # For ResourceSets, the id of the base resource.
       # `nil` is refused, so leave the field out if there is no value.

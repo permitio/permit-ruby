@@ -16,8 +16,8 @@ RSpec.describe Permit::AuthZenSubject do
   end
 
   {
-    'AuthZenSubject.type is blank.' => { type: ' ' },
-    'AuthZenSubject.id is blank.' => { id: '' },
+    'AuthZenSubject.type is blank. It needs a value.' => { type: ' ' },
+    'AuthZenSubject.id is blank. It needs a value.' => { id: '' },
     'AuthZenSubject.id is an Integer. Use a String.' => { id: 7 },
     'AuthZenSubject.id is nil. It needs a value.' => { id: nil },
     'AuthZenSubject.properties is nil. Leave it out.' => { properties: nil }

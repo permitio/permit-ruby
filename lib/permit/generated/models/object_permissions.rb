@@ -15,7 +15,11 @@ module Permit
           required: true
         ),
         resource: Internal::Field.of('resource', Internal::Types.model { ResourceDetails }),
-        roles: Internal::Field.of('roles', Internal::Types.list(Internal::Types::TEXT)),
+        roles: Internal::Field.of(
+          'roles',
+          Internal::Types.list(Internal::Types::TEXT),
+          default: []
+        ),
         tenant: Internal::Field.of('tenant', Internal::Types.model { TenantDetails })
       }.freeze
 
@@ -30,7 +34,7 @@ module Permit
 
       # The keys of the roles that the user has in the tenant or on the object. The cloud PDP can
       # write a tenant role as `__tenant#viewer`.
-      # @return [Array<String>, nil]
+      # @return [Array<String>]
       def roles = read(:roles)
 
       # The tenant, or the tenant of the object.

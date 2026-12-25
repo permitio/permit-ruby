@@ -27,6 +27,7 @@ module Permit
     def read: (Symbol name) -> untyped
     def short_name: () -> String
     def left_out?: (Internal::Field field, String at) -> bool
+    def null?: (Internal::Field field, Symbol name) -> bool
     def plain: (untyped value) -> untyped
   end
 end

@@ -162,7 +162,7 @@ module Permit
         value = field.default if value.nil? && field.sends_default
         if !value.nil?
           json[field.wire] = field.type.dump(value)
-        elsif field.null == :always || (field.null == :clears && @values.key?(name))
+        elsif null?(field, name)
           json[field.wire] = nil
         end
       end
@@ -185,9 +185,18 @@ module Permit
 
     # Whether nil counts as not given. It raises for a field where nil has no meaning.
     def left_out?(field, at)
-      return field.null == :left_out if field.null
+      return field.null == :left_out unless [nil, :if_left_out].include?(field.null)
 
       raise ArgumentError, "#{at} is nil. #{field.required ? 'It needs a value.' : 'Leave it out.'}"
+    end
+
+    # Whether null is sent for a field that has no value.
+    def null?(field, name)
+      case field.null
+      when :always, :if_left_out then true
+      when :clears then @values.key?(name)
+      else false
+      end
     end
 
     def plain(value)

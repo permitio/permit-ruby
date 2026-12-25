@@ -42,14 +42,15 @@ class DecisionTest(unittest.TestCase):
         }
         self.assertLessEqual(emitter.ALWAYS_SENT, fields)
 
-    def test_each_filter_that_has_to_be_filled_exists(self) -> None:
-        filters = {
-            f"{operation['service']}.{operation['method']}.{parameter['name']}"
-            for operation in IR["operations"]
-            for parameter in operation["query"]
-            if parameter["source"] == "filter"
+    def test_each_field_that_refuses_nil_is_sent_as_null_if_it_is_left_out(self) -> None:
+        sent_as_null = {
+            f"{model['name']}.{field['name']}"
+            for model in IR["models"]
+            if model["direction"] == "request"
+            for field in model.get("fields", [])
+            if field["required"] and field["nullable"] and not field["clears"]
         }
-        self.assertLessEqual(emitter.FILLED, filters)
+        self.assertLessEqual(emitter.NIL_REFUSED, sent_as_null)
 
     def test_the_models_that_are_written_by_hand_exist(self) -> None:
         names = {model["name"] for model in IR["models"] if not model["internal"]}

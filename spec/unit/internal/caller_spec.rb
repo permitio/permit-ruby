@@ -416,7 +416,8 @@ RSpec.describe 'Permit::Internal::Caller' do
     end
 
     it 'is not looked up for a key that is not valid' do
-      expect { permit.users.get(' ') }.to raise_error(ArgumentError, 'user_id is blank.')
+      expect { permit.users.get(' ') }
+        .to raise_error(ArgumentError, 'user_id is blank. It needs a value.')
     end
   end
 end

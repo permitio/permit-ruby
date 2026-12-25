@@ -36,13 +36,13 @@ RSpec.describe Permit::Resource do
   {
     'resource is an Integer. Use a String.' => 7,
     'resource is nil. Use a String.' => nil,
-    'Resource.type is blank.' => ':report-7',
-    'Resource.key is blank.' => 'document:',
-    'Resource.key is blank. ' => { type: 'document', key: ' ' },
+    'Resource.type is blank. It needs a value.' => ':report-7',
+    'Resource.key is blank. It needs a value.' => 'document:',
+    'Resource.key is blank. It needs a value. ' => { type: 'document', key: ' ' },
     'Resource.type holds a colon.' => { type: 'document:report-7' },
     'Resource.key is nil. Leave it out.' => { type: 'document', key: nil },
     'Resource.tenant is nil. Leave it out.' => { type: 'document', tenant: nil },
-    'Resource.tenant is blank.' => { type: 'document', tenant: '' },
+    'Resource.tenant is blank. It needs a value.' => { type: 'document', tenant: '' },
     'Resource.key is an Integer. Use a String.' => { type: 'document', key: 7 },
     'resource: missing keyword: :type' => { key: 'report-7' }
   }.each do |message, value|

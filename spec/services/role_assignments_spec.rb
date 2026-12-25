@@ -55,7 +55,7 @@ RSpec.describe Permit::Services::RoleAssignments do
       expect { assignments.bulk_assign([jane], missing_users: nil) }
         .to raise_error(ArgumentError, 'missing_users is nil. Use a String.')
       expect { assignments.bulk_assign([jane], missing_users: ' ') }
-        .to raise_error(ArgumentError, 'missing_users is blank.')
+        .to raise_error(ArgumentError, 'missing_users is blank. It needs a value.')
       expect(server.requests).to be_empty
     end
 

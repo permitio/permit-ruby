@@ -1023,7 +1023,7 @@ module Permit
 
       def permissions: () -> Array[String]
       def resource: () -> ResourceDetails?
-      def roles: () -> Array[String]?
+      def roles: () -> Array[String]
       def tenant: () -> TenantDetails?
     end
 
@@ -2232,7 +2232,7 @@ module Permit
         ?first_name: String | Symbol | nil | Internal::Unset,
         ?key: String | Symbol | nil | Internal::Unset,
         ?last_name: String | Symbol | nil | Internal::Unset,
-        ?resource_instance_id: String | Symbol | nil | Internal::Unset
+        ?resource_instance_id: String | Symbol | Internal::Unset
       ) -> void
       def email: () -> String
       def first_name: () -> String?

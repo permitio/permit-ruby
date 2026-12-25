@@ -50,9 +50,10 @@ RSpec.describe 'Permit::Internal::Filters' do
 
     it 'sends a blank text, or refuses it if the filter has to be filled' do
       expect(query('')).to eq('role' => '')
-      expect { query(' ', filled: true) }.to raise_error(ArgumentError, 'role is blank.')
+      expect { query(' ', filled: true) }
+        .to raise_error(ArgumentError, 'role is blank. It needs a value.')
       expect { query(['a', ''], filled: true, repeated: true) }
-        .to raise_error(ArgumentError, 'role[1] is blank.')
+        .to raise_error(ArgumentError, 'role[1] is blank. It needs a value.')
     end
 
     it 'sends a switch only if it is true' do
@@ -90,7 +91,7 @@ RSpec.describe 'Permit::Internal::Filters' do
       nil => 'attributes is nil, which would list everything. Leave it out.',
       {} => 'attributes is empty, which would list everything. Leave it out.',
       'red' => 'attributes is a String. Use a Hash.',
-      { ' ' => 'a' } => 'a name in attributes is blank.',
+      { ' ' => 'a' } => 'a name in attributes is blank. It needs a value.',
       { 'a' => 1, a: 2 } => 'attributes has the name "a" twice.',
       { a: nil } => 'attributes holds nil. Use text, a number, true or false.',
       { a: ['b'] } => 'attributes holds an Array. Use text, a number, true or false.',

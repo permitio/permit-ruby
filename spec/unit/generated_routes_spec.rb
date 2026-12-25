@@ -61,5 +61,7 @@ RSpec.describe 'Permit::Internal::Routes' do
     expect { query(list, user: nil) }.to raise_error(ArgumentError, /user is nil/)
     expect { query(list, user: []) }.to raise_error(ArgumentError, /user is empty/)
     expect { query(list, user: ['jane', ' ']) }.to raise_error(ArgumentError, /user\[1\] is blank/)
+    expect { query(routes::USERS_LIST, search: '') }
+      .to raise_error(ArgumentError, 'search is blank. It needs a value.')
   end
 end

@@ -191,13 +191,16 @@ RSpec.describe Permit::Services::AuthZen do
   end
 
   {
-    'subject_type is blank.' => ->(z, _) { z.search_subjects(' ', 'read', { type: 'document' }) },
-    'action is blank.' => ->(z, _) { z.search_subjects('user', '', { type: 'document' }) },
+    'subject_type is blank. It needs a value.' =>
+      ->(z, _) { z.search_subjects(' ', 'read', { type: 'document' }) },
+    'action is blank. It needs a value.' =>
+      ->(z, _) { z.search_subjects('user', '', { type: 'document' }) },
     'resource is a String. Use a Hash or a Permit::AuthZenResource.' => lambda { |z, _|
       z.search_subjects('user', 'read', 'document')
     },
     'resource_type holds a colon.' => ->(z, jane) { z.search_resources(jane, 'read', 'a:b') },
-    'resource_type is blank.' => ->(z, jane) { z.search_resources(jane, 'read', '') },
+    'resource_type is blank. It needs a value.' =>
+      ->(z, jane) { z.search_resources(jane, 'read', '') },
     'subject is a String. Use a Hash or a Permit::AuthZenSubject.' => lambda { |z, _|
       z.search_actions('jane', { type: 'document' })
     },

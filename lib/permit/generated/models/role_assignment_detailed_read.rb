@@ -4,8 +4,7 @@
 
 module Permit
   module Models
-    # Returned by {Permit::Services::RoleAssignments#list} or
-    # {Permit::Services::RoleAssignments#list_detailed}.
+    # Returned by {Permit::Services::RoleAssignments#list_detailed}.
     class RoleAssignmentDetailedRead < Model
       # @api private
       FIELDS = {

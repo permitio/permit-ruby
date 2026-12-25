@@ -75,7 +75,7 @@ module Permit
         def problem(rule, texts)
           case rule
           when :empty then 'is empty. Leave it out.' if texts.empty?
-          when :blank then 'is blank.' if texts.any?(BLANK)
+          when :blank then 'is blank. It needs a value.' if texts.any?(BLANK)
           when :colon then 'holds a colon.' if texts.any? { |text| text.include?(':') }
           else raise KeyError, "There is no rule #{rule.inspect}."
           end

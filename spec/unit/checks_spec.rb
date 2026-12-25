@@ -158,15 +158,17 @@ RSpec.describe Permit::Checks do
     {
       'user is an Integer. Use a String.' => ->(p) { p.check(7, 'read', 'document') },
       'user is nil. Use a String.' => ->(p) { p.check(nil, 'read', 'document') },
-      'User.key is blank.' => ->(p) { p.check(' ', 'read', 'document') },
-      'action is blank.' => ->(p) { p.check('jane', '', 'document') },
+      'User.key is blank. It needs a value.' => ->(p) { p.check(' ', 'read', 'document') },
+      'action is blank. It needs a value.' => ->(p) { p.check('jane', '', 'document') },
       'action is nil. Use a String.' => ->(p) { p.check('jane', nil, 'document') },
       'resource is nil. Use a String.' => ->(p) { p.check('jane', 'read', nil) },
-      'Resource.key is blank.' => ->(p) { p.check('jane', 'read', 'document:') },
+      'Resource.key is blank. It needs a value.' => ->(p) { p.check('jane', 'read', 'document:') },
       'context is nil. Use a Hash.' => ->(p) { p.check('jane', 'read', 'a', context: nil) },
-      'http_method is blank.' => ->(p) { p.check_url('jane', ' ', 'https://a', tenant: 'a') },
-      'url is blank.' => ->(p) { p.check_url('jane', 'GET', '', tenant: 'a') },
-      'tenant is blank.' => ->(p) { p.check_url('jane', 'GET', 'https://a', tenant: '') },
+      'http_method is blank. It needs a value.' =>
+        ->(p) { p.check_url('jane', ' ', 'https://a', tenant: 'a') },
+      'url is blank. It needs a value.' => ->(p) { p.check_url('jane', 'GET', '', tenant: 'a') },
+      'tenant is blank. It needs a value.' =>
+        ->(p) { p.check_url('jane', 'GET', 'https://a', tenant: '') },
       'tenant is nil. Use a String.' => lambda { |p|
         p.check_url('jane', 'GET', 'https://a', tenant: nil)
       },
@@ -183,7 +185,8 @@ RSpec.describe Permit::Checks do
       },
       'tenants is empty. Leave it out.' => ->(p) { p.get_user_permissions('jane', tenants: []) },
       'tenants is nil. Use an Array.' => ->(p) { p.get_user_permissions('jane', tenants: nil) },
-      'resources is blank.' => ->(p) { p.get_user_permissions('jane', resources: ['a', ' ']) },
+      'resources is blank. It needs a value.' =>
+        ->(p) { p.get_user_permissions('jane', resources: ['a', ' ']) },
       'resource_types is a String. Use an Array.' => lambda { |p|
         p.get_user_permissions('jane', resource_types: 'document')
       }
@@ -408,7 +411,7 @@ RSpec.describe Permit::Checks do
       expect { permit.get_local_role_assignments(user: nil) }
         .to raise_error(ArgumentError, /\Auser is/)
       expect { permit.get_all_local_role_assignments(tenant: ' ') }
-        .to raise_error(ArgumentError, 'tenant is blank.')
+        .to raise_error(ArgumentError, 'tenant is blank. It needs a value.')
     end
   end
 
