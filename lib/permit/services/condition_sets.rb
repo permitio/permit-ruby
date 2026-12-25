@@ -26,7 +26,7 @@ module Permit
       end
 
       # Creates a condition set. Without a `type`, it is a user set. A resource set also needs a
-      # `resource_id`, which is the key or ID of the resource.
+      # `resource_id`, which is the key or ID of the resource. For a user set, the API ignores it.
       #
       #     staff = { allOf: [{ allOf: [{ 'user.email' => { contains: '@example.com' } }] }] }
       #     permit.condition_sets.create(key: 'staff', name: 'Staff', conditions: staff)
@@ -47,7 +47,8 @@ module Permit
       # @param condition_set [Models::ConditionSetCreate, Hash] the condition set to create
       # @param fields the same as keywords, in place of `condition_set`
       # @return [Models::ConditionSetRead] the condition set as the API stored it
-      # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
+      # @raise [ArgumentError] if an argument is not valid, or there is a `resource_id` and no
+      #   `type`. Nothing is sent then.
       # @raise [ApiError] with status 406 if the parent has another type or resource
       # @raise [ConflictError] if there is already a condition set or a role with this key
       # @raise [NotFoundError] if there is no such resource or parent
@@ -55,8 +56,14 @@ module Permit
       #   {ApiError#additional_info} can hold a report for each problem.
       # @raise [Error] if the call fails
       def create(condition_set = UNSET, **fields)
-        one(Routes::CONDITION_SETS_CREATE, Models::ConditionSetRead,
-            body: body(Models::ConditionSetCreate, condition_set, fields, 'condition_set'))
+        set = body(Models::ConditionSetCreate, condition_set, fields, 'condition_set')
+        if set.key?('resource_id') && !set.key?('type')
+          raise ArgumentError, 'condition_set has a resource_id and no type. Add type: ' \
+                               "'resourceset', because without a type it is a user set, which " \
+                               'has no resource.'
+        end
+
+        one(Routes::CONDITION_SETS_CREATE, Models::ConditionSetRead, body: set)
       end
 
       # Deletes a condition set with its rules. The API also deletes all sets below it, which

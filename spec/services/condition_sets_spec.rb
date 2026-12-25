@@ -18,6 +18,28 @@ RSpec.describe Permit::Services::ConditionSets do
         'conditions' => { 'allOf' => [{ 'user.badge' => { 'equals' => 9_007_199_254_740_993 } }] }
       )
     end
+
+    it 'refuses a resource without a type, because a user set has no resource' do
+      drafts = { key: 'drafts', name: 'Drafts', resource_id: 'document' }
+      message = "condition_set has a resource_id and no type. Add type: 'resourceset', because " \
+                'without a type it is a user set, which has no resource.'
+
+      expect { permit.condition_sets.create(**drafts) }.to raise_error(ArgumentError, message)
+      expect { permit.condition_sets.create(Permit::Models::ConditionSetCreate.new(**drafts)) }
+        .to raise_error(ArgumentError, message)
+      expect(server.requests).to be_empty
+    end
+
+    it 'sends a resource with each type, because the API returns one for a user set too' do
+      2.times { server.reply(200, set) }
+      copy = { key: 'staff', name: 'Staff', resource_id: 'r1' }
+      permit.condition_sets.create(**copy, type: 'userset')
+      permit.condition_sets.create(**copy, type: 'resourceset')
+
+      expect(server.requests.map { |one| JSON.parse(one.body).slice('type', 'resource_id') })
+        .to eq([{ 'type' => 'userset', 'resource_id' => 'r1' },
+                { 'type' => 'resourceset', 'resource_id' => 'r1' }])
+    end
   end
 
   describe '#update' do
