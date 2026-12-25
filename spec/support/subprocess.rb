@@ -9,9 +9,11 @@ module Subprocess
   # Runs Ruby code with warnings, and returns what it printed. Fails if the process fails.
   def run_ruby(code, env: {}) = run_program('-e', code, env: env)
 
-  # The same for a file with its arguments. `env` has more variables for the process.
+  # The same for a file with its arguments. `env` has more variables for the process. Only the
+  # process of the specs measures the coverage.
   def run_program(*, env: {})
-    output, status = Open3.capture2e(env, RbConfig.ruby, '-w', '-I', LIB, *)
+    variables = { 'COVERAGE' => nil, **env }
+    output, status = Open3.capture2e(variables, RbConfig.ruby, '-w', '-I', LIB, *)
     raise "ruby failed: #{output}" unless status.success?
 
     output
