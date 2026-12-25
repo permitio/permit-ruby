@@ -11,8 +11,7 @@ module KitReplies
   KIT = JSON.parse(File.read(File.expand_path('../../api-specs/ir.json', __dir__)), max_nesting: 0)
   MODELS = KIT['models'].to_h { |model| [model['name'], model] }
   VALUES = {
-    'any' => nil, 'boolean' => true, 'date-time' => '2026-01-02T03:04:05Z', 'integer' => 1,
-    'uuid' => '1' * 32
+    'any' => nil, 'date-time' => '2026-01-02T03:04:05Z', 'integer' => 1, 'uuid' => '1' * 32
   }.freeze
   # The question for the project and the environment of the API key.
   SCOPE = '/v2/api-key/scope'
@@ -79,6 +78,7 @@ module KitReplies
       when 'map' then hash(given).transform_values { |item| value(type['values'], item, sent) }
       when 'list' then array(given).map { |item| value(type['items'], item, sent) }
       when 'enum' then given || enum(type['name'])
+      when 'boolean' then given.to_s != 'false' # A filter comes as text.
       else plain(given) || VALUES.fetch(type['kind'], name)
       end
     end

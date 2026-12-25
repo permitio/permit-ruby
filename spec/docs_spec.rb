@@ -366,7 +366,8 @@ RSpec.describe 'README.md and the pages in docs/' do
       expect(classes.map { |name| Object.const_get(name).name }).to eq(classes)
     end
 
-    it 'has every setting of the client in the README' do
+    # The check of the types in CI hides the parameters of the methods.
+    it 'has every setting of the client in the README', :unhooked do
       settings = Permit::Client.instance_method(:initialize).parameters.map(&:last)
 
       expect(readme.sections['Settings']).to include(*settings.map { |name| "`#{name}`" })
