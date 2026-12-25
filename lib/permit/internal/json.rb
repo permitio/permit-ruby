@@ -36,14 +36,23 @@ module Permit
           text = String.new(body, encoding: Encoding::UTF_8)
           raise Malformed, 'the body is empty' if text.empty?
           raise Malformed, 'the body is not UTF-8' unless text.valid_encoding?
+
+          check(parse(CODER, text))
+        end
+
+        # The same for the UTF-8 text of an error, which only says what went wrong. It can have a
+        # number that is too large, and a name twice. Then the last value counts.
+        def read_loosely(text) = parse(LOOSE_CODER, text)
+
+        private
+
+        def parse(coder, text)
           raise Malformed, 'a number has too many digits' if long_number?(text)
 
-          check(CODER.load(text))
+          coder.load(text)
         rescue JSON::ParserError
           raise Malformed, 'the body is not JSON', cause: nil
         end
-
-        private
 
         def strict_coder
           coder = new_coder if JSON.const_defined?(:Coder)
@@ -53,9 +62,9 @@ module Permit
                            "The json that is loaded is #{JSON::VERSION}."
         end
 
-        def new_coder
-          JSON::Coder.new(allow_duplicate_key: false, allow_comments: false, freeze: true,
-                          max_nesting: MAX_DEPTH) do |value|
+        def new_coder(allow_duplicate_key: false)
+          JSON::Coder.new(allow_duplicate_key: allow_duplicate_key, allow_comments: false,
+                          freeze: true, max_nesting: MAX_DEPTH) do |value|
             raise ArgumentError, "a #{value.class} is no JSON"
           end
         end
@@ -90,7 +99,8 @@ module Permit
       end
 
       CODER = strict_coder
-      private_constant :CODER, :ESCAPED, :MAX_DEPTH, :REFUSED, :TEXT, :TOO_MANY_DIGITS
+      LOOSE_CODER = new_coder(allow_duplicate_key: true)
+      private_constant :CODER, :ESCAPED, :LOOSE_CODER, :MAX_DEPTH, :REFUSED, :TEXT, :TOO_MANY_DIGITS
     end
   end
 end

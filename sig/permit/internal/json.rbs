@@ -20,11 +20,14 @@ module Permit
       ESCAPED: Regexp
       TEXT: Regexp
       CODER: _Coder
+      LOOSE_CODER: _Coder
 
       def self.write: (json value) -> String
       def self.read: (String body) -> json
+      def self.read_loosely: (String text) -> json
+      def self.parse: (_Coder coder, String text) -> json
       def self.strict_coder: () -> _Coder
-      def self.new_coder: () -> _Coder
+      def self.new_coder: (?allow_duplicate_key: bool) -> _Coder
       def self.refuses?: (_Coder coder, String text) -> bool
       def self.long_number?: (String text) -> bool
       def self.check: (json value) -> json

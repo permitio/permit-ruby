@@ -18,7 +18,8 @@ module Permit
         # is no JSON object, such as the page of a gateway, says nothing. Neither does a known field
         # of another type.
         def parse(body)
-          json = Json.read(body)
+          body = String.new(body, encoding: Encoding::UTF_8).scrub
+          json = Json.read_loosely(body)
           return new unless json.is_a?(Hash)
 
           message, fields = detail(json['detail'])
@@ -26,12 +27,20 @@ module Permit
           _, reports = detail(info.is_a?(Hash) ? info : nil)
           new(id: text(json['id']), title: text(json['title']), code: text(json['error_code']),
               message: text(json['message']) || message,
-              fields: reports.empty? ? fields : reports, info: info)
+              fields: reports.empty? ? fields : reports, info: info && additional_info(body))
         rescue Malformed
           new
         end
 
         private
+
+        # Reads the value by itself, so that one that is not valid does not lose the other fields.
+        def additional_info(body)
+          json = Json.read(body)
+          json['additional_info'] if json.is_a?(Hash)
+        rescue Malformed
+          nil
+        end
 
         def text(value) = value.is_a?(String) && !value.empty? ? value : nil
 

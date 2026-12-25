@@ -196,6 +196,13 @@ RSpec.describe 'Permit::Internal::Caller' do
       expect(permit.tenants.remove_user('acme', 'jane')).to be_nil
     end
 
+    it 'succeeds if the additional info of the reply is not valid' do
+      server.reply(503)
+      server.reply(404, '{"error_code": "NOT_FOUND", "additional_info": 1e999}')
+
+      expect(permit.roles.delete('admin')).to be_nil
+    end
+
     it 'raises if no earlier request can have done it' do
       server.reply(404, gone)
       expect { permit.roles.delete('admin') }.to raise_error(Permit::NotFoundError)
