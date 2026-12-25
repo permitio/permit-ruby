@@ -1,43 +1,95 @@
-# Contributing to the Ruby SDK
+# Contributing to the Permit.io Ruby SDK
 
-Use [issues][issues] to describe a bug or propose a change. Include a minimal reproduction
-and your Ruby and gem versions. [Report security issues privately](SECURITY.md) and follow
-the [code of conduct](CODE_OF_CONDUCT.md).
+Open a pull request against `main`. Describe the change, what it means for an application that uses
+the SDK, and how you tested it. Add a test for each fix. Follow the [code of
+conduct](CODE_OF_CONDUCT.md), and report vulnerabilities [privately](SECURITY.md).
 
-## Set up development
+## Set up a checkout
 
-Use the Ruby version in [`.ruby-version`](.ruby-version) and the Bundler version under
-`BUNDLED WITH` in [Gemfile.lock](Gemfile.lock). Install Git, Bash, jq, Go for the hooks
-and libcurl for the API client. Node.js and pnpm are only needed for repository tooling.
-Their versions are pinned in [the workflow manifest](package.json).
+You need:
+
+- The Ruby version in [.ruby-version](.ruby-version), and a C compiler for the gems with extensions
+- Python 3.11 or later for the [spec kit](api-specs/README.md) and the specs that use it
+- Git, Bash and `jq`
+- Node.js and pnpm in the versions of [package.json](package.json), only for the workflow scripts in
+  [.github/scripts](.github/scripts/) and for the Git hooks
+
+Run these commands from the root of the repository. Bundler installs the version of itself that
+[Gemfile.lock](Gemfile.lock) names.
 
 ```sh
 bundle config set --local path vendor/bundle
-BUNDLE_FROZEN=true bundle install
-pnpm audit --audit-level=low
+bundle install
 pnpm install --frozen-lockfile --ignore-scripts
-node_modules/.bin/prek install
+pnpm exec prek install
 ```
 
-## Run the checks
+## Check a change
 
 ```sh
-BUNDLE_FROZEN=true bundle check
+bundle exec rspec spec/services/users_spec.rb
 bundle exec rubocop
-bundle exec rspec
-bundle exec bundle-audit check --update
-gem build --strict permit-sdk.gemspec
-node_modules/.bin/prek run --all-files
+bundle exec rake types
+bundle exec rake
+pnpm exec prek run --all-files
 ```
 
-To run a single example, pass a file and line to `bundle exec rspec`. Use
-`bundle exec rubocop -a` to apply safe lint and formatting fixes and review the diff.
+`bundle exec rake` runs the style check, the types, the spec kit, all specs and the API reference.
+`COVERAGE=1 bundle exec rspec` measures the coverage: the specs have to cover 95% of the lines and
+90% of the branches of the code that is not generated.
 
-The [CI workflow](.github/workflows/ci.yml) checks the locked dependencies and both ends of
-the supported direct dependency ranges. It also builds the gem, verifies the packaged files
-and imports the installed gem in isolation.
+The specs need no API key and no network, because a server on your machine answers them. Never print
+an API key, a whole reply or an error that is not cleaned, and use synthetic users in specs.
 
-For workflow changes, run the TypeScript checks and tests. The tests make no Slack requests.
+| Folder | Contents |
+| --- | --- |
+| `lib`, `sig` | The SDK and its RBS types. Everything in `Permit::Internal` can change in any version. |
+| `lib/permit/generated`, `sig/permit/generated` | Written by `python3 api-specs/kit.py models`. Do not edit them. |
+| `api-specs` | The pinned API specs, the list of operations, and the wire cases that other SDKs have too |
+| `spec` | The specs. `spec/conformance_spec.rb` plays the wire cases against the SDK. |
+| `examples` | One small program for each service |
+| `docs` | Guides |
+
+- To add a method for an operation of the API, follow [Add an API
+  operation](docs/adding-operations.md).
+- A change of the public API changes `api.txt`. Run `bundle exec ruby scripts/api_snapshot.rb >
+  api.txt` after an intended one, and review the difference. Within a major version, a public name,
+  a type and the name of a parameter stay as they are.
+- A new file outside `lib` and `sig` stays out of the gem. `spec/package_spec.rb` says which files
+  are in it, builds it, and uses it in an empty folder.
+
+`CI` runs the specs on Ruby 3.3, 3.4, 4.0 and 4.1, with the lowest and the highest version of
+`json`, and once on Debian. It fails for a warning of Ruby, and for an example that was left out.
+One job also compares each result with its type in `sig` while the specs run:
+
+```sh
+bundle exec ruby -r ./.github/scripts/return_types.rb -S rspec --tag '~unhooked'
+```
+
+Give the tag `:unhooked` to an example that cannot work with these checks, such as one that reads
+the parameters of a method or has a short time limit.
+
+## Dependencies
+
+The gem needs `json` and nothing else at run time, and a spec keeps it so. Commit the lockfiles with
+a change of the development tools, and keep the checksums. A new version of a tool has to be at
+least seven days old. A weekly scan checks the lockfiles, the versions that an application can get,
+and the Git history.
+
+Dependabot opens pull requests for Bundler, npm, GitHub Actions and the Git hooks. It does not know
+these versions, so update them by hand:
+
+- the Ruby versions in [validate.yml](.github/workflows/validate.yml),
+  [release.yaml](.github/workflows/release.yaml) and [.ruby-version](.ruby-version)
+- the image of the job `debian` in [validate.yml](.github/workflows/validate.yml), with its digest
+- Gitleaks in [install-gitleaks.sh](.github/scripts/install-gitleaks.sh), and Trivy and zizmor in
+  the workflows
+
+## Workflows
+
+The rule for `main` requires the check `CI` alone, which waits for every other job of its workflow.
+Each Monday, `security.yml` scans the dependencies and the history, and `spec-drift.yml` compares
+the published API specs with the pinned ones. Run the checks of the workflow scripts with:
 
 ```sh
 pnpm run check
@@ -45,47 +97,8 @@ pnpm run test
 ```
 
 The workflows post to Slack with the shared action `slack-notify` of
-[permitio/actions](https://github.com/permitio/actions). The `config` of the step says what
-the message reports. With `dry-run: true` the action posts nothing and has the message in its
-output `payload`. Do not print the message of the security scan in a public log.
+[permitio/actions](https://github.com/permitio/actions). The `config` of the step says what the
+message reports. With `dry-run: true` the action posts nothing and has the message in its output
+`payload`. Do not print the message of the security scan in a public log.
 
-## Send a pull request
-
-- Branch from `main`. Explain what changes for callers, how to reproduce the old behavior
-  and what tests you ran. Include a regression test where possible.
-- Put SDK behavior in `lib/permit.rb` and `lib/permit/api/`. Keep generated types under
-  `lib/openapi_client/` aligned with the [API reference](docs/README.md).
-- Update the gemspec for runtime bounds and the Gemfile for development tools. Refresh
-  `Gemfile.lock` with Bundler, preserve its checksums and review the resolved changes.
-- Use synthetic users, API keys and test responses. Keep credentials and personal information
-  out of changes, logs and screenshots.
-
-## How maintainers publish
-
-Pull requests and merges run tests. Only a published GitHub release can trigger
-[the RubyGems workflow](.github/workflows/release.yaml).
-
-1. Before publishing, register a RubyGems trusted publisher for `permit-sdk` using
-   `permitio/permit-ruby`, workflow `release.yaml` and the protected `release` environment.
-   Require reviewer approval for that environment.
-2. In a separate release change, update the gemspec, lockfile and [changelog](CHANGELOG.md)
-   together. Choose a new version after checking [RubyGems][versions]. The current source
-   version may already exist on the registry.
-3. After review and merge into `main`, publish a stable GitHub release tagged `X.Y.Z` or
-   `vX.Y.Z`, matching the committed gemspec. Review the validated build before approval.
-4. The publishing job verifies the manifest, attests the package and its dependency inventory,
-   and requests short-lived RubyGems credentials through OpenID Connect. A separate job verifies
-   the attestations and compares the downloaded gem to the tested package.
-5. If the workflow fails, check RubyGems and the workflow logs before attempting a retry.
-   A failure after upload can leave a published gem.
-
-To inspect an artifact from this workflow, set `GEM_FILE` to the downloaded gem's path.
-
-```sh
-gh attestation verify "$GEM_FILE" --repo permitio/permit-ruby
-gh attestation verify "$GEM_FILE" --repo permitio/permit-ruby \
-  --predicate-type https://cyclonedx.org/bom
-```
-
-[issues]: https://github.com/permitio/permit-ruby/issues
-[versions]: https://rubygems.org/gems/permit-sdk/versions
+A merge into `main` publishes nothing. See [Publishing](PUBLISHING.md) for the maintainers' steps.
