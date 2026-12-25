@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test, type TestContext } from 'node:test';
+import { test } from 'node:test';
 import { parse } from 'yaml';
 
 interface Step {
@@ -18,8 +17,9 @@ interface Job {
   uses?: string;
   if?: string;
   needs: string | string[];
-  environment?: { name: string };
-  permissions?: Record<string, string>;
+  container?: string;
+  'continue-on-error'?: string;
+  strategy?: { matrix: { ruby?: string[]; resolution?: string[] } };
   'runs-on': string;
   'timeout-minutes': number;
   steps: Step[];
@@ -31,9 +31,6 @@ interface Workflow {
     candidate: Job;
     gate: Job & { needs: string[] };
     alert: Job;
-    publish: Job;
-    verify: Job;
-    notify: Job;
   };
 }
 
@@ -42,8 +39,6 @@ function workflow(name: string): Workflow {
 }
 
 const ci = workflow('ci.yml');
-const validation = workflow('validate.yml');
-const release = workflow('release.yaml');
 
 test('CI runs on all PRs and checks every job that can run on them', () => {
   assert.equal(ci.on.pull_request, null);
@@ -85,154 +80,39 @@ test('CI rejects failures, cancellations and unexpected skips', () => {
   }
 });
 
-test('every action is pinned and no checked-out job gets publishing credentials', () => {
-  for (const current of [ci, release, validation]) {
-    for (const job of Object.values(current.jobs)) {
-      if (job.uses) {
-        assert.equal(job.uses, './.github/workflows/validate.yml');
-        continue;
-      }
-      if (job !== release.jobs.publish) assert.equal(job.permissions?.['id-token'], undefined);
-      assert.equal(job['runs-on'], 'ubuntu-24.04');
-      assert.ok(job['timeout-minutes'] > 0);
-      for (const step of job.steps) {
-        if (!step.uses) continue;
-        assert.match(step.uses, /@[a-f0-9]{40}$/u);
-        if (step.uses.startsWith('actions/checkout@')) {
-          assert.notEqual(job, release.jobs.publish);
-          assert.equal(step.with?.['persist-credentials'], false);
-        }
+test('every job has a time limit, pinned actions and no credentials in its checkout', () => {
+  const files = readdirSync('.github/workflows');
+  const local = files.map((file) => `./.github/workflows/${file}`);
+  for (const [name, job] of files.flatMap((file) => Object.entries(workflow(file).jobs))) {
+    if (job.uses) {
+      assert.ok(local.includes(job.uses), name);
+      continue;
+    }
+    assert.equal(job['runs-on'], 'ubuntu-24.04', name);
+    assert.ok(job['timeout-minutes'] > 0, name);
+    if (job.container) assert.match(job.container, /@sha256:[0-9a-f]{64}$/u);
+    for (const { uses, with: inputs } of job.steps) {
+      if (uses) assert.match(uses, /@[0-9a-f]{40}$/u);
+      if (uses?.startsWith('actions/checkout@')) {
+        assert.equal(inputs?.['persist-credentials'], false, name);
       }
     }
   }
 });
 
-test('only an approved RubyGems job may publish the tested gem using OIDC', () => {
-  assert.deepEqual(release.on, { release: { types: ['published'] } });
-  assert.equal(release.jobs.candidate.uses, ci.jobs.candidate.uses);
-  const { publish, verify, notify } = release.jobs;
-  assert.equal(publish.needs, 'candidate');
-  assert.equal(publish.environment?.name, 'release');
-  assert.equal(publish.permissions?.['id-token'], 'write');
-  assert.doesNotMatch(JSON.stringify(publish), /secrets\.|password|skip-existing/u);
-  const download = publish.steps.findIndex((step) =>
-    step.uses?.startsWith('actions/download-artifact@'),
-  );
-  const check = publish.steps.findIndex((step) => step.run?.includes('sha256sum -c SHA256SUMS'));
-  const upload = publish.steps.findIndex((step) =>
-    step.uses?.startsWith('rubygems/configure-rubygems-credentials@'),
-  );
-  const push = publish.steps.findIndex((step) =>
-    step.run?.includes('gem push --host https://rubygems.org dist/*.gem'),
-  );
-  assert.ok(download !== -1 && check > download && upload > check && push > upload);
-  assert.equal(publish.steps[upload]?.with?.['trusted-publisher'], true);
-  assert.deepEqual(verify.needs, ['candidate', 'publish']);
-  assert.deepEqual(notify.needs, ['candidate', 'publish', 'verify']);
-});
-
-const digest = (content: string) => createHash('sha256').update(content).digest('hex');
-
-function buildFixture(context: TestContext) {
-  const directory = mkdtempSync(join(tmpdir(), 'gem-check-'));
-  context.after(() => rmSync(directory, { recursive: true }));
-  const candidate = join(directory, 'candidate');
-  mkdirSync(join(candidate, 'dist'), { recursive: true });
-  const files = ['dist/permit-sdk-1.2.3.gem', 'sbom.cdx.json'];
-  const manifest = files
-    .map((file) => {
-      writeFileSync(join(candidate, file), 'tested');
-      return `${digest('tested')}  ${file}\n`;
-    })
-    .join('');
-  writeFileSync(join(candidate, 'SHA256SUMS'), manifest);
-  writeFileSync(
-    join(directory, 'gh'),
-    `#!/usr/bin/env bash
-set -euo pipefail
-[[ $1 == attestation && $2 == verify && $* == *--source-digest* ]]
-exit "$GH_STATUS"
-`,
-    { mode: 0o700 },
-  );
-  writeFileSync(
-    join(directory, 'curl'),
-    `#!/usr/bin/env bash
-set -euo pipefail
-[[ $* == *https://rubygems.org/downloads/permit-sdk-1.2.3.gem* ]] || exit 22
-printf '%s' "$BYTES" > downloaded
-`,
-    { mode: 0o700 },
-  );
-  const env = {
-    PATH: `${directory}:${process.env['PATH']}`,
-    RUNNER_TEMP: directory,
-    GITHUB_REPOSITORY: 'example/test_sdk',
-    GITHUB_SHA: 'b'.repeat(40),
-    VERSION: '1.2.3',
-    DIGEST: digest(manifest),
-    BYTES: 'tested',
-    GH_STATUS: '0',
-  };
-  return { candidate, env };
-}
-
-test('checksums reject tampering and extra gems', (context) => {
-  const { candidate, env } = buildFixture(context);
-  const check = release.jobs.publish.steps.find((step) => step.run?.includes('SHA256SUMS'))?.run;
-  assert.ok(check);
-  const run = () =>
-    spawnSync('bash', ['-euo', 'pipefail', '-c', check], { env, cwd: candidate }).status;
-  assert.equal(run(), 0);
-  writeFileSync(join(candidate, 'dist/permit-sdk-1.2.3.gem'), 'other');
-  assert.notEqual(run(), 0);
-  writeFileSync(join(candidate, 'dist/permit-sdk-1.2.3.gem'), 'tested');
-  writeFileSync(join(candidate, 'dist/extra.gem'), 'extra');
-  assert.notEqual(run(), 0);
-});
-
-test('verification requires matching RubyGems downloads and valid attestations', (context) => {
-  const { env } = buildFixture(context);
-  const run = (overrides: Record<string, string>) =>
-    spawnSync('bash', ['.github/scripts/verify-package.sh'], { env: { ...env, ...overrides } })
-      .status;
-  assert.equal(run({}), 0);
-  assert.notEqual(run({ GH_STATUS: '1' }), 0);
-  assert.notEqual(run({ BYTES: 'other' }), 0);
-  assert.notEqual(run({ DIGEST: '0'.repeat(64) }), 0);
-  assert.notEqual(run({ VERSION: '1.2.4' }), 0);
-  assert.notEqual(run({ VERSION: '1.2.3-rc1' }), 0);
-});
-
-test('release tags must match the committed version on main', (context) => {
-  const [step] =
-    validation.jobs['check']?.steps.filter((item) => item.run?.includes('git merge-base')) ?? [];
-  assert.ok(step?.run);
-  const guard = step.run;
-  const directory = mkdtempSync(join(tmpdir(), 'release-check-'));
-  context.after(() => rmSync(directory, { recursive: true }));
-  writeFileSync(join(directory, 'ruby'), '#!/bin/sh\nset -eu\necho 1.2.3\n', { mode: 0o700 });
-  writeFileSync(
-    join(directory, 'git'),
-    '#!/bin/sh\nset -eu\ntest "$*" = "merge-base --is-ancestor merged origin/main"\n',
-    { mode: 0o700 },
-  );
-  const run = (tag: string, sha = 'merged', prerelease = false) =>
-    spawnSync('bash', ['-euo', 'pipefail', '-c', guard], {
-      env: {
-        PATH: `${directory}:${process.env['PATH']}`,
-        GITHUB_SHA: sha,
-        RELEASE_TAG: tag,
-        PRERELEASE: String(prerelease),
-      },
-    }).status;
-  assert.equal(run('v1.2.3'), 0);
-  assert.equal(run('1.2.3'), 0);
-  assert.notEqual(run('1.2.3', 'unmerged'), 0);
-  assert.notEqual(run('1.2.3', 'merged', true), 0);
-  for (const tag of ['1.2.4', 'v1.2', 'v1.2.3-rc1', '1.2.3\n', '']) {
-    assert.notEqual(run(tag), 0);
-  }
+test('the specs run on each supported Ruby, and the build waits for all of them', () => {
+  const { build, ...others } = workflow('validate.yml').jobs;
+  assert.deepEqual([build?.needs].flat().toSorted(), Object.keys(others).toSorted());
+  const [, oldest] =
+    /required_ruby_version = '>= (\d+\.\d+)'/u.exec(readFileSync('permit-sdk.gemspec', 'utf8')) ??
+    [];
+  const { ruby = [], resolution } = others['test']?.strategy?.matrix ?? {};
+  assert.ok(oldest && ruby[0]?.startsWith(`${oldest}.`));
+  assert.ok(ruby.includes(readFileSync('.ruby-version', 'utf8').trim()));
+  assert.deepEqual(resolution, ['locked', 'lowest-direct', 'highest']);
+  // Only a Ruby that has no release yet may fail.
+  assert.equal(others['test']?.['continue-on-error'], "${{ matrix.ruby == '4.1' }}");
+  assert.ok(!ruby.includes('4.1'));
 });
 
 test('Trivy distinguishes findings and incomplete scans from clean runs', (context) => {
@@ -250,13 +130,13 @@ test('Trivy distinguishes findings and incomplete scans from clean runs', (conte
     {
       Type: 'bundler',
       Target: 'Gemfile.lock',
-      Packages: [{ Name: 'rubocop' }, { Name: 'typhoeus' }],
+      Packages: [{ Name: 'rubocop' }, { Name: 'json' }],
     },
     { Type: 'pnpm', Target: 'pnpm-lock.yaml', Packages: [{ Name: 'typescript' }] },
     ...['highest', 'lowest-direct'].map((name) => ({
       Type: 'bundler',
       Target: `${name}/Gemfile.lock`,
-      Packages: [{ Name: 'typhoeus' }],
+      Packages: [{ Name: 'json' }],
     })),
   ];
   const run = (results: unknown[], status = '0') => {

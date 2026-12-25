@@ -98,7 +98,7 @@ RSpec.describe 'Permit::Models' do
   end
 
   objects(except: 'reply').each do |object|
-    it "names in #{object[:name]} what a caller has to give" do
+    it "names in #{object[:name]} what a caller has to give", :unhooked do
       fields = model(object[:name]).fields
       cleared = object[:fields].select { |field| field[:required] && field[:clears] }
       keywords = model(object[:name]).instance_method(:initialize).parameters

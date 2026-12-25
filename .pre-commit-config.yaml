@@ -12,7 +12,7 @@ repos:
         files: ^(Gemfile|Gemfile\.lock|permit-sdk\.gemspec|lib/permit/version\.rb)$
       - id: rubocop
         name: Check Ruby style
-        entry: bundle exec rubocop
+        entry: bundle exec rubocop . .github/scripts
         language: system
         pass_filenames: false
         files: (\.(rb|gemspec)$|^(Gemfile|Rakefile|Steepfile|\.simplecov|\.rubocop\.yml)$)

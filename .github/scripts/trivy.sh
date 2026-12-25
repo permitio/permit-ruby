@@ -16,7 +16,7 @@ trivy fs --scanners vuln --pkg-types library --list-all-pkgs --include-dev-deps 
 
 if ! jq -e '
   .SchemaVersion == 2 and (.Results | length == 4) and
-  ([.Results[] | select(.Type == "bundler" and any(.Packages[]; .Name == "typhoeus")) | .Target]
+  ([.Results[] | select(.Type == "bundler" and any(.Packages[]; .Name == "json")) | .Target]
     | sort == ["Gemfile.lock", "highest/Gemfile.lock", "lowest-direct/Gemfile.lock"]) and
   any(.Results[]; .Target == "Gemfile.lock" and any(.Packages[]; .Name == "rubocop")) and
   any(.Results[]; .Type == "pnpm" and .Target == "pnpm-lock.yaml" and

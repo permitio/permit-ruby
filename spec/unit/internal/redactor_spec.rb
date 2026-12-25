@@ -127,7 +127,7 @@ RSpec.describe 'Permit::Internal::Redactor' do
     'many secrets' => ['s3' * 250_000] * 2,
     'line breaks' => ["\n" * 500_000] * 2
   }.each do |what, value|
-    it "cleans a large reply with #{what} in a short time" do
+    it "cleans a large reply with #{what} in a short time", :unhooked do
       expect { Timeout.timeout(5) { clean_json(value, 's3', 's') } }.not_to raise_error
     end
   end
