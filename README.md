@@ -370,11 +370,14 @@ What `nil` does depends on where it is, and the doc of each field says it:
 | --- | --- |
 | A field of an update that can be cleared | It clears the stored value. |
 | `email`, `first_name` and `last_name` of a new user, and `description` in most calls that create something | It is left out, so you can pass a value that may be missing. |
+| `key`, `first_name`, `last_name` and `resource_instance_id` of a new invite, `attributes` of its approval, and a few other fields that can be empty | It is sent, and means that there is no value. |
 | Any other field, and the key or tenant of a resource in a check | It raises an `ArgumentError`. |
 | A filter of a list. An empty Array counts the same. | It raises an `ArgumentError`. |
 
-The last rows protect you from a lookup that found nothing. Without them, `list(role: nil)` would
-list every user. If you want that, take the `nil` out with `compact`:
+The last two rows protect you from a lookup that found nothing. Without them, `list(role: nil)`
+would list every user. An invite does not have this protection: check its `key` and
+`resource_instance_id` before the call, if it needs them. To leave out a filter that is `nil`, use
+`compact`:
 
 ```ruby
 filters = { role: ENV.fetch('ROLE', nil), search: 'example.com' }
