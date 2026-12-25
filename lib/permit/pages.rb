@@ -7,6 +7,9 @@ module Permit
   # Each loop starts again at the first page. Each page is a call of its own, with its own time
   # limit, and can raise a {Permit::Error}. If the list changes during a loop, the loop can miss an
   # item or give it twice.
+  #
+  # Ask `any?` or `none?` whether there are items, which reads one page. This object is true in an
+  # `if`, also without items, and `present?` of Rails is true for it.
   class Pages
     include Enumerable
 

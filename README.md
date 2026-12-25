@@ -354,6 +354,10 @@ A page has 30 items if you don't say `per_page`. `total_count` and `page_count` 
 whose reply has no counts. Both a page and `all` are `Enumerable`, so `map`, `select`, `each_slice`
 and `lazy` work.
 
+**Ask `any?` or `none?` whether a list has items.** A page and `all` are objects, so an `if` takes
+them for true, also without items. In Rails, `present?` is then true too, and `blank?` is false. To
+decide whether a user may do something, use `check` and not a list of roles.
+
 ### nil, and a value that is not set
 
 In an update, a field that you leave out stays as it is, and `nil` clears it:

@@ -2,6 +2,9 @@
 
 module Permit
   # One page of a list. It is `Enumerable` over its items.
+  #
+  # Ask `any?` or `none?` whether it has items. A page is an object, so it is true in an `if`, also
+  # without items, and `present?` of Rails is true for it.
   class Page
     include Enumerable
 
