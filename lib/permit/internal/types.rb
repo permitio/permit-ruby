@@ -128,6 +128,8 @@ module Permit
       # A time in UTC.
       class Instant
         ZONE = /(?:Z|[+-]\d\d:?\d\d)\z/i
+        # `Time.iso8601` itself has no limit for the digits of a year or a fraction.
+        MAX_LENGTH = 64
 
         def cast(value, at)
           return value.getutc.freeze if value.is_a?(Time)
@@ -138,6 +140,8 @@ module Permit
         # `Time.iso8601` takes a time without a zone for a local one. The API means UTC.
         def load(json, at)
           text = Types.expect(json, String, at)
+          raise ArgumentError if text.length > MAX_LENGTH
+
           Time.iso8601(ZONE.match?(text) ? text : "#{text}Z").getutc.freeze
         rescue ArgumentError
           raise Malformed, "#{at} is no time", cause: nil

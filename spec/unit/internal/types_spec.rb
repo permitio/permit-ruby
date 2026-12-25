@@ -105,6 +105,13 @@ RSpec.describe 'Permit::Internal::Types' do
       expect(load('TIME', '2026-01-02T03:04:05.123456789Z').nsec).to eq(123_456_789)
     end
 
+    it 'has no more than 64 characters' do
+      expect(load('TIME', "2026-01-02T03:04:05.#{'1' * 43}Z").nsec).to eq(111_111_111)
+      ["2026-01-02T03:04:05.#{'1' * 44}Z", "#{'1' * 49}-01-02T03:04:05Z"].each do |text|
+        expect { load('TIME', text) }.to refuse_reply('user.x is no time')
+      end
+    end
+
     ['2026-01-02', 'hidden', '', '2026-13-02T03:04:05Z'].each do |text|
       it "is not #{text.inspect}" do
         expect { load('TIME', text) }.to refuse_reply('user.x is no time')

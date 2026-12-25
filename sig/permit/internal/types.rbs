@@ -69,6 +69,7 @@ module Permit
 
       class Instant
         ZONE: Regexp
+        MAX_LENGTH: Integer
 
         def cast: (untyped value, String at) -> Time
         def load: (json json, String at) -> Time
