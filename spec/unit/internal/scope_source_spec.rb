@@ -78,6 +78,14 @@ RSpec.describe 'Permit::Internal::ScopeSource' do
     expect(source.get(within(1)) { scope }).to equal(scope)
   end
 
+  it 'gives each thread an error with a backtrace of its own' do
+    threads = [ask_slowly, *ask_while_running(1)]
+    gate << Permit::UnauthorizedError.new('no', status: 401)
+    places = threads.map { |thread| thread.value.backtrace.join[/ask_\w+/] }
+
+    expect(places).to eq(%w[ask_slowly ask_while_running])
+  end
+
   it 'lets another thread ask after a failure that says nothing about the key' do
     first = ask_slowly
     others = ask_while_running(4)

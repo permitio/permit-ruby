@@ -38,7 +38,7 @@ module Permit
             return unless wait(running, deadline)
 
             error = running.error
-            raise error.dup, cause: nil if error
+            raise copy(error), cause: nil if error
           ensure # Also after Thread#kill, or the others would wait for nothing.
             finish(mine)
           end
@@ -65,6 +65,9 @@ module Permit
         lookup.error = e
         raise
       end
+
+      # The error of another thread, without its backtrace. `raise` then sets that of this one.
+      def copy(error) = error.dup.tap { |copy| copy.set_backtrace(nil) }
 
       def finish(lookup)
         @mutex.synchronize do

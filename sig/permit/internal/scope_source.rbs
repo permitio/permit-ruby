@@ -23,6 +23,7 @@ module Permit
 
       def join: (Lookup lookup) -> Lookup?
       def run: (Lookup lookup) { () -> Scope } -> Scope
+      def copy: (ApiError | UnexpectedResponseError error) -> (ApiError | UnexpectedResponseError)
       def finish: (Lookup lookup) -> void
       def wait: (Lookup lookup, Deadline deadline) -> bool?
       def forget_after_fork: () -> void
