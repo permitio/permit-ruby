@@ -1,7 +1,7 @@
 module Permit
   module Services
     class ElementsConfigs < Internal::Service
-      WITH_SCHEME: Regexp
+      SCHEME: Regexp
 
       def create: (
         ?Models::ElementsConfigCreate | Internal::hash | Internal::Unset config,
@@ -24,7 +24,7 @@ module Permit
         Hash[String, untyped] body,
         **untyped parts
       ) -> Models::ElementsConfigRead
-      def credentials: (Hash[String, String] webhook) -> Array[String]
+      def with_bare: (Array[String] values) -> Array[String]
     end
   end
 end

@@ -57,7 +57,7 @@ RSpec.describe Permit::Services::Elements do
       end
     end
 
-    it 'does not use the API key if there is no token' do
+    it 'does not use the API key if there is no token', :unhooked do
       errors = calls.map { |call| error_of { call.call(nil) } }
 
       expect(errors.map(&:message)).to eq(['elements_token is nil. Use a String.'] * 15)

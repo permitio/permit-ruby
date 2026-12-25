@@ -8,9 +8,8 @@ module Permit
     # embedded user interface, and the level that each role has in it. {Elements} and
     # {AccessRequests} take the key or the ID of one.
     class ElementsConfigs < Internal::Service
-      # A credential with its scheme, and the credential alone.
-      WITH_SCHEME = /\A\s*(?:bearer|basic|token)\s+(\S.*)/mi
-      private_constant :WITH_SCHEME
+      SCHEME = /\A\s*(?:bearer|basic|token)\s+/i
+      private_constant :SCHEME
 
       # Creates a configuration.
       #
@@ -115,14 +114,13 @@ module Permit
       private
 
       def save(route, body, **parts)
+        # The URL of a webhook can hold a credential too.
         one(route, Models::ElementsConfigRead,
-            body: body, secrets: credentials(body['webhook'] || {}), **parts)
+            body: body, secrets: with_bare((body['webhook'] || {}).values), **parts)
       end
 
-      # What a reply could repeat. The URL of a webhook can hold a credential too.
-      def credentials(webhook)
-        webhook.values.flat_map { |text| [text, text[WITH_SCHEME, 1]&.rstrip].compact }
-      end
+      # The values, and those with a scheme also without it.
+      def with_bare(values) = values + values.grep(SCHEME).map { |text| text.sub(SCHEME, '').strip }
     end
   end
 end
