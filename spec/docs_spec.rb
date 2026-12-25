@@ -391,11 +391,20 @@ RSpec.describe 'README.md and the pages in docs/' do
   end
 
   describe 'the decisions of AuthZEN' do
+    # What is behind the arguments of a call. The text starts with their parenthesis.
+    def behind_arguments(text)
+      steps = { '(' => 1, ')' => -1 }
+      depth = 0
+      last = text.each_char.find_index { |char| (depth += steps.fetch(char, 0)).zero? }
+      text[(last + 1)..]
+    end
+
     # The code that takes a decision object, or a list of them, for the answer.
     def mistakes(code)
-      call = /\bauth_zen\.evaluations?(\((?:[^()]|\g<1>)*\))/
       names = code.scan(/^\s*(\w+) = (?:\w+\.)*auth_zen\.evaluation/).flatten
-      code = code.gsub(call, 'found').gsub(/\b(?:\w+\.)+found\b/, 'found')
+      before, *calls = code.split(/\bauth_zen\.evaluations?(?=\()/)
+      code = [before, *calls.map { |call| behind_arguments(call) }].join('found')
+      code = code.gsub(/\b(?:\w+\.)+found\b/, 'found')
       object = /\b(?:#{['found', *names].join('|')})\b/
       code.scan(/(?:\b(?:if|unless|while|until|and|or|not)|&&|\|\||!) *#{object}(?!\.)/) +
         code.scan(/#{object} *(?:\?|&&|\|\||\band\b|\bor\b)/) +
