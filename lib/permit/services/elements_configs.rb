@@ -4,19 +4,28 @@ require_relative '../internal/service'
 
 module Permit
   module Services
-    # The configurations of Permit Elements.
+    # The configurations of Permit Elements. A configuration has the type and the settings of an
+    # embedded user interface, and the level that each role has in it. {Elements} and
+    # {AccessRequests} take the key or the ID of one.
     class ElementsConfigs < Internal::Service
+      # A credential with its scheme, and the credential alone.
+      WITH_SCHEME = /\A\s*(?:bearer|basic|token)\s+(\S.*)/mi
+      private_constant :WITH_SCHEME
+
       # Creates a configuration.
+      #
+      #     permit.elements_configs.create(key: 'members', name: 'Members',
+      #                                    elements_type: 'user_management', settings: {},
+      #                                    roles_to_levels: { 'LEVEL_1' => ['admin'] })
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
-      # @param config [Models::ElementsConfigCreate, Hash] the new configuration
+      # @param config [Models::ElementsConfigCreate, Hash] the configuration to create
       # @param fields the same as keywords, in place of `config`
-      # @return [Models::ElementsConfigRead] the configuration that was created. Its
-      #   `roles_to_levels` leaves out the roles of the new configuration.
-      #   {Permit::Services::ElementsConfigs#get} returns them.
+      # @return [Models::ElementsConfigRead] the configuration as the API stored it. Its
+      #   `roles_to_levels` leaves out the roles of the new configuration. {#get} returns them.
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
-      # @raise [ConflictError] if the key is taken
+      # @raise [ConflictError] if there is already a configuration with this key
       # @raise [Error] if the call fails
       def create(config = UNSET, **fields)
         save(Routes::ELEMENTS_CONFIGS_CREATE,
@@ -37,7 +46,7 @@ module Permit
         none(Routes::ELEMENTS_CONFIGS_DELETE, keys: { elements_config_id: config })
       end
 
-      # Returns a configuration.
+      # Reads a configuration.
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
@@ -51,7 +60,7 @@ module Permit
             keys: { elements_config_id: config })
       end
 
-      # Returns one page of the configurations.
+      # Reads one page of the configurations.
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
@@ -65,8 +74,7 @@ module Permit
         page(Routes::ELEMENTS_CONFIGS_LIST, Models::ElementsConfigRead, page, per_page)
       end
 
-      # Reads all pages of {Permit::Services::ElementsConfigs#list}, each one when a loop gets
-      # there.
+      # Reads all pages of {#list}, each one when a loop gets there.
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
@@ -86,14 +94,15 @@ module Permit
       # A role that `roles_to_levels` leaves out keeps its level. To take the level of a role away,
       # list the role under `HIDDEN`.
       #
+      #     permit.elements_configs.update('members', roles_to_levels: { 'HIDDEN' => ['viewer'] })
+      #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
       # @param config [String] the key or ID of the configuration
-      # @param update [Models::ElementsConfigUpdate, Hash] what to change
+      # @param update [Models::ElementsConfigUpdate, Hash] the changes
       # @param fields the same as keywords, in place of `update`
       # @return [Models::ElementsConfigRead] the configuration after the change. Its
-      #   `roles_to_levels` leaves out the roles that had no level before.
-      #   {Permit::Services::ElementsConfigs#get} returns them.
+      #   `roles_to_levels` leaves out the roles that had no level before. {#get} returns them.
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [NotFoundError] if there is no such configuration
       # @raise [Error] if the call fails
@@ -105,10 +114,14 @@ module Permit
 
       private
 
-      # Every text of a webhook can hold a credential, also its URL.
       def save(route, body, **parts)
         one(route, Models::ElementsConfigRead,
-            body: body, secrets: (body['webhook'] || {}).values.grep(String), **parts)
+            body: body, secrets: credentials(body['webhook'] || {}), **parts)
+      end
+
+      # What a reply could repeat. The URL of a webhook can hold a credential too.
+      def credentials(webhook)
+        webhook.values.flat_map { |text| [text, text[WITH_SCHEME, 1]&.rstrip].compact }
       end
     end
   end
