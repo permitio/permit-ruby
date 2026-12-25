@@ -99,6 +99,18 @@ RSpec.describe 'Permit::Internal::Facts' do
       expect(wait_headers).to eq(%w[9 fail])
     end
 
+    it 'does not keep the wait of a service in a copy of the copy' do
+      settings = { nil => nil, ignore: 'ignore' }
+      sent = settings.keys.map do |policy|
+        server.reply(200, jane)
+        permit = client(facts_via_pdp: true, wait_for_sync: 2, sync_policy: policy)
+        permit.users.wait_for_sync(5, policy: :fail).wait_for_sync(9).create(key: 'jane')
+        wait_headers
+      end
+
+      expect(sent).to eq(settings.values.map { |policy| ['9', policy] })
+    end
+
     it 'gives the call that much more time' do
       2.times { server.reply(200, jane, delay: 0.3) }
       users = permit.with_timeout(0.1).users

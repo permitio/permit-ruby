@@ -4,18 +4,17 @@ require_relative 'quiet'
 
 module Permit
   module Internal
-    Wait = Data.define(:seconds, :policy, :demanded)
+    Wait = Data.define(:seconds, :policy)
 
-    # How long the PDP container waits for a change, and what it does after that. `demanded`: the
-    # application asked for the wait on a service, and not in the settings of the client.
+    # How long the PDP container waits for a change, and what it does after that.
     class Wait
-      def self.of(seconds, policy, name:, demanded: false)
+      def self.of(seconds, policy, name:)
         policy = policy.name if policy.is_a?(Symbol)
         unless [nil, 'ignore', 'fail'].include?(policy)
           raise ArgumentError, 'The sync policy is neither :ignore nor :fail.'
         end
 
-        new(seconds: Config.seconds(seconds, name, zero: true), policy: policy, demanded: demanded)
+        new(seconds: Config.seconds(seconds, name, zero: true), policy: policy)
       end
 
       def headers
@@ -32,11 +31,13 @@ module Permit
       attr_reader :api
 
       # `pdp` is nil if the facts go to the API. `scoped`: the client comes from `with_scope`.
-      def initialize(api, pdp, scoped: false, wait: nil)
+      # `wait` is that of the client, and `demanded` that of a copy from `wait_for_sync`.
+      def initialize(api, pdp, scoped: false, wait: nil, demanded: nil)
         @api = api
         @pdp = pdp
         @scoped = scoped
         @wait = wait
+        @demanded = demanded
       end
 
       def one(call, type) = target.one(turned(call), type)
@@ -52,8 +53,8 @@ module Permit
                             'facts_via_pdp: true.'
         end
 
-        wait = Wait.of(seconds, policy || @wait&.policy, name: 'seconds', demanded: true)
-        Facts.new(@api, @pdp, scoped: @scoped, wait: wait)
+        demanded = Wait.of(seconds, policy || @wait&.policy, name: 'seconds')
+        Facts.new(@api, @pdp, scoped: @scoped, wait: @wait, demanded: demanded)
       end
 
       private
@@ -68,7 +69,7 @@ module Permit
         refuse(route)
         call = call.with(route: route.with(path: route.container, server: :pdp,
                                            container_only: true))
-        wait = @wait
+        wait = @demanded || @wait
         return call unless wait && route.waits
 
         call.with(headers: call.headers.merge(wait.headers),
@@ -80,7 +81,7 @@ module Permit
           raise StateError, "#{route.operation} cannot use the scope of with_scope, because " \
                             'facts go through the PDP, which acts on the environment of its own ' \
                             'API key. Use a client without facts_via_pdp for another scope.'
-        elsif @wait&.demanded && !route.waits
+        elsif @demanded && !route.waits
           raise StateError, "The PDP does not wait for #{route.operation}. Call it on the " \
                             'service without wait_for_sync.'
         end
