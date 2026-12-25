@@ -172,7 +172,8 @@ RSpec.describe Permit::Services::AuthZen do
       count = 0
       server.always do
         sleep(0.05)
-        [200, page('a', token: (count += 1).to_s)]
+        count += 1
+        [200, page('a', token: count < 20 ? count.to_s : nil)]
       end
 
       expect { permit.with_timeout(0.3).auth_zen.search_actions(jane, report) }
