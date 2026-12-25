@@ -179,6 +179,17 @@ RSpec.shared_context 'with stub servers' do
 
   def stub_server(**options) = StubServer.new(**options).tap { |server| stub_servers << server }
 
+  # Waits until the block returns true. Fails if that takes long, but before a server closes an idle
+  # connection by itself.
+  def wait_until
+    limit = Process.clock_gettime(Process::CLOCK_MONOTONIC) + StubServer::PATIENCE - 1
+    until yield
+      raise 'nothing changed' if Process.clock_gettime(Process::CLOCK_MONOTONIC) > limit
+
+      sleep(0.01)
+    end
+  end
+
   after do |example|
     stub_servers.each(&:stop)
     stub_servers.each(&:verify) unless example.exception

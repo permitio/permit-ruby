@@ -32,16 +32,6 @@ RSpec.shared_context 'with connections' do
     end
   end
 
-  # Waits until the block returns true. Fails if that takes long.
-  def wait_until
-    limit = within(2)
-    until yield
-      raise 'nothing changed' if limit.passed?
-
-      sleep(0.01)
-    end
-  end
-
   # Runs the block ten times with the URL of a server that never says anything. Each time has to end
   # at the time limit. Returns how many connections to that server are still open then. The garbage
   # collector closes them too, but nobody knows when, so it does not run meanwhile.

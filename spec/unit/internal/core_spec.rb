@@ -116,7 +116,7 @@ RSpec.describe 'Permit::Internal::Core' do
       end
 
       expect(permit.users.get('jane').key).to eq(jane['key'])
-      sleep(0.01) until server.connected.zero?
+      wait_until { server.connected.zero? }
     end
 
     it 'sends no other request after a running one that failed' do
@@ -138,7 +138,7 @@ RSpec.describe 'Permit::Internal::Core' do
       rescue Permit::ConnectionError => e
         e
       end
-      sleep(0.01) until asked.any? && call.stop?
+      wait_until { asked.any? && call.stop? }
 
       expect(seconds { [permit.close, call.join] }).to be < 1
       expect(call.value.message).to eq('get_user: the client was closed during the call.')
@@ -148,7 +148,7 @@ RSpec.describe 'Permit::Internal::Core' do
       permit = client(project: nil, environment: nil)
       server.reply(503, '', headers: { 'Retry-After' => '20' })
       calls = Array.new(3) { Thread.new { error_of { permit.users.get('jane') } } }
-      sleep(0.01) until asked.any? && calls.all?(&:stop?)
+      wait_until { asked.any? && calls.all?(&:stop?) }
       permit.close
 
       expect(calls.map(&:value)).to all be_a(Permit::ConnectionError).and have_attributes(
