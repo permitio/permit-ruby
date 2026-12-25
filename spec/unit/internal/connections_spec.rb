@@ -125,7 +125,8 @@ RSpec.describe 'Permit::Internal::Connections' do
     end
 
     it 'can have a head of almost 1 MiB' do
-      server.reply(200, 'ok', headers: { 'X-Long' => 'x' * 1_000_000 })
+      # A header alone can have 64 KiB with the Net::HTTP of Ruby 4.1.
+      server.reply(200, 'ok', headers: (1..20).to_h { |nth| ["X-Long-#{nth}", 'x' * 50_000] })
 
       expect(send_one.body).to eq('ok')
     end

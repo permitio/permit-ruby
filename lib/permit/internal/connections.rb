@@ -117,8 +117,11 @@ module Permit
       MAX_IDLE = 30
       # The largest body of a success, in bytes.
       MAX_BODY = 64 * 1024 * 1024
-      # The most bytes that are read before a piece of the body comes, or between two of them.
+      # The most bytes that are read before a piece of the body comes.
       MAX_HEAD = 1024 * 1024
+      # The same after a piece. Net::HTTP reads 16 KiB at once, so its buffer can have that much
+      # more already. From Ruby 4.1 on, it raises an error of its own for a line of over 1 MiB.
+      MAX_BETWEEN = MAX_HEAD - (16 * 1024)
       # The part of the body of any other reply that is read.
       MAX_ERROR_BODY = 1024 * 1024
 
@@ -260,12 +263,12 @@ module Permit
       # Gives each step the time that is left. A step can be many reads, so this alone does not end
       # a server that sends one byte at a time: `Timeout.timeout` does. An open connection also gets
       # a new ration.
-      def limit(http, deadline)
+      def limit(http, deadline, ration = MAX_HEAD)
         left = [deadline.left, 0.001].max
         http.open_timeout = left # The TLS handshake counts to it too.
         http.write_timeout = left
         http.read_timeout = left
-        Connections.socket(http)&.ration = MAX_HEAD
+        Connections.socket(http)&.ration = ration
       end
 
       # Returns the reply, and whether the connection is at the end of it.
@@ -282,7 +285,7 @@ module Permit
           head.delete('Content-Range')
           head.read_body do |piece|
             body << piece
-            next limit(http, deadline) unless cut?(head, body)
+            next limit(http, deadline, MAX_BETWEEN) unless cut?(head, body)
 
             body.slice!(MAX_ERROR_BODY..)
             return [reply(head, body), false]

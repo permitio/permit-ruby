@@ -81,6 +81,7 @@ module Permit
       MAX_IDLE: Integer
       MAX_BODY: Integer
       MAX_HEAD: Integer
+      MAX_BETWEEN: Integer
       MAX_ERROR_BODY: Integer
       METHODS: Hash[String, singleton(Net::HTTPRequest)]
       METHODS_WITH_BODY: Array[String]
@@ -109,7 +110,7 @@ module Permit
       def connect: () -> Net::HTTP
       def proxy: () -> [String, Integer?, String?, String?]?
       def started: (Net::HTTP http, Deadline deadline) -> Net::HTTP
-      def limit: (Net::HTTP http, Deadline deadline) -> void
+      def limit: (Net::HTTP http, Deadline deadline, ?Integer ration) -> void
       def receive: (
         Net::HTTP http,
         Net::HTTPRequest message,
