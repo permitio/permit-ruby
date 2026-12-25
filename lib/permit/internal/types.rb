@@ -306,7 +306,7 @@ module Permit
           ProxyConfigSecret.read(json.is_a?(String) ? json : HEADERS.load(json, at))
         end
 
-        def dump(value) = value.reveal
+        def dump(value) = value.sent
       end
 
       TEXT = Text.new.freeze

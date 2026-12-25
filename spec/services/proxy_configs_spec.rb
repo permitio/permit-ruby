@@ -91,6 +91,33 @@ RSpec.describe Permit::Services::ProxyConfigs do
     end
   end
 
+  describe 'a secret without a credential that was read' do
+    ['', ' ', ':', " : \n", {}, { 'X-Key' => 'a-key', 'X-Other' => ' ' }].each do |value|
+      it "is not sent for #{value.inspect}" do
+        secret = read_secret(value)
+        message = 'secret has no credential. For a proxy config without a credential, set secret ' \
+                  'and auth_mechanism to nil.'
+
+        expect { create(secret: secret, auth_mechanism: secret.mechanism || 'Basic') }
+          .to raise_error(ArgumentError, message)
+        expect { permit.proxy_configs.update('p', secret: secret) }
+          .to raise_error(ArgumentError, message)
+        expect(server.requests.map(&:http_method)).to eq(['GET'])
+      end
+    end
+
+    it 'is not a user name or a password alone, and not a token of one colon' do
+      secrets = [read_secret('jane:'), read_secret(':pw7'), Permit::ProxyConfigSecret.bearer(':')]
+      texts = secrets.map do |secret|
+        server.reply(200, stored)
+        permit.proxy_configs.update('p', secret: secret)
+        sent['secret']
+      end
+
+      expect(texts).to eq(['jane:', ':pw7', ':'])
+    end
+  end
+
   describe 'an error' do
     it 'shows no form of the secret and no long header of a rule' do
       encoded = ['jane:pw7'].pack('m0')

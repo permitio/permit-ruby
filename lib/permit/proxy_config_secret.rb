@@ -17,34 +17,53 @@ module Permit
       #
       # @param token [String]
       # @return [ProxyConfigSecret]
-      # @raise [ArgumentError] if it is no text
-      def bearer(token) = new(Internal::Types.text(token, 'token'), 'Bearer')
+      # @raise [ArgumentError] if it is no text, or blank
+      def bearer(token)
+        text = Internal::Types.text(token, 'token')
+        refuse_blank([text], 'token is blank')
+        new(text, 'Bearer')
+      end
 
       # Makes a user name with a password.
       #
       # @param username [String] a text without a colon
       # @param password [String]
       # @return [ProxyConfigSecret]
-      # @raise [ArgumentError] if one is no text, or the user name holds a colon
+      # @raise [ArgumentError] if one is no text, both are blank, or the user name holds a colon
       def basic(username, password)
         name = Internal::Types.text(username, 'username')
         Internal::Types.refuse(name, [:colon], 'username')
-        new("#{name}:#{Internal::Types.text(password, 'password')}".freeze, 'Basic')
+        word = Internal::Types.text(password, 'password')
+        refuse_blank([name + word], 'username and password are blank')
+        new("#{name}:#{word}".freeze, 'Basic')
       end
 
       # Makes headers that hold the credential.
       #
       # @param values [Hash{String => String}] the values of the headers by name
       # @return [ProxyConfigSecret]
-      # @raise [ArgumentError] if it is no Hash of texts
+      # @raise [ArgumentError] if it is no Hash of texts, has no header, or a value is blank
       def headers(values)
-        new(Internal::Types.map(Internal::Types::TEXT).cast(values, 'headers'), 'Headers')
+        texts = Internal::Types::HEADERS.cast(values, 'headers')
+        refuse_blank(texts.values,
+                     texts.empty? ? 'headers is empty' : 'a value in headers is blank')
+        new(texts, 'Headers')
       end
 
       # Makes what a reply has. A text does not say what it is.
       #
       # @api private
       def read(value) = new(value, value.is_a?(Hash) ? 'Headers' : nil)
+
+      # Raises if there is no text, or one is blank. `problem` says so.
+      #
+      # @api private
+      def refuse_blank(texts, problem)
+        return if texts.any? && texts.none?(Internal::Types::BLANK)
+
+        raise ArgumentError, "#{problem}. For a proxy config without a credential, set secret " \
+                             'and auth_mechanism to nil.'
+      end
 
       private :new
     end
@@ -67,6 +86,20 @@ module Permit
     #
     # @return [String, Hash{String => String}]
     def reveal = @value.call
+
+    # Returns the credential for a request. One that was read from a proxy config can be blank, and
+    # is not sent.
+    #
+    # @api private
+    def sent
+      value = reveal
+      texts = if value.is_a?(Hash) then value.values
+              # The first colon can stand between a user name and a password.
+              else [mechanism == 'Bearer' ? value : value.sub(':', '')]
+              end
+      self.class.refuse_blank(texts, 'secret has no credential')
+      value
+    end
 
     # @return [String] a mark in place of the credential
     def inspect = '[REDACTED]'

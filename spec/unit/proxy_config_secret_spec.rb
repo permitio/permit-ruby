@@ -30,6 +30,38 @@ RSpec.describe Permit::ProxyConfigSecret do
       .to raise_error(ArgumentError, 'username holds a colon.')
   end
 
+  describe 'a credential without content' do
+    {
+      'token is blank' => [-> { described_class.bearer('') },
+                           -> { described_class.bearer(" \u00A0\n") }],
+      'username and password are blank' => [-> { described_class.basic('', '') },
+                                            -> { described_class.basic(' ', "\t") }],
+      'headers is empty' => [-> { described_class.headers({}) }],
+      'a value in headers is blank' => [
+        -> { described_class.headers('X-Key' => '') },
+        -> { described_class.headers('X-Key' => 'a-hidden-text', 'X-Other' => ' ') }
+      ]
+    }.each do |problem, makes|
+      it "is refused, because #{problem}" do
+        message = "#{problem}. For a proxy config without a credential, set secret and " \
+                  'auth_mechanism to nil.'
+
+        makes.each do |make|
+          expect { instance_exec(&make) }.to raise_error(ArgumentError, message)
+        end
+      end
+    end
+
+    it 'is not a user name or a password alone' do
+      expect(described_class.basic('jane', '').reveal).to eq('jane:')
+      expect(described_class.basic('', 'word').reveal).to eq(':word')
+    end
+
+    it 'can be read from a reply' do
+      expect(['', ':', {}].map { |value| described_class.read(value).reveal }).to eq(['', ':', {}])
+    end
+  end
+
   {
     'token' => -> { described_class.bearer(nil) },
     'username' => -> { described_class.basic(1, 'x') },

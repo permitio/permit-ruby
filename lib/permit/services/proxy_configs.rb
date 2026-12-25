@@ -27,8 +27,9 @@ module Permit
       # @param proxy_config [Models::ProxyConfigCreate, Hash] the proxy config to create
       # @param fields the same as keywords, in place of `proxy_config`
       # @return [Models::ProxyConfigRead] the new proxy config
-      # @raise [ArgumentError] if an argument is not valid, or the secret is a text with a colon
-      #   that was read from a proxy config, and there is no `auth_mechanism`. Nothing is sent then.
+      # @raise [ArgumentError] if an argument is not valid, or the secret was read from a proxy
+      #   config and is blank. Also if it is a text with a colon that was read from one, and there
+      #   is no `auth_mechanism`. Nothing is sent then.
       # @raise [ConflictError] if there is a proxy config with the key
       # @raise [ForbiddenError] if the API key may not do this, or a policy guard protects the
       #   environment
@@ -102,7 +103,8 @@ module Permit
       # @param update [Models::ProxyConfigUpdate, Hash] the changes
       # @param fields the same as keywords, in place of `update`
       # @return [Models::ProxyConfigRead] the proxy config after the change
-      # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
+      # @raise [ArgumentError] if an argument is not valid, or the secret was read from a proxy
+      #   config and is blank. Nothing is sent then.
       # @raise [NotFoundError] if there is no such proxy config
       # @raise [ForbiddenError] if the API key may not do this, or a policy guard protects the
       #   environment
