@@ -6,7 +6,7 @@ require_relative 'stub_server'
 
 # Replies as the Permit API and a PDP give them, made from the operations in api-specs/ir.json. A
 # reply has the keys in the path and the fields of the request, and else a value of the right kind.
-# Each check is allowed, and a list has one page.
+# Each check is allowed, a list has one page, and a task is done.
 module KitReplies
   KIT = JSON.parse(File.read(File.expand_path('../../api-specs/ir.json', __dir__)), max_nesting: 0)
   MODELS = KIT['models'].to_h { |model| [model['name'], model] }
@@ -78,11 +78,12 @@ module KitReplies
       when 'model' then model(type['name'], hash(given), sent)
       when 'map' then hash(given).transform_values { |item| value(type['values'], item, sent) }
       when 'list' then array(given).map { |item| value(type['items'], item, sent) }
-      when 'enum' then given || MODELS[type['name']]['values'].first
+      when 'enum' then given || enum(type['name'])
       else plain(given) || VALUES.fetch(type['kind'], name)
       end
     end
 
+    def enum(name) = name == 'TaskStatus' ? 'success' : MODELS[name]['values'].first
     def plain(given) = (given unless given.is_a?(Hash) || given.is_a?(Array))
     def hash(given) = given.is_a?(Hash) ? given : {}
     def array(given) = given.is_a?(Array) ? given : []
@@ -92,7 +93,7 @@ module KitReplies
         key = field['name']
         # A list of checks gets one decision for each.
         found = given.fetch(key) { sent if field['type']['kind'] == 'list' && sent.is_a?(Array) }
-        next unless field['required'] || found
+        next unless field['required'] || field['secret'] || found
 
         model[key] = value(field['type'], found, sent, key)
       end

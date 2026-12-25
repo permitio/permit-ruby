@@ -357,6 +357,15 @@ RSpec.describe 'README.md and the pages in docs/' do
       end
     end
 
+    # YARD does not change relative links, so they would lead nowhere on the site.
+    it 'has a title page of the reference with whole URLs and with classes that exist' do
+      page = MarkdownPage.new('docs/reference.md')
+      classes = page.sections.values.join.scan(/`(Permit::[\w:]+)`/).flatten
+
+      expect(page.links).to all(start_with('https://'))
+      expect(classes.map { |name| Object.const_get(name).name }).to eq(classes)
+    end
+
     it 'has every setting of the client in the README' do
       settings = Permit::Client.instance_method(:initialize).parameters.map(&:last)
 
