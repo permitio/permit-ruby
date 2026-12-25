@@ -2,7 +2,7 @@
 
 # A report without files reaches every percentage, so this many lines have to be in it. Raise the
 # number when the SDK grows.
-expected_lines = 3
+expected_lines = 2_400
 
 # The limits hold for all specs together, so only `COVERAGE=1 bundle exec rspec` measures.
 SimpleCov.configure do
