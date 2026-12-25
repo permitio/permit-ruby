@@ -241,6 +241,9 @@ module Permit
       # A user with level 1 or 2 in the configuration sees the requests of other users too. A user
       # with level 3 sees only their own.
       #
+      # To list the requests of one tenant, give that tenant as a filter, also if it is the one that
+      # the user logged in to.
+      #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
       # @param config [String] the key or ID of the Elements configuration
@@ -273,6 +276,9 @@ module Permit
       #     open = permit.elements.all_access_requests('document-access', elements_token: token,
       #                                                                   status: 'pending')
       #     open.each { |request| puts request.id }
+      #
+      # To list the requests of one tenant, give that tenant as a filter, also if it is the one that
+      # the user logged in to.
       #
       # Early access: the API can change, and this method with it, also in a minor release.
       #
