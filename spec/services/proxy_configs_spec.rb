@@ -14,13 +14,29 @@ RSpec.describe Permit::Services::ProxyConfigs do
     permit.proxy_configs.create(key: 'p', name: 'P', mapping_rules: [], **fields)
   end
 
-  describe 'the kind of the secret' do
+  # The secret of a proxy config that the API gave with this text.
+  def read_secret(text)
+    server.reply(200, stored.merge('secret' => text))
+    permit.proxy_configs.get('p').secret
+  end
+
+  # The detail of the error for an update that the API refuses with this message.
+  def refusal(message, **update)
+    server.reply(400, { message: message })
+    error_of { permit.proxy_configs.update('p', **update) }.detail
+  end
+
+  def rule(**headers)
+    { url: 'https://a.example', http_method: 'get', resource: 'r', headers: headers }
+  end
+
+  describe 'the auth mechanism' do
     {
       'Bearer' => -> { Permit::ProxyConfigSecret.bearer('a-token') },
       'Basic' => -> { Permit::ProxyConfigSecret.basic('jane', 'pw7') },
       'Headers' => -> { Permit::ProxyConfigSecret.headers('X-Key' => 'pw7') }
     }.each do |mechanism, secret|
-      it "is sent as #{mechanism}" do
+      it "is #{mechanism} for such a secret" do
         server.reply(200, stored)
         create(secret: secret.call)
         expect(sent).to include('auth_mechanism' => mechanism)
@@ -31,14 +47,39 @@ RSpec.describe Permit::Services::ProxyConfigs do
       end
     end
 
-    it 'cannot be another one than the caller says' do
-      expect { create(secret: Permit::ProxyConfigSecret.bearer('a-token'), auth_mechanism: 'Basic') }
-        .to raise_error(ArgumentError, 'auth_mechanism is not Bearer, which the secret needs. ' \
-                                       'Leave it out.')
+    it 'cannot be another one than that of the secret, and cannot be cleared beside it' do
+      secret = Permit::ProxyConfigSecret.bearer('a-token')
+      message = 'auth_mechanism is not Bearer, which the secret needs. Leave it out.'
+
+      ['Basic', nil].each do |other|
+        expect { create(secret: secret, auth_mechanism: other) }
+          .to raise_error(ArgumentError, message)
+        expect { permit.proxy_configs.update('p', secret: secret, auth_mechanism: other) }
+          .to raise_error(ArgumentError, message)
+      end
+      expect(server.requests).to be_empty
     end
 
-    it 'has to be said for a secret that was read and can be of two kinds' do
-      secret = Permit::Models::ProxyConfigRead.load(stored.merge('secret' => 'a:b'), 'x').secret
+    it 'can be one that this version does not know' do
+      server.reply(200, stored)
+      create(secret: Permit::ProxyConfigSecret.basic('jane', 'pw7'), auth_mechanism: 'Digest')
+
+      expect(sent).to include('secret' => 'jane:pw7', 'auth_mechanism' => 'Digest')
+    end
+
+    it 'is left out for a secret that was read, so that an update keeps the stored one' do
+      secrets = [read_secret('jane:pw7'), Permit::ProxyConfigSecret.bearer('********')]
+      bodies = secrets.map do |secret|
+        server.reply(200, stored)
+        permit.proxy_configs.update('p', secret: secret)
+        sent
+      end
+
+      expect(bodies).to eq([{ 'secret' => 'jane:pw7' }, { 'secret' => '********' }])
+    end
+
+    it 'has to be given to create a proxy config with a secret that can be of two kinds' do
+      secret = read_secret('jane:pw7')
 
       expect { create(secret: secret) }.to raise_error(
         ArgumentError, 'The secret was read from a proxy config, and can be a bearer token or a ' \
@@ -46,20 +87,38 @@ RSpec.describe Permit::Services::ProxyConfigs do
       )
       server.reply(200, stored)
       create(secret: secret, auth_mechanism: 'Basic')
-      expect(sent).to include('secret' => 'a:b', 'auth_mechanism' => 'Basic')
+      expect(sent).to include('secret' => 'jane:pw7', 'auth_mechanism' => 'Basic')
     end
   end
 
-  it 'keeps every form of the secret and of a header out of an error' do
-    encoded = ['jane:pw7'].pack('m0')
-    server.reply(400, { message: "jane:pw7 and pw7 and #{encoded} and a-long-header, not short" })
-    rules = [{ url: 'https://a.example', http_method: 'get', resource: 'r',
-               headers: { 'X-A' => 'a-long-header', 'X-B' => 'short' } }]
-    error = error_of do
-      create(secret: Permit::ProxyConfigSecret.basic('jane', 'pw7'), mapping_rules: rules)
+  describe 'an error' do
+    it 'shows no form of the secret and no long header of a rule' do
+      encoded = ['jane:pw7'].pack('m0')
+      server.reply(400, { message: "jane:pw7, pw7, #{encoded}, a-long-header, short" })
+      error = error_of do
+        create(secret: Permit::ProxyConfigSecret.basic('jane', 'pw7'),
+               mapping_rules: [rule('X-A': 'a-long-header', 'X-B': 'short')])
+      end
+
+      expect(error.detail).to eq('[REDACTED], [REDACTED], [REDACTED], [REDACTED], short')
     end
 
-    expect(error.detail)
-      .to eq('[REDACTED] and [REDACTED] and [REDACTED] and [REDACTED], not short')
+    it 'does not show a credential whose scheme the server left out' do
+      ['Bearer ', 'basic ', 'token  '].each do |scheme|
+        secret = Permit::ProxyConfigSecret.headers('Authorization' => "#{scheme}pw7")
+        rules = [rule(Authorization: "#{scheme}a-credential")]
+
+        expect(refusal('It refuses pw7.', secret: secret)).to eq('It refuses [REDACTED].')
+        expect(refusal('It refuses a-credential.', mapping_rules: rules))
+          .to eq('It refuses [REDACTED].')
+      end
+    end
+
+    it 'stays readable if a rule has a header with an ordinary short text' do
+      ['1', 'true', ' ', 'Bearer 1'].each do |value|
+        expect(refusal('Field 1 of a rule is true', mapping_rules: [rule('X-A': value)]))
+          .to eq('Field 1 of a rule is true')
+      end
+    end
   end
 end
