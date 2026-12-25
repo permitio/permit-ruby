@@ -15,7 +15,7 @@ your application.
 - **A limit of 64 MiB for a successful reply.** A longer one raises
   `Permit::UnexpectedResponseError`. The SDK reads a reply completely before it returns, which can
   need several times its size in memory. Read long lists in pages. The status and the headers of any
-  reply can have 1 MiB. With more, the connection counts as lost.
+  reply from the API or the PDP can have 1 MiB. With more, the connection counts as lost.
 - **No redirects.** A redirect raises `Permit::UnexpectedResponseError`, so the API key goes only to
   the URL in your settings.
 - **No compression**, so the limit counts the bytes that your application gets.
