@@ -18,9 +18,17 @@ module Permit
       Internal::Types::TEXT.load(object['organization_id'], "#{at}.organization_id")
       project, environment = %w[project_id environment_id].map do |name|
         value = object[name]
-        value.nil? ? nil : Internal::Types::FILLED.load(value, "#{at}.#{name}")
+        value.nil? ? nil : key(value, "#{at}.#{name}")
       end
       new(project: project, environment: environment)
     end
+
+    # A key that cannot be a part of a URL is a mistake of the reply, and not of the caller.
+    def self.key(value, at)
+      Internal::Url.key(Internal::Types::TEXT.load(value, at), at)
+    rescue ArgumentError => e
+      raise Internal::Malformed, e.message.chomp('.'), cause: nil
+    end
+    private_class_method :key
   end
 end

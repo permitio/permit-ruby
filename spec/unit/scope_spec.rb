@@ -19,8 +19,9 @@ RSpec.describe Permit::Scope do
     expect { load(project_id: 5) }.to refuse('at.project_id is an Integer')
   end
 
-  it 'refuses a blank project or environment' do
+  it 'refuses a project or an environment that cannot be a part of a URL' do
     expect { load(project_id: '') }.to refuse('at.project_id is blank')
     expect { load(project_id: 'p', environment_id: ' ') }.to refuse('at.environment_id is blank')
+    expect { load(project_id: 'a/b') }.to refuse('at.project_id holds a slash')
   end
 end
