@@ -202,12 +202,15 @@ RSpec.describe 'Permit::Internal::Failures' do
     end
 
     it 'takes a reply that is too large for an unexpected one' do
-      error = pdp.no_reply(route, lost(:too_large), 1.5)
+      head = reply(200, '', { 'x-request-id' => 'r-1' })
+      large = internal('NoReply').new(:too_large, arrived: true, reply: head)
+      error = pdp.no_reply(route, large, 1.5)
 
       expect(error).to be_an_instance_of(Permit::UnexpectedResponseError)
       expect(error).to have_attributes(
-        status: nil, message: 'get_user: unexpected reply from the PDP at http://localhost:7766: ' \
-                              'the body is larger than 64 MiB.'
+        status: 200, request_id: 'r-1',
+        message: 'get_user: unexpected reply with status 200 from the PDP at ' \
+                 'http://localhost:7766: the body is larger than 64 MiB.'
       )
     end
   end

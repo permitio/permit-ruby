@@ -42,8 +42,9 @@ module Permit
 
       attr_reader reason: reason
       attr_reader arrived: bool
+      attr_reader reply: Reply?
 
-      def initialize: (reason reason, ?String text, arrived: bool) -> void
+      def initialize: (reason reason, ?String text, arrived: bool, ?reply: Reply?) -> void
     end
 
     class Connections

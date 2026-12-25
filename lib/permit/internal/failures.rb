@@ -49,7 +49,7 @@ module Permit
       def no_reply(route, lost, limit)
         name = route.operation
         case lost.reason
-        when :too_large then unexpected(route, nil, 'the body is larger than 64 MiB')
+        when :too_large then unexpected(route, lost.reply, 'the body is larger than 64 MiB')
         when :timeout
           TimeoutError.new("#{name}: no complete reply from #{server} within " \
                            "#{Filters.seconds(limit)} s. #{what_to_check}", operation: name)

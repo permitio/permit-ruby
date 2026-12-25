@@ -38,11 +38,15 @@ module Permit
       # Whether the server may have acted on the request.
       attr_reader :arrived
 
+      # The {Reply} without its body if that is too large, else nil.
+      attr_reader :reply
+
       # The text can quote the server or a proxy, so it has to be cleaned before anybody sees it.
-      def initialize(reason, text = reason.to_s, arrived:)
+      def initialize(reason, text = reason.to_s, arrived:, reply: nil)
         super(text)
         @reason = reason
         @arrived = arrived
+        @reply = reply
       end
     end
 
@@ -265,9 +269,9 @@ module Permit
       # Whether the rest of the body is left out.
       def cut?(head, body)
         return body.bytesize > MAX_ERROR_BODY unless head.is_a?(Net::HTTPSuccess)
-        raise NoReply.new(:too_large, arrived: true) if body.bytesize > MAX_BODY
+        return false if body.bytesize <= MAX_BODY
 
-        false
+        raise NoReply.new(:too_large, arrived: true, reply: reply(head, ''))
       end
 
       def reply(head, body)

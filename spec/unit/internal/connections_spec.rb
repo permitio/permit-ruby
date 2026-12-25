@@ -106,9 +106,13 @@ RSpec.describe 'Permit::Internal::Connections' do
     end
 
     it 'cannot be larger if it is a success' do
-      server.reply(200, 'x' * ((64 * 1024 * 1024) + 1))
+      server.reply(201, 'x' * ((64 * 1024 * 1024) + 1), headers: { 'X-Request-ID' => 'r-1' })
 
-      expect { send_one(seconds: 30) }.to raise_no_reply(:too_large, arrived: true)
+      expect { send_one(seconds: 30) }.to raise_error(internal('NoReply')) { |error|
+        expect(error).to have_attributes(reason: :too_large, arrived: true, cause: nil)
+        expect(error.reply).to have_attributes(status: 201, body: '',
+                                               headers: include('x-request-id' => 'r-1'))
+      }
     end
 
     it 'can have a head of almost 1 MiB' do
