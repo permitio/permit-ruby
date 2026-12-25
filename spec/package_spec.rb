@@ -4,6 +4,7 @@ require 'bundler'
 require 'open3'
 require 'rubygems/package'
 require 'tmpdir'
+require 'yaml'
 
 RSpec.describe 'The gem' do
   let(:root) { File.expand_path('..', __dir__) }
@@ -41,6 +42,18 @@ RSpec.describe 'The gem' do
     final = spec.version.release
 
     expect(File.read("#{root}/CHANGELOG.md")).to match(/^## #{Regexp.escape(final.to_s)}\n+\S/)
+  end
+
+  # An application often checks its types with an older rbs than the one of this bundle. Every Ruby
+  # comes with one.
+  it 'has types that the oldest installed rbs can read' do
+    code = 'versions = Gem::Specification.find_all_by_name("rbs").map(&:version); ' \
+           'load Gem.activate_bin_path("rbs", "rbs", versions.min.to_s)'
+    libraries = YAML.load_file("#{root}/sig/manifest.yaml")['dependencies']
+    options = libraries.flat_map { |library| ['-r', library['name']] }
+
+    expect { run(RbConfig.ruby, '-e', code, '--', '-I', "#{root}/sig", *options, 'validate') }
+      .not_to raise_error
   end
 
   it 'works after an installation in an empty folder' do
