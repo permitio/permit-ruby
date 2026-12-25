@@ -1,7 +1,44 @@
 # Changelog
 
-The [RubyGems version history][versions] lists each published `permit-sdk` gem.
-A checkout can include changes newer than the registry build with the same version number.
+Every version is on [RubyGems][versions]. From 1.0.0 on, the text of a version is also the text of
+its [GitHub release][releases].
+
+## 1.0.0
+
+A new client with a new public API. It replaces the versions 0.0.1 to 0.0.4 and the client that was
+in this repository before. The [migration
+guide](https://github.com/permitio/permit-ruby/blob/main/MIGRATION.md) describes each change that an
+application has to make.
+
+- The gem needs Ruby 3.3 or later, and `json` 2.21.2 or later. It has no other dependency.
+- `Permit::Client` is the client. It reads the API key and the addresses from `PERMIT_API_KEY`,
+  `PERMIT_PDP_URL` and `PERMIT_API_URL` if you do not pass them. Threads can share one client, and
+  it works after a `fork`. `with_scope` and `with_timeout` return other clients on the same
+  connections.
+- The client has the decisions: `check`, `bulk_check`, `filter_objects`, `check_in_all_tenants`,
+  `check_url`, `get_user_tenants`, `get_user_permissions` and `get_authorized_users`.
+  `get_local_role_assignments` and `get_all_local_role_assignments` list the role assignments that
+  the PDP holds. `auth_zen` has the evaluations, searches and metadata of AuthZEN. See
+  [Decisions](https://github.com/permitio/permit-ruby/blob/main/docs/decisions.md).
+- 27 more services manage users, tenants, roles, resources, relationships, condition sets, projects,
+  environments and the other parts of the Permit API. Each one has an
+  [example](https://github.com/permitio/permit-ruby/tree/main/examples).
+- A list returns one `Permit::Page`, and `all` reads the pages as a loop needs them. Models have a
+  reader for each field. An update tells nil from a value that you leave out.
+- Every call that fails raises a `Permit::Error`, also when a reply is not what the SDK expects.
+  Common statuses have a class of their own, such as `Permit::NotFoundError`. A wrong argument
+  raises an `ArgumentError`, and nothing is sent.
+- Each call has one time limit for all its attempts, 30 seconds by default. The SDK sends a request
+  again only where this cannot do the same thing twice. See [the HTTP
+  client](https://github.com/permitio/permit-ruby/blob/main/docs/http-client.md).
+- `facts_via_pdp: true` sends users, tenants, role assignments, resource instances and relationship
+  tuples through the PDP container, and `wait_for_sync` asks it to wait until a change reaches it.
+- `inspect`, errors and log lines show no API key and no personal data of a user. `to_h` of a model
+  has the personal data.
+- The gem has RBS types for its public API, for Steep and other type checkers.
+- Each gem has a signature with the commit and the workflow that built it. [Verify a
+  gem](https://github.com/permitio/permit-ruby/blob/main/SECURITY.md#verify-a-gem) says how to check
+  it.
 
 ## [0.0.4][v004] · 2023-02-07
 
@@ -23,6 +60,7 @@ Introduced the Ruby client for permission checks and user synchronization.
 
 An additional early package was uploaded under the version number `0`.
 
+[releases]: https://github.com/permitio/permit-ruby/releases
 [versions]: https://rubygems.org/gems/permit-sdk/versions
 [v004]: https://rubygems.org/gems/permit-sdk/versions/0.0.4
 [v003]: https://rubygems.org/gems/permit-sdk/versions/0.0.3

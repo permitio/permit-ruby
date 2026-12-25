@@ -34,14 +34,7 @@ if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
   fail "The commit $GITHUB_SHA is not on main."
 fi
 
-# A release candidate has the notes of its final version.
-heading="## ${version%%.rc*}"
-if ! awk -v heading="$heading" '
-  /^## / {inside = ($0 == heading); next}
-  inside && NF {found = 1}
-  END {exit !found}' CHANGELOG.md; then
-  fail "CHANGELOG.md needs notes under '$heading'."
-fi
+bash "$scripts/release-notes.sh" "$version" >/dev/null
 
 published=$(bash "$scripts/published-sha.sh" "$version")
 if [[ -n $published ]]; then

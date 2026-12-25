@@ -131,8 +131,8 @@ test('every other commit, tag and version is refused, with the reason', (context
     ['the form of npm', /needs a version such as/u, {}, {}, '1.2.0-rc.1'],
     ['another event', /cannot start from a push/u, {}, { GITHUB_EVENT_NAME: 'push' }],
     ['a commit outside of main', /is not on main/u, {}, { MERGED: 'no' }],
-    ['a version without notes', /needs notes under '## 1\.3\.0'/u, {}, {}, '1.3.0'],
-    ['a heading without notes', /needs notes under '## 1\.0\.0'/u, {}, {}, '1.0.0'],
+    ['a version without notes', /needs notes under the heading '## 1\.3\.0'/u, {}, {}, '1.3.0'],
+    ['a heading without notes', /needs notes under the heading '## 1\.0\.0'/u, {}, {}, '1.0.0'],
     ['a used version', /has 1\.2\.0 already/u, { [INDEX]: index({ '1.2.0': digest('') }) }, {}],
     ['an index without a hash', /no checksum/u, { [INDEX]: '---\n1.2.0 |ruby:>= 3.3\n' }, {}],
     ['a failed check', /has not passed/u, { [CHECKS]: checks('failure') }, {}],
@@ -152,6 +152,23 @@ test('every other commit, tag and version is refused, with the reason', (context
     assert.match(refused.stdout + refused.stderr, reason, name);
     assert.equal(read('output'), '', name);
   }
+});
+
+test('the notes of a release come from the changelog', (context) => {
+  const { run } = project(context);
+  for (const version of ['1.2.0', '1.2.0.rc1']) {
+    assert.equal(run('release-notes.sh', {}, version).stdout, '- New.\n');
+  }
+});
+
+test('the notes of this version also work on the page of the release', () => {
+  const [, version = ''] =
+    /VERSION = '(.*)'/u.exec(readFileSync('lib/permit/version.rb', 'utf8')) ?? [];
+  const script = join(import.meta.dirname, 'release-notes.sh');
+  const { status, stdout } = spawnSync('bash', [script, version], { encoding: 'utf8' });
+  assert.equal(status, 0);
+  // Only a whole address leads somewhere from there.
+  assert.doesNotMatch(stdout, /\]\[|\]\((?!https:\/\/)/u);
 });
 
 test('nothing is released while RubyGems or GitHub gives no answer', (context) => {
