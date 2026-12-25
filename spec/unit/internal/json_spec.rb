@@ -74,6 +74,33 @@ RSpec.describe 'Permit::Internal::Json' do
       end
     end
 
+    it 'reads a number of 1000 digits' do
+      ones = '1' * 1000
+
+      expect(read("[#{ones},-#{ones}]")).to eq([ones.to_i, -ones.to_i])
+    end
+
+    {
+      'alone' => '%s',
+      'below zero' => '-%s',
+      'as a fraction' => '0.%s',
+      'at depth' => '{"a":[{"b":%s}]}',
+      'behind a quotation mark in a text' => '{"a":"\"","b":%s}',
+      'behind a backslash in a text' => '{"a":"\\\\","b":%s}'
+    }.each do |where, body|
+      it "refuses a number of more than 1000 digits #{where}" do
+        expect { read(format(body, '7' * 1001)) }
+          .to raise_error(internal('Malformed'), 'a number has too many digits')
+      end
+    end
+
+    it 'reads a text of more than 1000 digits' do
+      digits = '7' * 1001
+      value = { digits => [digits, "\"#{digits}", "\\#{digits}", "é#{digits}\\"] }
+
+      expect(read(write(value))).to eq(value)
+    end
+
     it 'refuses an empty body' do
       expect { read('') }.to raise_error(internal('Malformed'), 'the body is empty')
     end

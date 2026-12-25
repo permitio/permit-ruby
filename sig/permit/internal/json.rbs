@@ -9,6 +9,9 @@ module Permit
     module Json
       MAX_DEPTH: Integer
       REFUSED: Array[String]
+      TOO_MANY_DIGITS: String
+      ESCAPED: Regexp
+      TEXT: Regexp
       CODER: JSON::Coder
 
       def self.write: (json value) -> String
@@ -16,6 +19,7 @@ module Permit
       def self.strict_coder: () -> JSON::Coder
       def self.new_coder: () -> JSON::Coder
       def self.refuses?: (JSON::Coder coder, String text) -> bool
+      def self.long_number?: (String text) -> bool
       def self.check: (json value) -> json
     end
   end

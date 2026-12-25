@@ -14,6 +14,11 @@ module Permit
       # A request holds values of up to 200 levels, and needs some more around them.
       MAX_DEPTH = 220
 
+      # A number of a reply has at most 1000 digits in a row, so that it takes little time to read.
+      TOO_MANY_DIGITS = ('0' * 1001).freeze
+      ESCAPED = /\\[\\"]/
+      TEXT = /"[^"]*"/
+
       # What `json` has to refuse. An older version does not know the options, and ignores them.
       REFUSED = ['{"a":1,"a":2}', '{"a":1}/**/'].freeze
 
@@ -31,6 +36,7 @@ module Permit
           text = String.new(body, encoding: Encoding::UTF_8)
           raise Malformed, 'the body is empty' if text.empty?
           raise Malformed, 'the body is not UTF-8' unless text.valid_encoding?
+          raise Malformed, 'a number has too many digits' if long_number?(text)
 
           check(CODER.load(text))
         rescue JSON::ParserError
@@ -61,6 +67,15 @@ module Permit
           true
         end
 
+        # A text can have any number of digits. So where the body has many in a row, its texts are
+        # taken out, and then only a number can have them.
+        def long_number?(text)
+          zeros = text.b.tr('1-9', '0')
+          return false unless zeros.include?(TOO_MANY_DIGITS)
+
+          zeros.gsub(ESCAPED, '').gsub(TEXT, '').include?(TOO_MANY_DIGITS)
+        end
+
         # Refuses what a parser takes, and JSON does not have: `1e999`, and in some versions half of
         # a surrogate pair.
         def check(value)
@@ -75,7 +90,7 @@ module Permit
       end
 
       CODER = strict_coder
-      private_constant :CODER, :MAX_DEPTH, :REFUSED
+      private_constant :CODER, :ESCAPED, :MAX_DEPTH, :REFUSED, :TEXT, :TOO_MANY_DIGITS
     end
   end
 end
