@@ -18,7 +18,7 @@ module Permit
       Internal::Types::TEXT.load(object['organization_id'], "#{at}.organization_id")
       project, environment = %w[project_id environment_id].map do |name|
         value = object[name]
-        value.nil? ? nil : Internal::Types::TEXT.load(value, "#{at}.#{name}")
+        value.nil? ? nil : Internal::Types::FILLED.load(value, "#{at}.#{name}")
       end
       new(project: project, environment: environment)
     end

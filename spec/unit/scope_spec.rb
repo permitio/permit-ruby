@@ -18,4 +18,9 @@ RSpec.describe Permit::Scope do
     expect { load(organization_id: nil) }.to refuse('at.organization_id is null')
     expect { load(project_id: 5) }.to refuse('at.project_id is an Integer')
   end
+
+  it 'refuses a blank project or environment' do
+    expect { load(project_id: '') }.to refuse('at.project_id is blank')
+    expect { load(project_id: 'p', environment_id: ' ') }.to refuse('at.environment_id is blank')
+  end
 end
