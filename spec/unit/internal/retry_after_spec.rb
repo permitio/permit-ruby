@@ -18,6 +18,11 @@ RSpec.describe 'Permit::Internal::RetryAfter' do
     end
   end
 
+  it 'takes a value of more than 100 characters for no header' do
+    expect(internal('RetryAfter').seconds("#{'0' * 99}7", now: now)).to eq(7)
+    expect(internal('RetryAfter').seconds("#{'0' * 100}7", now: now)).to be_nil
+  end
+
   it 'counts a part of a second as a whole one' do
     text = 'Tue, 22 Dec 2026 10:01:00 GMT'
 

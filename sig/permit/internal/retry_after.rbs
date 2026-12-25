@@ -2,6 +2,7 @@ module Permit
   module Internal
     module RetryAfter
       MAX: Integer
+      MAX_LENGTH: Integer
 
       def self.seconds: (String? text, ?now: Time) -> Integer?
     end
