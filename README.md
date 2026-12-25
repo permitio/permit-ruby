@@ -540,6 +540,9 @@ log or a reply of your own, pick single fields.
 A credential in a reply, such as the secret of an API key, is a `Permit::Secret`. No form shows it,
 and `reveal` returns it.
 
+The message of a `Permit::Error` quotes what the API or the PDP answered. The SDK takes out every
+credential, and leaves the rest. So the message can repeat a value that you sent, such as an email.
+
 ## Rails, threads and workers
 
 Create one client for the whole application in `config/initializers/permit.rb`:

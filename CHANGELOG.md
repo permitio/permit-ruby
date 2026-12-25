@@ -33,8 +33,9 @@ application has to make.
   client](https://github.com/permitio/permit-ruby/blob/main/docs/http-client.md).
 - `facts_via_pdp: true` sends users, tenants, role assignments, resource instances and relationship
   tuples through the PDP container, and `wait_for_sync` asks it to wait until a change reaches it.
-- `inspect`, errors and log lines show no API key and no personal data of a user. `to_h` of a model
-  has the personal data.
+- `inspect`, errors and log lines show no API key and no other credential. `inspect` of a model and
+  log lines show no personal data of a user either. `to_h` of a model has it, and the message of an
+  error can have it, because it quotes the reply.
 - The gem has RBS types for its public API, for Steep and other type checkers.
 - Each gem has a signature with the commit and the workflow that built it. [Verify a
   gem](https://github.com/permitio/permit-ruby/blob/main/SECURITY.md#verify-a-gem) says how to check
