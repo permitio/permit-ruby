@@ -9,6 +9,9 @@ module Permit
     class ResourceActionGroups < Internal::Service
       # Creates an action group.
       #
+      #     permit.resource_action_groups.create('document', key: 'manage', name: 'Manage',
+      #                                          actions: %w[read write])
+      #
       # @param resource [String] the key or ID of the resource
       # @param action_group [Models::ResourceActionGroupCreate, Hash] the action group to create
       # @param fields the same as keywords, in place of `action_group`
@@ -55,12 +58,10 @@ module Permit
       # Reads one page of the action groups of a resource.
       #
       # @param resource [String] the key or ID of the resource
-      # @param attributes [Hash] a text, a number or a boolean, sent as its text. The name of the
-      #   attribute, which cannot be blank, comes after `attr_`. Lists only action groups that have
-      #   a value for an attribute, such as `attr_risk=high`. Send one parameter for each attribute;
-      #   the list has the action groups that match all of them. The API compares the text of the
-      #   values, with the same case. So `true` also finds the text `"true"`, and `10` does not find
-      #   a value that was saved as `10.0`.
+      # @param attributes [Hash] only action groups that have all of these attributes with these
+      #   values, such as `{ risk: 'high' }`. A value is a text, a number, true or false. The API
+      #   compares the text of the values, with the same case. So `true` also finds the text
+      #   `"true"`, and `10` does not find a value that was saved as `10.0`.
       # @param page [Integer] the number of the page, from 1
       # @param per_page [Integer, nil] how many items a page has, at most 100. The API gives 30 by
       #   default.
@@ -73,20 +74,18 @@ module Permit
              keys: { resource_id: resource }, attributes: attributes)
       end
 
-      # Reads all pages of {Permit::Services::ResourceActionGroups#list}, each one when a loop gets
-      # there.
+      # Reads all pages of {#list}, each one when a loop gets there.
       #
       # @param resource [String] the key or ID of the resource
-      # @param attributes [Hash] a text, a number or a boolean, sent as its text. The name of the
-      #   attribute, which cannot be blank, comes after `attr_`. Lists only action groups that have
-      #   a value for an attribute, such as `attr_risk=high`. Send one parameter for each attribute;
-      #   the list has the action groups that match all of them. The API compares the text of the
-      #   values, with the same case. So `true` also finds the text `"true"`, and `10` does not find
-      #   a value that was saved as `10.0`.
+      # @param attributes [Hash] only action groups that have all of these attributes with these
+      #   values, such as `{ risk: 'high' }`. A value is a text, a number, true or false. The API
+      #   compares the text of the values, with the same case. So `true` also finds the text
+      #   `"true"`, and `10` does not find a value that was saved as `10.0`.
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.
-      # @return [Pages<Models::ResourceActionGroupRead>] the items of all pages
+      # @return [Pages<Models::ResourceActionGroupRead>] the items of all pages, none if there is no
+      #   such resource
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [Error] if the call fails
       def all(resource, attributes: UNSET, page: 1, per_page: nil)
@@ -95,7 +94,8 @@ module Permit
       end
 
       # Changes an action group. Fields that the update leaves out stay as they are, and each field
-      # that it has replaces the whole old value.
+      # that it has replaces the whole old value. So a new list of actions must name all that the
+      # group is to keep.
       #
       # @param resource [String] the key or ID of the resource
       # @param action_group [String] the key or ID of the action group

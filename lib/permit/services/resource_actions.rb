@@ -7,7 +7,9 @@ module Permit
     # The actions of a resource, such as `read`. A role or a condition set permits a user to perform
     # an action on a resource.
     class ResourceActions < Internal::Service
-      # Creates an action.
+      # Creates an action. The resource keeps its other actions.
+      #
+      #     permit.resource_actions.create('document', key: 'share', name: 'Share with others')
       #
       # @param resource [String] the key or ID of the resource
       # @param action [Models::ResourceActionCreate, Hash] the action to create
@@ -54,12 +56,10 @@ module Permit
       # Reads one page of the actions of a resource.
       #
       # @param resource [String] the key or ID of the resource
-      # @param attributes [Hash] a text, a number or a boolean, sent as its text. The name of the
-      #   attribute, which cannot be blank, comes after `attr_`. Lists only actions that have a
-      #   value for an attribute, such as `attr_risk=high`. Send one parameter for each attribute;
-      #   the list has the actions that match all of them. The API compares the text of the values,
-      #   with the same case. So `true` also finds the text `"true"`, and `10` does not find a value
-      #   that was saved as `10.0`.
+      # @param attributes [Hash] only actions that have all of these attributes with these values,
+      #   such as `{ risk: 'high' }`. A value is a text, a number, true or false. The API compares
+      #   the text of the values, with the same case. So `true` also finds the text `"true"`, and
+      #   `10` does not find a value that was saved as `10.0`.
       # @param page [Integer] the number of the page, from 1
       # @param per_page [Integer, nil] how many items a page has, at most 100. The API gives 30 by
       #   default.
@@ -72,20 +72,18 @@ module Permit
              keys: { resource_id: resource }, attributes: attributes)
       end
 
-      # Reads all pages of {Permit::Services::ResourceActions#list}, each one when a loop gets
-      # there.
+      # Reads all pages of {#list}, each one when a loop gets there.
       #
       # @param resource [String] the key or ID of the resource
-      # @param attributes [Hash] a text, a number or a boolean, sent as its text. The name of the
-      #   attribute, which cannot be blank, comes after `attr_`. Lists only actions that have a
-      #   value for an attribute, such as `attr_risk=high`. Send one parameter for each attribute;
-      #   the list has the actions that match all of them. The API compares the text of the values,
-      #   with the same case. So `true` also finds the text `"true"`, and `10` does not find a value
-      #   that was saved as `10.0`.
+      # @param attributes [Hash] only actions that have all of these attributes with these values,
+      #   such as `{ risk: 'high' }`. A value is a text, a number, true or false. The API compares
+      #   the text of the values, with the same case. So `true` also finds the text `"true"`, and
+      #   `10` does not find a value that was saved as `10.0`.
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.
-      # @return [Pages<Models::ResourceActionRead>] the items of all pages
+      # @return [Pages<Models::ResourceActionRead>] the items of all pages, none if there is no such
+      #   resource
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [Error] if the call fails
       def all(resource, attributes: UNSET, page: 1, per_page: nil)

@@ -5,11 +5,14 @@ require_relative '../internal/service'
 module Permit
   module Services
     # The attributes that users can have, with the type of each one. Conditions of a user set can
-    # use them.
+    # use them. The values are in {Users}.
     class UserAttributes < Internal::Service
       # Creates a user attribute.
       #
-      # @param attribute [Models::ResourceAttributeCreate, Hash] the attribute to create
+      #     permit.user_attributes.create(key: 'department', type: 'string')
+      #
+      # @param attribute [Models::ResourceAttributeCreate, Hash] the attribute to create. Its type
+      #   is one of {Models::AttributeType}.
       # @param fields the same as keywords, in place of `attribute`
       # @return [Models::ResourceAttributeRead] the attribute as the API stored it
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
@@ -57,7 +60,7 @@ module Permit
         page(Routes::USER_ATTRIBUTES_LIST, Models::ResourceAttributeRead, page, per_page)
       end
 
-      # Reads all pages of {Permit::Services::UserAttributes#list}, each one when a loop gets there.
+      # Reads all pages of {#list}, each one when a loop gets there.
       #
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,

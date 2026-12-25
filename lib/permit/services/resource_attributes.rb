@@ -5,12 +5,15 @@ require_relative '../internal/service'
 module Permit
   module Services
     # The attributes that instances of a resource can have, with the type of each one. Conditions of
-    # a resource set can use them.
+    # a resource set can use them. The values are in {ResourceInstances}.
     class ResourceAttributes < Internal::Service
-      # Creates an attribute.
+      # Creates an attribute. The resource keeps its other attributes.
+      #
+      #     permit.resource_attributes.create('document', key: 'pages', type: 'number')
       #
       # @param resource [String] the key or ID of the resource
-      # @param attribute [Models::ResourceAttributeCreate, Hash] the attribute to create
+      # @param attribute [Models::ResourceAttributeCreate, Hash] the attribute to create. Its type
+      #   is one of {Models::AttributeType}.
       # @param fields the same as keywords, in place of `attribute`
       # @return [Models::ResourceAttributeRead] the attribute as the API stored it
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
@@ -68,14 +71,14 @@ module Permit
              keys: { resource_id: resource })
       end
 
-      # Reads all pages of {Permit::Services::ResourceAttributes#list}, each one when a loop gets
-      # there.
+      # Reads all pages of {#list}, each one when a loop gets there.
       #
       # @param resource [String] the key or ID of the resource
       # @param page [Integer] the number of the first page to read
       # @param per_page [Integer, nil] how many items one request asks for. The default is the most,
       #   100.
-      # @return [Pages<Models::ResourceAttributeRead>] the items of all pages
+      # @return [Pages<Models::ResourceAttributeRead>] the items of all pages, none if there is no
+      #   such resource
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [Error] if the call fails
       def all(resource, page: 1, per_page: nil)
