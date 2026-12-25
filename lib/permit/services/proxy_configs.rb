@@ -12,10 +12,6 @@ module Permit
     # returns it. If the API key of the client cannot change proxy configs, the API gives the text
     # `********` in place of the credential.
     class ProxyConfigs < Internal::Service
-      # What stands in front of the credential in many headers. The rest is a credential too.
-      SCHEME = /\A\s*(?:bearer|basic|token)\s+/i
-      private_constant :SCHEME
-
       # Creates a proxy config. The secret also gives it the auth mechanism. For a proxy config
       # without a credential, set both to nil.
       #
@@ -124,8 +120,7 @@ module Permit
         body = with_mechanism(config).dump
         headers = (config.mapping_rules || []).flat_map { |rule| (rule.headers || {}).values }
         one(route, Models::ProxyConfigRead,
-            body: body, secrets: with_bare(credentials(body['secret'])),
-            possible_secrets: with_bare(headers), **parts)
+            body: body, secrets: credentials(body['secret']), possible_secrets: headers, **parts)
       end
 
       # Without an auth mechanism, the API takes any text for a bearer token.
@@ -164,9 +159,6 @@ module Permit
         else []
         end
       end
-
-      # The values, and those with a scheme also without it.
-      def with_bare(values) = values + values.grep(SCHEME).map { |text| text.sub(SCHEME, '').strip }
     end
   end
 end

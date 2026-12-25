@@ -31,9 +31,16 @@ module Permit
       /xi
       AUTHORIZATION_NAME = /authorization[^\p{L}\p{N}]*\z/i
       LINE_BREAKS = /[[:cntrl:]\u2028\u2029]+/
+      # What stands in front of a credential in many headers.
+      SCHEME = /\A\s*(?:bearer|basic|token)\s+(?=\S)/i
 
       # The texts of `secrets` that are too long to be a placeholder or an ordinary short text.
       def self.long(secrets) = secrets.select { |secret| secret.length >= MIN_SECRET }
+
+      # The texts of `secrets`, and those with a scheme, such as `Bearer x`, also without it.
+      def self.with_bare(secrets)
+        secrets + secrets.grep(SCHEME).map { |secret| secret.sub(SCHEME, '').strip }
+      end
 
       def initialize(secrets)
         @secrets = pattern(secrets)

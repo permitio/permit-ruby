@@ -205,8 +205,9 @@ module Permit
       end
 
       def failures(call)
-        possible = Redactor.long([@config.api_key.reveal, *call.possible_secrets])
-        secrets = [*possible, *call.secrets, call.bearer&.reveal].compact
+        possible = [@config.api_key.reveal, *Redactor.with_bare(call.possible_secrets)]
+        secrets = [*Redactor.long(possible), *Redactor.with_bare(call.secrets),
+                   call.bearer&.reveal].compact
         Failures.new(@endpoint, Redactor.new(secrets))
       end
 

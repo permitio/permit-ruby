@@ -135,4 +135,10 @@ RSpec.describe 'Permit::Internal::Redactor' do
   it 'takes only a long text for a secret where the caller does not know' do
     expect(internal('Redactor').long(%w[1234567 12345678])).to eq(%w[12345678])
   end
+
+  it 'also takes a credential without its scheme for a secret' do
+    given = ['Bearer a b', "basic\tc ", ' TOKEN d', 'Bearer ', 'bearer-e', 'x Bearer f']
+
+    expect(internal('Redactor').with_bare(given)).to eq([*given, 'a b', 'c', 'd'])
+  end
 end

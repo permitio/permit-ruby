@@ -1,8 +1,6 @@
 module Permit
   module Services
     class ProxyConfigs < Internal::Service
-      SCHEME: Regexp
-
       def create: (
         ?Models::ProxyConfigCreate | Internal::hash | Internal::Unset proxy_config,
         **untyped fields
@@ -29,7 +27,6 @@ module Permit
         Models::ProxyConfigCreate | Models::ProxyConfigUpdate config
       ) -> (Models::ProxyConfigCreate | Models::ProxyConfigUpdate)
       def credentials: (untyped secret) -> Array[String]
-      def with_bare: (Array[String] values) -> Array[String]
     end
   end
 end

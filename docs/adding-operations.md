@@ -86,8 +86,9 @@ The base class `Internal::Service` has everything that a method needs:
 - **Errors.** Rescue nothing. The core turns each failure into a public error with the name of the
   operation.
 - **Credentials.** If a body has a credential, pass it in `secrets:` too. No error and no log line
-  then shows it, even if the server sends it back. Use `possible_secrets:` for values that are
-  mostly ordinary text: those with fewer than 8 characters stay as they are.
+  then shows it, even if the server sends it back, and one such as `Bearer x` is also hidden without
+  its scheme. Use `possible_secrets:` for values that are mostly ordinary text: those with fewer
+  than 8 characters stay as they are.
 
 For a new service, also add the method to `lib/permit/client.rb`, the class to
 `lib/permit/services.rb`, and both to `sig/`.

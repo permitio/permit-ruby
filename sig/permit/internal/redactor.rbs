@@ -13,10 +13,12 @@ module Permit
       AUTHORIZATION: Regexp
       AUTHORIZATION_NAME: Regexp
       LINE_BREAKS: Regexp
+      SCHEME: Regexp
 
       @secrets: Regexp?
 
       def self.long: (Array[String] secrets) -> Array[String]
+      def self.with_bare: (Array[String] secrets) -> Array[String]
 
       def initialize: (Array[String] secrets) -> void
       def clean: (String text) -> String

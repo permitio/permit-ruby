@@ -1,8 +1,6 @@
 module Permit
   module Services
     class ElementsConfigs < Internal::Service
-      SCHEME: Regexp
-
       def create: (
         ?Models::ElementsConfigCreate | Internal::hash | Internal::Unset config,
         **untyped fields
@@ -24,7 +22,6 @@ module Permit
         Hash[String, untyped] body,
         **untyped parts
       ) -> Models::ElementsConfigRead
-      def with_bare: (Array[String] values) -> Array[String]
     end
   end
 end
