@@ -66,7 +66,7 @@ module Cases
       return all if beginnings.empty?
 
       found = all.select { |one| one.row['do'].start_with?(*beginnings) }
-      raise "No case begins with #{beginnings.join(' or ')}." if found.empty?
+      raise "CASES=#{beginnings.join(',')} picks no case" if found.empty?
 
       found
     end
