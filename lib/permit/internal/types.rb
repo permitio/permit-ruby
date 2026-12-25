@@ -131,8 +131,9 @@ module Permit
         # `Time.iso8601` itself has no limit for the digits of a year or a fraction.
         MAX_LENGTH = 64
 
+        # The time that ActiveSupport::TimeWithZone#getutc returns is a part of the caller's object.
         def cast(value, at)
-          return value.getutc.freeze if value.is_a?(Time)
+          return value.getutc.dup.freeze if value.is_a?(Time)
 
           raise ArgumentError, "#{at} is #{Types.kind(value)}. Use a Time."
         end

@@ -105,6 +105,14 @@ RSpec.describe 'Permit::Internal::Types' do
       expect(load('TIME', '2026-01-02T03:04:05.123456789Z').nsec).to eq(123_456_789)
     end
 
+    it 'does not freeze a time that belongs to the caller' do
+      time = Time.utc(2026, 1, 2)
+      time.define_singleton_method(:getutc) { self } # As ActiveSupport::TimeWithZone does.
+
+      expect(cast('TIME', time)).to eq(time).and be_frozen
+      expect(time).not_to be_frozen
+    end
+
     it 'has no more than 64 characters' do
       expect(load('TIME', "2026-01-02T03:04:05.#{'1' * 43}Z").nsec).to eq(111_111_111)
       ["2026-01-02T03:04:05.#{'1' * 44}Z", "#{'1' * 49}-01-02T03:04:05Z"].each do |text|
