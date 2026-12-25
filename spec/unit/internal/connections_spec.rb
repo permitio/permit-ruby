@@ -443,6 +443,33 @@ RSpec.describe 'Permit::Internal::Connections' do
     end
   end
 
+  describe 'an application that defers errors' do
+    let(:result) { [] }
+
+    # Each byte is in time, and all of them take 0.4 seconds.
+    before { server.drip(StubServer.http(200), every: 0.01) }
+
+    # Sends a request that nothing can interrupt. Keeps the status of the reply, and whether an
+    # error waits for the thread afterwards.
+    def send_deferred(**)
+      Thread.handle_interrupt(Exception => :never) do
+        result.push(send_one(**).status, Thread.pending_interrupt?)
+      end
+    end
+
+    it 'gets the reply first, and its own Timeout::Error after the deferred part' do
+      expect { Timeout.timeout(0.1) { send_deferred } }
+        .to raise_error(Timeout::Error, 'execution expired')
+      expect(result).to eq([200, true])
+    end
+
+    it 'gets no error of the SDK after that part' do
+      send_deferred(seconds: 0.1)
+
+      expect(result).to eq([200, false])
+    end
+  end
+
   describe '#close' do
     it 'ends idle connections, and refuses the next request' do
       server.reply(200)

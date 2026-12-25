@@ -75,6 +75,12 @@ module Permit
         end
       end
 
+      # The time limit is over. This class is the SDK's own, so that nothing here is about a Timeout
+      # of the application. Net::HTTP closes a socket that it is still opening after a StandardError
+      # like this one.
+      class Late < Net::OpenTimeout
+      end
+
       # Seconds after which an idle connection is not used again.
       MAX_IDLE = 30
       # The largest body of a success, in bytes.
@@ -124,20 +130,12 @@ module Permit
         http = checkout
         sent = whole = false
         begin
-          # Net::HTTP closes a socket that it is still opening only after a StandardError, which the
-          # error of Timeout.timeout without a class is not.
-          used = within(deadline, Net::OpenTimeout) { started(http ||= connect, deadline) }
+          used = within(deadline) { started(http ||= connect, deadline) }
           sent = true
           reply, whole = within(deadline) { receive(used, message, deadline) }
           reply
         rescue *LOST => e
           raise failure(e, sent, deadline), cause: nil
-        rescue Timeout::Error => e
-          # With time left, or with a class of its own, it comes from the application around this
-          # call.
-          raise unless e.instance_of?(Timeout::Error) && deadline.passed?
-
-          raise late(sent), cause: nil
         ensure
           http && whole ? checkin(http) : discard(http)
         end
@@ -155,26 +153,26 @@ module Permit
 
       private
 
-      # Runs the block until the deadline at most. Else this error ends it, or a Timeout::Error.
+      # Runs the block until the deadline at most. Else {Late} ends it.
       #
-      # If a Timeout of the application ends the block at the same moment, Ruby raises the
-      # exception of this one some time later, where nobody rescues it. So it is taken out here.
-      def within(deadline, error = nil, &)
+      # If a Timeout of the application ends the block at the same moment, Ruby raises {Late} some
+      # time later, where nobody rescues it. So it is taken out here.
+      def within(deadline, &)
         left = deadline.left
         raise late(false) unless left.positive? # Timeout.timeout(0) would have no limit.
 
-        text = +'the time limit is over' # The exception has this very object.
         begin
-          Timeout.timeout(left, error, text, &)
+          Timeout.timeout(left, Late, &)
         ensure
-          take_out(error || Timeout::ExitException, text) if Thread.pending_interrupt?
+          take_out if Thread.pending_interrupt?
         end
       end
 
-      def take_out(error, text)
-        Thread.handle_interrupt(error => :immediate) { Thread.pass }
-      rescue error => e
-        raise unless e.message.equal?(text)
+      # Any other exception stays where it is, because the application can defer its own.
+      def take_out
+        Thread.handle_interrupt(Late => :immediate) { Thread.pass }
+      rescue Late
+        nil
       end
 
       # Uses `Net::HTTP` itself and at the time of a call, so that tools which replace it work.

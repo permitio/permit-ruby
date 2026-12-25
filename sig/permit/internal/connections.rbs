@@ -60,6 +60,9 @@ module Permit
         def read_nonblock: (*untyped, **untyped) -> untyped
       end
 
+      class Late < Net::OpenTimeout
+      end
+
       MAX_IDLE: Integer
       MAX_BODY: Integer
       MAX_HEAD: Integer
@@ -85,11 +88,8 @@ module Permit
 
       private
 
-      def within: [T] (
-        Deadline deadline,
-        ?singleton(StandardError)? error
-      ) { (Float left) -> T } -> T
-      def take_out: (singleton(Exception) error, String text) -> void
+      def within: [T] (Deadline deadline) { (Float left) -> T } -> T
+      def take_out: () -> void
       def connect: () -> Net::HTTP
       def proxy: () -> [String, Integer?, String?, String?]?
       def started: (Net::HTTP http, Deadline deadline) -> Net::HTTP
