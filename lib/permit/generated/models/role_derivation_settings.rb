@@ -12,7 +12,8 @@ module Permit
         no_direct_roles_on_object: Internal::Field.of(
           'no_direct_roles_on_object',
           Internal::Types::BOOLEAN,
-          default: false
+          default: false,
+          sends_default: true
         )
       }.freeze
 
@@ -23,6 +24,7 @@ module Permit
       # If true, the derived role or the specific rule will not apply if the resource has any direct
       # role.
       # `nil` is refused, so leave the field out if there is no value.
+      # A request without it has `false`.
       # @return [Boolean]
       def no_direct_roles_on_object = read(:no_direct_roles_on_object)
     end

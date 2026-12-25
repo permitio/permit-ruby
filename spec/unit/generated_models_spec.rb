@@ -24,6 +24,8 @@ RSpec.describe 'Permit::Models' do
   end
 
   let(:models) { self.class.models }
+  # What a request has without a word of the caller, by model.
+  let(:always_sent) { { 'RoleDerivationSettings' => { 'no_direct_roles_on_object' => false } } }
 
   # An object of JSON with every field of a model. The texts of a field that does not show are
   # 'hidden'.
@@ -89,7 +91,8 @@ RSpec.describe 'Permit::Models' do
       always, others = object[:fields].partition { |field| field[:required] }
       json = json_of(object[:name]).except(*others.map { |field| field[:name] })
 
-      expect(model(object[:name]).load(json, 'reply').dump).to eq(json)
+      expect(model(object[:name]).load(json, 'reply').dump)
+        .to eq({ **always_sent.fetch(object[:name], {}), **json })
       always.each do |field|
         expect { model(object[:name]).load(json.except(field[:name]), 'reply') }
           .to raise_error(internal('Malformed'), "reply.#{field[:name]} is missing")

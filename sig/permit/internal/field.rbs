@@ -7,6 +7,7 @@ module Permit
       attr_reader nullable: bool
       attr_reader null: (:clears | :always | :left_out)?
       attr_reader default: json
+      attr_reader sends_default: bool
       attr_reader redacted: bool
       attr_reader refuses: Array[Symbol]
 
@@ -18,6 +19,7 @@ module Permit
         ?nullable: bool,
         ?null: (:clears | :always | :left_out)?,
         ?default: json,
+        ?sends_default: bool,
         ?redacted: bool,
         ?refuses: Array[Symbol]
       ) -> Field

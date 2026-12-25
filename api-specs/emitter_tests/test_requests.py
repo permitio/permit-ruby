@@ -173,6 +173,18 @@ class RequestTest(unittest.TestCase):
 
     def test_a_default_of_the_api_is_not_sent(self) -> None:
         self.assertNotIn("default", rules("request", field("a", default="x")))
+        self.assertNotIn("sends_default", rules("both", field("a", default="x")))
+
+    def test_sends_the_default_of_the_fields_that_the_api_always_needs(self) -> None:
+        always = field("no_direct_roles_on_object", "boolean", default=False)
+        code = ruby(model("RoleDerivationSettings", "both", always))
+        self.assertIn("          default: false,\n          sends_default: true\n", code)
+        self.assertIn("      # A request without it has `false`.\n", code)
+
+    def test_stops_at_a_field_that_is_always_sent_and_has_no_default(self) -> None:
+        always = field("no_direct_roles_on_object", "boolean")
+        with self.assertRaisesRegex(ValueError, r"RoleDerivationSettings\..*: .* no default"):
+            ruby(model("RoleDerivationSettings", "both", always))
 
     def test_ruby_names_a_field_where_every_object_has_a_method_of_that_name(self) -> None:
         code = rules("request", field("object_id"))

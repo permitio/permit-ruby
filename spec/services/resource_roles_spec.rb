@@ -77,6 +77,13 @@ RSpec.describe Permit::Services::ResourceRoles do
                              'when' => { 'no_direct_roles_on_object' => true } }
                          ] })
     end
+
+    it 'sends false for a condition that the settings leave out' do
+      server.reply(200, editor)
+      permit.resource_roles.update('document', 'editor', granted_to: { settings: {} })
+
+      expect(sent).to eq('granted_to' => { 'when' => { 'no_direct_roles_on_object' => false } })
+    end
   end
 
   describe '#create_role_derivation' do

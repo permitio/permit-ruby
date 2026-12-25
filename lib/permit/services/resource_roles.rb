@@ -233,11 +233,10 @@ module Permit
       # @raise [NotFoundError] if there is no such resource or role
       # @raise [Error] if the call fails
       def update_role_derivation_conditions(resource, role, conditions = UNSET, **fields)
-        given = body(Models::RoleDerivationSettings, conditions, fields, 'conditions')
         one(Routes::RESOURCE_ROLES_UPDATE_ROLE_DERIVATION_CONDITIONS,
             Models::RoleDerivationSettings,
             keys: { resource_id: resource, role_id: role },
-            body: { 'no_direct_roles_on_object' => false, **given })
+            body: body(Models::RoleDerivationSettings, conditions, fields, 'conditions'))
       end
     end
   end

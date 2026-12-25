@@ -6,7 +6,7 @@ RSpec.describe 'Permit::Internal::Field' do
 
     expect(internal('Field').of('key', text)).to have_attributes(
       wire: 'key', type: text, required: false, nullable: false, null: nil, default: nil,
-      redacted: false, refuses: []
+      sends_default: false, redacted: false, refuses: []
     )
   end
 

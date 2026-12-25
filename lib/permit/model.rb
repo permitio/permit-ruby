@@ -159,6 +159,7 @@ module Permit
       json = {} #: Hash[String, json]
       self.class.fields.each do |name, field|
         value = @values[name]
+        value = field.default if value.nil? && field.sends_default
         if !value.nil?
           json[field.wire] = field.type.dump(value)
         elsif field.null == :always || (field.null == :clears && @values.key?(name))

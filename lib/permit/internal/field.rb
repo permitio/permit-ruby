@@ -12,13 +12,16 @@ module Permit
     #   :left_out  the field is not sent
     #   nil        it is refused
     # `default`: what a reply without a value means.
+    # `sends_default`: a request without a value has the default, because the API needs one.
     # `redacted`: no text form shows the value.
     # `refuses`: which texts are refused, see {Types.refuse}.
-    Field = Data.define(:wire, :type, :required, :nullable, :null, :default, :redacted, :refuses) do
+    Field = Data.define(:wire, :type, :required, :nullable, :null, :default, :sends_default,
+                        :redacted, :refuses) do
       def self.of(wire, type, required: false, nullable: false, null: nil, default: nil,
-                  redacted: false, refuses: [])
+                  sends_default: false, redacted: false, refuses: [])
         new(wire: wire, type: type, required: required, nullable: nullable, null: null,
-            default: default.freeze, redacted: redacted, refuses: refuses)
+            default: default.freeze, sends_default: sends_default, redacted: redacted,
+            refuses: refuses)
       end
     end
   end

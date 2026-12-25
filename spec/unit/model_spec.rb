@@ -104,6 +104,17 @@ RSpec.describe Permit::Model do
     end
   end
 
+  it 'sends the default of a field that the API always needs, and of no other field' do
+    define('Rule', { strict: field('strict', 'BOOLEAN', default: false, sends_default: true),
+                     tags: field('tags', 'ANY', default: []) })
+    define('Rules', { rule: field('rule', nested('Rule')) })
+
+    expect(Models::Rule.new.dump).to eq('strict' => false)
+    expect(Models::Rule.new.key?(:strict)).to be(false)
+    expect(Models::Rule.new(strict: true).dump).to eq('strict' => true)
+    expect(Models::Rules.new(rule: {}).dump).to eq('rule' => { 'strict' => false })
+  end
+
   describe 'a required field' do
     it 'is a required keyword' do
       expect { Models::Grant.new(role: 'a') }

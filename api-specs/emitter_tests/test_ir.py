@@ -33,6 +33,15 @@ class DecisionTest(unittest.TestCase):
         self.assertLessEqual(emitter.LEFT_OUT, _null_has_no_use())
         self.assertEqual(len(emitter.LEFT_OUT), 14)
 
+    def test_each_field_that_is_always_sent_exists(self) -> None:
+        fields = {
+            f"{model['name']}.{field['name']}"
+            for model in IR["models"]
+            if model["direction"] != "reply"
+            for field in model.get("fields", [])
+        }
+        self.assertLessEqual(emitter.ALWAYS_SENT, fields)
+
     def test_the_models_that_are_written_by_hand_exist(self) -> None:
         names = {model["name"] for model in IR["models"] if not model["internal"]}
         self.assertLessEqual(emitter.BY_HAND, names)
