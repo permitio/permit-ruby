@@ -107,7 +107,7 @@ module Permit
           tenant: Param.of(Types::TEXT),
           timestamp_from: Param.of(Types::INTEGER),
           timestamp_to: Param.of(Types::INTEGER),
-          users: Param.of(Types::TEXT, repeated: true)
+          users: Param.of(Types::TEXT, repeated: true, filled: true)
         }
       )
       AUTH_ZEN_EVALUATION = Route.of(

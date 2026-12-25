@@ -42,6 +42,15 @@ class DecisionTest(unittest.TestCase):
         }
         self.assertLessEqual(emitter.ALWAYS_SENT, fields)
 
+    def test_each_filter_that_has_to_be_filled_exists(self) -> None:
+        filters = {
+            f"{operation['service']}.{operation['method']}.{parameter['name']}"
+            for operation in IR["operations"]
+            for parameter in operation["query"]
+            if parameter["source"] == "filter"
+        }
+        self.assertLessEqual(emitter.FILLED, filters)
+
     def test_the_models_that_are_written_by_hand_exist(self) -> None:
         names = {model["name"] for model in IR["models"] if not model["internal"]}
         self.assertLessEqual(emitter.BY_HAND, names)

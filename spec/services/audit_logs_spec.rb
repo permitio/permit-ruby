@@ -52,6 +52,13 @@ RSpec.describe Permit::Services::AuditLogs do
     end
   end
 
+  it 'refuses a blank user, because the API can take it for every user' do
+    expect { permit.audit_logs.list(users: '') }.to raise_error(ArgumentError, 'users is blank.')
+    expect { permit.audit_logs.all(users: ['jane', ' ']) }
+      .to raise_error(ArgumentError, 'users[1] is blank.')
+    expect(server.requests).to be_empty
+  end
+
   describe '#all' do
     it 'gives the audit logs up to the limit of the API, and then raises' do
       server.reply(200, reply_for('auditLogs.list/all'))
