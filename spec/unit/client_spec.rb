@@ -90,6 +90,11 @@ RSpec.describe Permit::Client do
       objects = ObjectSpace.each_object(Object).select do |object|
         object.class.name.to_s.start_with?('Permit')
       end
+      # What is left of a `new` that raised in another example. No program has such an object.
+      objects.reject! do |object|
+        (object.is_a?(described_class) || object.is_a?(Permit::Model)) &&
+          object.instance_variables.empty?
+      end
 
       expect(objects.size).to be > 20
       expect(objects.map(&:pretty_inspect).grep(/permit_key_printed/)).to eq([])
