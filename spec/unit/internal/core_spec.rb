@@ -109,6 +109,27 @@ RSpec.describe 'Permit::Internal::Core' do
       expect(permit.users.get('jane').key).to eq(jane['key'])
     end
 
+    it 'leaves a view open that was made from the closed one' do
+      server.reply(200, jane)
+      between = permit.with_scope('p', 'e')
+      view = between.with_timeout(3)
+      between.close
+
+      expect(view.users.get('jane').key).to eq(jane['key'])
+      permit.close
+      expect { view.users.get('jane') }.to closed
+    end
+
+    it 'refuses a new view of a closed client or view' do
+      view = permit.with_timeout(3)
+      view.close
+      expect { view.with_timeout(3) }.to closed
+      expect { view.with_scope('p', 'e') }.to closed
+
+      permit.close
+      expect { permit.with_timeout(3) }.to closed
+    end
+
     it 'lets a running request end, and closes its connection' do
       server.answer do |socket|
         permit.close

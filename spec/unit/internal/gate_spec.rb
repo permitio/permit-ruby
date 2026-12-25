@@ -48,8 +48,8 @@ RSpec.describe 'Permit::Internal::Gate' do
     expect(now - started).to be < 2
   end
 
-  context 'when it belongs to another gate' do
-    subject(:view) { internal('Gate').new(gate) }
+  context 'when it is that of a view' do
+    subject(:view) { gate.view }
 
     let(:gate) { internal('Gate').new }
 
@@ -67,11 +67,11 @@ RSpec.describe 'Permit::Internal::Gate' do
       expect { view.check }.to raise_error(Permit::StateError)
       expect { gate.check }.not_to raise_error
       expect(gate.sleep(0)).to be(true)
-      expect(internal('Gate').new(gate)).not_to be_closed
+      expect(gate.view).not_to be_closed
     end
 
     it 'does not end the wait of another view' do
-      other = internal('Gate').new(gate)
+      other = gate.view
       waiter = Thread.new { other.sleep(0.1) }
       sleep(0.01) until waiter.stop?
       view.close
@@ -79,11 +79,19 @@ RSpec.describe 'Permit::Internal::Gate' do
       expect(waiter.value).to be(true)
     end
 
-    it 'is closed with the first gate of a chain' do
-      last = internal('Gate').new(view)
-      gate.close
+    it 'is closed with the first gate of a chain, and not with one in between' do
+      last = view.view
+      view.close
+      expect(last).not_to be_closed
 
+      gate.close
       expect(last).to be_closed
+    end
+
+    it 'cannot be made of a closed gate' do
+      view.close
+
+      expect { view.view }.to raise_error(Permit::StateError, 'The client is closed.')
     end
   end
 

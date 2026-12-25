@@ -80,6 +80,7 @@ module Permit
     #   that act on a project.
     # @return [Client]
     # @raise [ArgumentError] if a key is not valid
+    # @raise [StateError] if this client is closed
     def with_scope(project, environment = nil) = view(@core.with_scope(project, environment))
 
     # Returns a client with another time limit for each call. It has the connections and the other
@@ -90,13 +91,17 @@ module Permit
     # @param seconds [Numeric] the most seconds for a whole call, with its repeats and waits
     # @return [Client]
     # @raise [ArgumentError] if it is not above 0
+    # @raise [StateError] if this client is closed
     def with_timeout(seconds) = view(@core.with_timeout(seconds))
 
     # Closes the client. Later calls raise a {StateError}.
     #
     # A request that is on its way still gets its reply. A call that waits for its next attempt ends
-    # at once with a {ConnectionError}. A client from {#with_scope} or {#with_timeout} ends with the
-    # client that it came from, and closing it ends only that one. A second call does nothing.
+    # at once with a {ConnectionError}. A second call does nothing.
+    #
+    # Closing the client from `Permit::Client.new` also ends all clients that came from it with
+    # {#with_scope} and {#with_timeout}. Closing one of these ends only that one, and not the
+    # clients that were made from it.
     #
     # @return [nil]
     def close

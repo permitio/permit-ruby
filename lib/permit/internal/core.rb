@@ -64,13 +64,13 @@ module Permit
 
       def with_scope(project, environment)
         scope = ScopeSource.new(Config.scope(project, environment))
-        Core.new(@config, @endpoints, scope, Gate.new(@gate), scoped: true, view: true)
+        Core.new(@config, @endpoints, scope, @gate.view, scoped: true, view: true)
       end
 
       def with_timeout(seconds)
         seconds = Config.seconds(seconds, 'seconds')
         config = @config.with(api_timeout: seconds, pdp_timeout: seconds)
-        Core.new(config, @endpoints, @scope, Gate.new(@gate), scoped: @scoped, view: true)
+        Core.new(config, @endpoints, @scope, @gate.view, scoped: @scoped, view: true)
       end
 
       def close

@@ -5,8 +5,8 @@ require_relative 'quiet'
 
 module Permit
   module Internal
-    # Whether a client is open. A view of a client has a gate of its own below that of the client:
-    # closing the view ends only the view, and closing the client ends both.
+    # Whether a client is open. A view has a gate of its own below that of the first client: closing
+    # the view ends only the view, and closing the first client ends all.
     class Gate
       include Quiet
 
@@ -16,6 +16,13 @@ module Permit
         @mutex = parent ? parent.mutex : Mutex.new
         @changed = parent ? parent.changed : ConditionVariable.new
         @closed = false
+      end
+
+      # Returns the gate of a view. That of a view of a view is below the first client too, so it
+      # stays open if the view in between is closed. Raises a {StateError} if this one is closed.
+      def view
+        check
+        Gate.new(@parent || self)
       end
 
       def closed?

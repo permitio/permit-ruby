@@ -78,6 +78,14 @@ worker of Puma: the new process opens its own connections and leaves those of th
 `close` ends the idle connections at once. A request that is already on its way still gets its
 reply, and then its connection is closed. A wait before a repeat ends at once.
 
+A client from `with_scope` or `with_timeout` belongs to the client from `Permit::Client.new`, and
+uses its connections:
+
+| Closed | Its own calls | Calls of the clients that came from it | Connections |
+| --- | --- | --- | --- |
+| The client from `new` | End | End | Closed |
+| One from `with_scope` or `with_timeout` | End | Go on | Stay open |
+
 If a host name has several addresses and nothing accepts connections at the first one, Ruby tries
 the others.
 

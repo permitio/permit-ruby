@@ -7,6 +7,7 @@ module Permit
       @closed: bool
 
       def initialize: (?Gate? parent) -> void
+      def view: () -> Gate
       def closed?: () -> bool
       def check: () -> void
       def close: () -> void
