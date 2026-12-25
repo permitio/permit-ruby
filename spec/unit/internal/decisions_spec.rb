@@ -250,7 +250,8 @@ RSpec.describe 'Permit::Internal::Decisions' do
       ],
       'auth_zen.search_resources' => [
         '{"type":"document"}', '{"type":"document","id":null}', '{"id":"a"}',
-        '{"type":"document","id":" "}', '{"type":"","id":"a"}', '"a"', 'null'
+        '{"type":"document","id":" "}', '{"type":"","id":"a"}', '{"type":"document:a","id":"a"}',
+        '"a"', 'null'
       ],
       'auth_zen.search_actions' => ['{}', '{"name":null}', '{"name":7}', '"document:read"', 'null']
     }.each do |name, results|

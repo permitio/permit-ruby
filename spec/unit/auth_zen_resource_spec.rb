@@ -57,6 +57,11 @@ RSpec.describe Permit::AuthZenResource do
       expect { load({ 'type' => 'document', 'id' => '' }) }
         .to raise_error(internal('Malformed'), 'the reply.id is blank')
     end
+
+    it 'has a type without a colon, as in a question' do
+      expect { load({ 'type' => 'document:a', 'id' => 'a' }) }
+        .to raise_error(internal('Malformed'), 'the reply.type holds a colon')
+    end
   end
 
   it 'prints the type and the keys, and no properties' do

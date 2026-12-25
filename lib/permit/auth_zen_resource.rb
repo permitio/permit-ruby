@@ -39,6 +39,9 @@ module Permit
     # @api private
     def self.load(json, at)
       object = Internal::Types.expect(json, Hash, at).except('tenant')
+      type = Internal::Types.nested('type', Internal::Types::TEXT).load(object, at)
+      raise Internal::Malformed, "#{at}.type holds a colon" if type.include?(':')
+
       Internal::Types.nested('id', Internal::Types::TEXT).load(object, at)
       properties = object['properties']
       object['properties'] = properties.except('tenant') if properties.is_a?(Hash)
