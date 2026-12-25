@@ -1,9 +1,13 @@
 # frozen_string_literal: true
 
+require 'tmpdir'
+require_relative '../../support/subprocess'
 require_relative '../../support/test_authority'
 require_relative '../../support/transport'
 
 RSpec.describe 'Permit::Internal::Connections' do
+  include Subprocess
+
   include_context 'with connections'
 
   let(:authority) { TestAuthority.new }
@@ -67,13 +71,47 @@ RSpec.describe 'Permit::Internal::Connections' do
     let(:server) do
       context = authority.server_context('DNS:localhost')
       context.security_level = 0
-      context.max_version = OpenSSL::SSL::TLS1_1_VERSION
+      context.min_version = context.max_version = OpenSSL::SSL::TLS1_1_VERSION
       stub_server(tls: context)
     end
+    # The settings of a system that allows old versions.
+    let(:settings) { <<~CONF }
+      openssl_conf = all
+      [all]
+      ssl_conf = tls
+      [tls]
+      system_default = old
+      [old]
+      MinProtocol = TLSv1
+      CipherString = DEFAULT:@SECLEVEL=0
+    CONF
 
-    it 'does not speak to it' do
-      expect { send_one }.to raise_no_reply(:lost, arrived: false)
-      expect(server.requests).to be_empty
+    # Runs code in a process of its own, because OpenSSL reads its settings only once.
+    def run_with_settings(code)
+      Dir.mktmpdir do |folder|
+        env = { 'OPENSSL_CONF' => "#{folder}/openssl.cnf", 'SSL_CERT_FILE' => "#{folder}/ca.pem" }
+        File.write(env['OPENSSL_CONF'], settings)
+        File.write(env['SSL_CERT_FILE'], authority.certificate.to_pem)
+        run_ruby(code, env: env)
+      end
+    end
+
+    it 'does not speak to it, also if OpenSSL would' do
+      server.reply(200, 'an old version')
+      output = run_with_settings(<<~RUBY)
+        require 'permit-sdk'
+        url = URI('#{server.url('localhost')}')
+        old = { use_ssl: true, min_version: OpenSSL::SSL::TLS1_1_VERSION }
+        puts Net::HTTP.start(url.host, url.port, **old) { |http| http.get('/').body }
+        begin
+          Permit::Client.new(api_key: 'a-key', api_url: url.to_s, max_retries: 0).projects.list
+        rescue Permit::ConnectionError => e
+          puts e.message
+        end
+      RUBY
+
+      expect(output).to match(/\Aan old version\nlist_projects: .*OpenSSL::SSL::SSLError/)
+      expect(server.requests.size).to eq(1)
     end
   end
 
