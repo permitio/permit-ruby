@@ -20,6 +20,10 @@ module Permit
         value = object[name]
         value.nil? ? nil : key(value, "#{at}.#{name}")
       end
+      if project.nil? && environment
+        raise Internal::Malformed, "#{at}.project_id is missing, but environment_id is there"
+      end
+
       new(project: project, environment: environment)
     end
 

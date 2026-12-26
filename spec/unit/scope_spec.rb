@@ -24,4 +24,10 @@ RSpec.describe Permit::Scope do
     expect { load(project_id: 'p', environment_id: ' ') }.to refuse('at.environment_id is blank')
     expect { load(project_id: 'a/b') }.to refuse('at.project_id holds a slash')
   end
+
+  it 'refuses an environment without its project' do
+    problem = 'at.project_id is missing, but environment_id is there'
+    expect { load(environment_id: 'e') }.to refuse(problem)
+    expect { load(project_id: nil, environment_id: 'e') }.to refuse(problem)
+  end
 end
