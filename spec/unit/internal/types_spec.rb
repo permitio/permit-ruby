@@ -196,10 +196,10 @@ RSpec.describe 'Permit::Internal::Types' do
     end
 
     it 'has numbers of up to 64 bits if the API stores it' do
-      limits = [-(2**63), (2**64) - 1]
+      limits = [-(2**63), (2**64) - 1, -(2.0**63).prev_float, (2.0**64).prev_float]
 
       expect(cast('STORED', limits)).to eq(limits)
-      [-(2**63) - 1, 2**64, 1e20, -1e20].each do |number|
+      [-(2**63) - 1, 2**64, -(2.0**63), 2.0**64].each do |number|
         expect { cast('STORED', { n: number }) }.to refuse_input(
           'user.x holds a number outside -2^63 to 2^64-1. Send it as text.'
         )

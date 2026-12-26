@@ -196,11 +196,17 @@ module Permit
         def number(value, at)
           if value.is_a?(Float) && !value.finite?
             raise ArgumentError, "#{at} holds #{value}, which JSON does not have."
-          elsif @stored && !STORED.cover?(value)
+          elsif @stored && !stored?(value)
             raise ArgumentError, "#{at} holds a number outside -2^63 to 2^64-1. Send it as text."
           end
 
           value
+        end
+
+        # JSON has the Float -2^63 with fewer digits, as -9.223372036854776e+18, and that is less
+        # than -2^63.
+        def stored?(value)
+          STORED.cover?(value) && (value.is_a?(Integer) || value > STORED.begin)
         end
       end
 
