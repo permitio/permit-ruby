@@ -105,11 +105,23 @@ module Permit
           super # steep:ignore UnexpectedSuper
           Connections.socket(self)&.ration = MAX_HEAD
         end
+
+        # Does the TLS handshake. Net::HTTP itself closes the socket only after a StandardError, and
+        # an application can end the call with something else.
+        def ssl_socket_connect(socket, _timeout)
+          done = false
+          begin
+            super # steep:ignore UnexpectedSuper
+            done = true
+          ensure
+            socket.close unless done
+          end
+        end
       end
 
       # The time limit is over. This class is the SDK's own, so that nothing here is about a Timeout
       # of the application. Net::HTTP closes a socket that it is still opening after a StandardError
-      # like this one.
+      # like this one, also while a proxy opens its tunnel.
       class Late < Net::OpenTimeout
       end
 

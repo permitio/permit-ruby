@@ -35,12 +35,12 @@ RSpec.shared_context 'with connections' do
   # Runs the block ten times with the URL of a server that never says anything. Each time has to end
   # at the time limit. Returns how many connections to that server are still open then. The garbage
   # collector closes them too, but nobody knows when, so it does not run meanwhile.
-  def left_open(scheme)
+  def left_open(scheme, error = raise_no_reply(:timeout, arrived: false))
     silent = TCPServer.new('127.0.0.1', 0)
     GC.disable
     10.times do
       expect { yield "#{scheme}://localhost:#{silent.addr[1]}" }
-        .to raise_no_reply(:timeout, arrived: false)
+        .to error
     end
     accepted(silent).count { |socket| open?(socket) }
   ensure

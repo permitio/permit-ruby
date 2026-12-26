@@ -33,9 +33,9 @@ There is no other limit for opening a connection. If an address does not answer 
 attempt can use the whole time, and the request is not sent again.
 
 You can also end a call from outside, with `Timeout.timeout`, `Thread#raise` or `Thread#kill`. The
-SDK then closes the connection of that call, so that the next call cannot get its reply. If the
-connection was not open yet, Ruby closes its socket when it collects garbage. The SDK's own limit is
-better, because it closes the socket at once and its error names the operation:
+SDK then closes the connection of that call, so that the next call cannot get its reply. Only if a
+proxy did not open its tunnel yet, Ruby closes the socket when it collects garbage. The SDK's own
+limit is better, because it always closes the socket at once and its error names the operation:
 
 ```ruby
 permit.with_timeout(0.5).check('jane', 'read', 'document')

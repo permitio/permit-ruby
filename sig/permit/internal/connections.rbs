@@ -73,6 +73,7 @@ module Permit
         private
 
         def on_connect: () -> void
+        def ssl_socket_connect: (OpenSSL::SSL::SSLSocket socket, Numeric _timeout) -> void
       end
 
       class Late < Net::OpenTimeout

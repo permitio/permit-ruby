@@ -142,4 +142,23 @@ RSpec.describe 'Permit::Internal::Connections' do
 
     expect(left).to eq(0)
   end
+
+  it 'closes a connection if an application ends the call in the handshake' do
+    left = left_open('https', raise_error(Timeout::Error, 'execution expired')) do |url|
+      Timeout.timeout(0.05) { send_one(on: connect(url)) }
+    end
+
+    expect(left).to eq(0)
+  end
+
+  it 'closes a connection if an application kills the thread in the handshake' do
+    left = left_open('https', raise_error(KeyError)) do |url|
+      thread = Thread.new { send_one(on: connect(url)) }
+      sleep(0.05)
+      thread.kill.join
+      raise KeyError
+    end
+
+    expect(left).to eq(0)
+  end
 end
