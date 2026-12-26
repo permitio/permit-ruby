@@ -94,6 +94,7 @@ module Permit
         private
 
         def number: (Integer | Float value, String at) -> json
+        def stored?: (Integer | Float value) -> bool
       end
 
       class Map[T]
