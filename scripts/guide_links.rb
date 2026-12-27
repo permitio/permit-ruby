@@ -22,7 +22,7 @@ class GuideLinks
   # What YARD writes before the text of a guide.
   START = "<div id='filecontents'>"
 
-  Heading = Data.define(:id, :html)
+  Heading = Data.define(:id, :text)
 
   def initialize(root = File.expand_path('..', __dir__), version: Permit::VERSION)
     @root = Pathname(root)
@@ -76,20 +76,22 @@ class GuideLinks
   def headings(html)
     found = {}
     html.scan(%r{<h[1-6][^>]* id="([^"]+)"[^>]*>(.*?)</h[1-6]>}m) do |id, title|
-      text = title.gsub(/<[^>]+>/, '').strip
-      name = CGI.unescapeHTML(text).downcase.gsub(/[^\p{Word}\- ]/, '').tr(' ', '-')
+      # Only what stands between the tags, such as those of code.
+      text = CGI.unescapeHTML(title.scan(/(?:\A|>)([^<]+)/).join).strip
+      name = text.downcase.gsub(/[^\p{Word}\- ]/, '').tr(' ', '-')
       # The second heading of the same name ends with -1.
       names = [name].chain((1..).lazy.map { |number| "#{name}-#{number}" })
-      found[names.find { |key| !found.key?(key) }] = Heading.new(id: id, html: text)
+      found[names.find { |key| !found.key?(key) }] = Heading.new(id: id, text: text)
     end
     found
   end
 
   def name_guides(menu)
     @pages.reduce(menu) do |html, (guide, page)|
-      name = @headings.fetch(guide).values.first&.html
-      next html unless name
+      heading = @headings.fetch(guide).values.first
+      next html unless heading
 
+      name = CGI.escapeHTML(heading.text)
       html.gsub(/(<a href="#{Regexp.escape(page)}" title=")[^"]*">[^<]*/) do
         %(#{Regexp.last_match(1)}#{name}">#{name})
       end

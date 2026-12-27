@@ -107,6 +107,15 @@ RSpec.describe GuideLinks do
     )
   end
 
+  it 'writes the name of a guide as text' do
+    save('doc/file.errors.html' => guide('<h1 id="a">A "nil" &lt;b&gt; <i>&amp;</i> c</h1>'))
+    guides.write
+
+    expect(saved('file_list.html'))
+      .to end_with('title="A &quot;nil&quot; &lt;b&gt; &amp; c">' \
+                   'A &quot;nil&quot; &lt;b&gt; &amp; c</a>')
+  end
+
   it 'fails if YARD writes its pages in another form' do
     save('doc/file.errors.html' => '<main>Text</main>')
 
