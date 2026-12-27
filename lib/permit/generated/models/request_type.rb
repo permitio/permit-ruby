@@ -11,10 +11,10 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module RequestType
-      # The value `access_request`.
+      # A user asks for a role.
       ACCESS_REQUEST = 'access_request'
 
-      # The value `operation_approval`.
+      # A user asks for the approval of one operation.
       OPERATION_APPROVAL = 'operation_approval'
 
       # The values that this version knows.

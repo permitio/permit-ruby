@@ -66,6 +66,7 @@ module Permit
       # @return [String]
       def id = read(:id)
 
+      # `false` until a user loads the component for the first time.
       # @return [Boolean]
       def is_active = read(:is_active)
 
@@ -98,6 +99,8 @@ module Permit
       # @return [Time]
       def updated_at = read(:updated_at)
 
+      # What Permit calls with the events of the component. Null if there is no webhook. It never
+      # has the bearer token.
       # @return [WebhookRead, nil]
       def webhook = read(:webhook)
     end

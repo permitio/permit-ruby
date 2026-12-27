@@ -25,6 +25,9 @@ module Permit
         resource: Internal::Field.of('resource', Internal::Types::TEXT)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(
         key:,
         name:,
@@ -56,7 +59,7 @@ module Permit
       # @return [Array<String>, nil]
       def extended_roles = read(:extended_roles)
 
-      # Derived role that inherit will be applied on this role.
+      # The rules that give this role to users who have another role on a related resource instance.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [DerivedRoleBlockEdit, nil]
       def granted_to = read(:granted_to)

@@ -44,6 +44,7 @@ module Permit
       # @return [String]
       def project_id = read(:project_id)
 
+      # What the webhook is for. It is `elements` for the webhook of an Elements configuration.
       # @return [String] a value of {Permit::Models::WebhookType}
       def type = read(:type)
 

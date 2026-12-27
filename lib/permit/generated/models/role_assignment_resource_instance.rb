@@ -19,15 +19,19 @@ module Permit
         resource: Internal::Field.of('resource', Internal::Types::TEXT, required: true)
       }.freeze
 
+      # The attributes of the object, by name.
       # @return [Hash{String => Object}]
       def attributes = read(:attributes)
 
+      # The ID of the resource instance.
       # @return [String]
       def id = read(:id)
 
+      # The key of the object without its type, such as `budget`.
       # @return [String]
       def key = read(:key)
 
+      # The key of the resource type of the object, such as `document`.
       # @return [String]
       def resource = read(:resource)
     end

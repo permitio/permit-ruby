@@ -20,21 +20,27 @@ module Permit
         updated_at: Internal::Field.of('updated_at', Internal::Types::TIME, required: true)
       }.freeze
 
+      # The attributes of the tenant, by name. It can be null.
       # @return [Hash{String => Object}, nil]
       def attributes = read(:attributes)
 
+      # Date and time when the tenant was created.
       # @return [Time]
       def created_at = read(:created_at)
 
+      # The ID of the tenant.
       # @return [String]
       def id = read(:id)
 
+      # The key of the tenant.
       # @return [String]
       def key = read(:key)
 
+      # The name of the tenant, for people to read. It can be null.
       # @return [String, nil]
       def name = read(:name)
 
+      # Date and time when the tenant was last changed.
       # @return [Time]
       def updated_at = read(:updated_at)
     end

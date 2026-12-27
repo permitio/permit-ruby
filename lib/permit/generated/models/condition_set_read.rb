@@ -85,6 +85,8 @@ module Permit
       # @return [ConditionSetRenderIssueRead, nil]
       def render_issue = read(:render_issue)
 
+      # The resource of a resource set, as an object. Null for a user set, or if the reply does not
+      # have the object.
       # @return [ResourceRead, nil]
       def resource = read(:resource)
 

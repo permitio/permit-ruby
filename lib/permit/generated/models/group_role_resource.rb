@@ -14,9 +14,11 @@ module Permit
         key: Internal::Field.of('key', Internal::Types::TEXT, required: true)
       }.freeze
 
+      # The ID of the resource type or of the object.
       # @return [String]
       def id = read(:id)
 
+      # The key alone: `document` for a resource type, or `budget` for an object.
       # @return [String]
       def key = read(:key)
     end

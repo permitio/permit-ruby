@@ -84,6 +84,7 @@ module Permit
       # @return [String] a value of {Permit::Models::RequestStatus}
       def status = read(:status)
 
+      # Always `access_request`: a user asks for a role.
       # @return [String] a value of {Permit::Models::RequestType}
       def type = read(:type)
 

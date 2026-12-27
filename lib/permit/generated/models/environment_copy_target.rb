@@ -12,6 +12,9 @@ module Permit
         new_environment: Internal::Field.of('new', Internal::Types.model { EnvironmentCreate })
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(existing: UNSET, new_environment: UNSET)
         super
       end

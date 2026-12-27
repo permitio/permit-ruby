@@ -26,6 +26,9 @@ module Permit
         webhook: Internal::Field.of('webhook', Internal::Types.model { WebhookUpdate })
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(
         roles_to_levels:,
         elements_type: UNSET,
@@ -65,6 +68,8 @@ module Permit
       # @return [Hash{String => Object}, nil]
       def settings = read(:settings)
 
+      # Replaces the URL and the bearer token of the webhook together. If you leave it out, the
+      # webhook stays as it is.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [WebhookUpdate, nil]
       def webhook = read(:webhook)

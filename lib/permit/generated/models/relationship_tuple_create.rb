@@ -15,6 +15,9 @@ module Permit
         tenant: Internal::Field.of('tenant', Internal::Types::TEXT)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(subject:, relation:, object_key:, tenant: UNSET)
         super
       end

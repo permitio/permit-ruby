@@ -27,54 +27,74 @@ module Permit
         user_name: Internal::Field.of('user_name', Internal::Types::TEXT, redacted: true)
       }.freeze
 
+      # The key of the action, such as `read`. Null if the query does not name one.
       # @return [String, nil]
       def action = read(:action)
 
+      # The context that the query was sent with.
       # @return [Object, nil]
       def context = read(:context)
 
+      # `true` if the PDP allowed the action, `false` if it denied it. Null if the query has no such
+      # answer, such as one for a list of permissions.
       # @return [Boolean, nil]
       def decision = read(:decision)
 
+      # The ID of the environment that the PDP decided for.
       # @return [String]
       def environment_id = read(:environment_id)
 
+      # The ID of the audit log, which {Permit::Services::AuditLogs#get} takes.
       # @return [String]
       def id = read(:id)
 
+      # The query as the PDP got it, such as the user, the action and the resource of a check.
       # @return [Object, nil]
       def input = read(:input)
 
+      # The ID of the organization that the environment belongs to.
       # @return [String]
       def organization_id = read(:organization_id)
 
+      # The ID of the configuration of the PDP that decided, as in
+      # {Permit::Models::PdpConfigRead#id}. Null if it is not known.
       # @return [String, nil]
       def pdp_config_id = read(:pdp_config_id)
 
+      # The ID of the project that the environment belongs to.
       # @return [String]
       def project_id = read(:project_id)
 
+      # What the PDP asked its policy, such as `permit/root` for a check.
       # @return [String, nil]
       def query = read(:query)
 
+      # The key of the resource type, such as `document`. Null if the query does not name one.
       # @return [String, nil]
       def resource_type = read(:resource_type)
 
+      # The whole answer of the PDP. Its form depends on the query.
       # @return [Object, nil]
       def result = read(:result)
 
+      # The key of the tenant that the PDP decided in. Null if the query does not name one.
       # @return [String, nil]
       def tenant = read(:tenant)
 
+      # Date and time when the PDP decided.
       # @return [Time]
       def timestamp = read(:timestamp)
 
+      # The email of the user, from the query or from what the PDP knows. Null if neither has one.
       # @return [String, nil]
       def user_email = read(:user_email)
 
+      # The key of the user that the query is about. Null if it does not name one.
       # @return [String, nil]
       def user_key = read(:user_key)
 
+      # The first and last name of the user in one text, from the query or from what the PDP knows.
+      # Null if neither has one.
       # @return [String, nil]
       def user_name = read(:user_name)
     end

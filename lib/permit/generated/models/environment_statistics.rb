@@ -21,24 +21,32 @@ module Permit
         users: Internal::Field.of('users', Internal::Types::INTEGER, required: true)
       }.freeze
 
+      # Whether the environment has decision logs. It is also `false` if the API key may not read
+      # them.
       # @return [Boolean]
       def has_decision_logs = read(:has_decision_logs)
 
+      # How many users were active in the current calendar month.
       # @return [Integer]
       def mau = read(:mau)
 
+      # How many actions the resources have, all counted together.
       # @return [Integer]
       def policies = read(:policies)
 
+      # How many resources there are, without the built-in ones.
       # @return [Integer]
       def resources = read(:resources)
 
+      # How many roles there are, without the built-in one.
       # @return [Integer]
       def roles = read(:roles)
 
+      # How many tenants there are.
       # @return [Integer]
       def tenants = read(:tenants)
 
+      # How many users there are, active or not.
       # @return [Integer]
       def users = read(:users)
     end

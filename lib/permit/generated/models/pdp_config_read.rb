@@ -35,6 +35,7 @@ module Permit
       # @return [String]
       def environment_id = read(:environment_id)
 
+      # The ID of the configuration, which {Permit::Services::Pdps#refresh_pdp} takes.
       # @return [String]
       def id = read(:id)
 
@@ -42,9 +43,11 @@ module Permit
       # @return [String, nil]
       def min_pdp_version = read(:min_pdp_version)
 
+      # The name of the configuration, for people to read. It can be null.
       # @return [String, nil]
       def name = read(:name)
 
+      # Into how many shards the data of the PDP is split, at least 2. Null if it is not split.
       # @return [Integer, nil]
       def num_shards = read(:num_shards)
 

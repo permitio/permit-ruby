@@ -381,7 +381,15 @@ def _class(model: Json, fields: list[_Field], comments: "_Comments") -> str:
     ]
     if model["direction"] != "reply":
         keywords = [f"{f.name}:{'' if f.needed else ' UNSET'}" for f in _in_order(model, fields)]
-        lines += [_call("def initialize(", keywords, ")", 6), "        super", "      end", ""]
+        lines += [
+            "      # The methods of the same names describe the parameters.",
+            "      #",
+            "      # @raise [ArgumentError] if a value cannot be sent",
+            _call("def initialize(", keywords, ")", 6),
+            "        super",
+            "      end",
+            "",
+        ]
     readers = [_reader(field, list(_enums_in(kinds[field.wire])), comments) for field in fields]
     return _in_module("Models", [*lines, *_spaced(readers), "    end"])
 
@@ -423,6 +431,11 @@ def _constants(model: Json) -> list[str]:
     return names
 
 
+def _value_doc(model: Json, value: str) -> str:
+    """Returns the text of a value. `rake doc` needs one for each constant."""
+    return model["value_docs"][value] or f"The value `{value}`, which the API does not describe."
+
+
 def _enum(model: Json, names: list[str], comments: "_Comments") -> str:
     if model["direction"] == "request":
         note = (
@@ -432,7 +445,7 @@ def _enum(model: Json, names: list[str], comments: "_Comments") -> str:
         note = "The API can also give a value that is not in {ALL}. It is kept as it is."
     try:
         constants = [
-            [f"      # The value `{value}`.", f"      {name} = {_quoted(value)}"]
+            [*comments.lines([_value_doc(model, value)], 6), f"      {name} = {_quoted(value)}"]
             for name, value in zip(names, model["values"], strict=True)
         ]
     except ValueError as error:

@@ -8,10 +8,10 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module ConditionSetType
-      # The value `userset`.
+      # The users whose attributes match the conditions.
       USERSET = 'userset'
 
-      # The value `resourceset`.
+      # The objects of one resource type whose attributes match the conditions.
       RESOURCESET = 'resourceset'
 
       # The values that this version knows.

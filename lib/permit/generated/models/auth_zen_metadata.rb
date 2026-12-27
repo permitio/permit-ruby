@@ -42,21 +42,30 @@ module Permit
         )
       }.freeze
 
+      # The URL for one decision, with the path `/access/v1/evaluation`.
       # @return [String]
       def access_evaluation_endpoint = read(:access_evaluation_endpoint)
 
+      # The URL for several decisions in one request, with the path `/access/v1/evaluations`.
       # @return [String]
       def access_evaluations_endpoint = read(:access_evaluations_endpoint)
 
+      # The base URL of the PDP, with which the other URLs start.
       # @return [String]
       def policy_decision_point = read(:policy_decision_point)
 
+      # The URL that lists what a subject may do on a resource, with the path
+      # `/access/v1/search/action`.
       # @return [String]
       def search_action_endpoint = read(:search_action_endpoint)
 
+      # The URL that lists the resources on which a subject may do an action, with the path
+      # `/access/v1/search/resource`.
       # @return [String]
       def search_resource_endpoint = read(:search_resource_endpoint)
 
+      # The URL that lists the subjects that may do an action on a resource, with the path
+      # `/access/v1/search/subject`.
       # @return [String]
       def search_subject_endpoint = read(:search_subject_endpoint)
     end

@@ -24,6 +24,9 @@ module Permit
         )
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(key:, name:, secret:, auth_mechanism: UNSET, mapping_rules: UNSET)
         super
       end

@@ -12,6 +12,9 @@ module Permit
         shard_id: Internal::Field.of('shard_id', Internal::Types::INTEGER)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(reason: UNSET, shard_id: UNSET)
         super
       end

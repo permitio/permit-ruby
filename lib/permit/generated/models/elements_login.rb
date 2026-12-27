@@ -29,21 +29,28 @@ module Permit
       # @return [Permit::Secret, nil]
       def elements_token = read(:elements_token)
 
+      # Why the API refused the login, in words. Null if the login worked.
       # @return [String, nil]
       def error = read(:error)
 
+      # Why the API refused the login, as an HTTP status: 404 if there is no such user or tenant, or
+      # the user is not in the tenant, and 403 if the API key may not log users in. Null if the
+      # login worked.
       # @return [Integer, nil]
       def error_code = read(:error_code)
 
+      # More about the error, such as which user or tenant was not found. Null if the login worked.
       # @return [String, nil]
       def extra = read(:extra)
 
+      # The URL that completes the login when the browser of the user opens it. If the API refused
+      # the login, it leads to a page that shows the error.
       # @return [Permit::Secret]
       def redirect_url = read(:redirect_url)
 
-      # The token in `redirect_url`. It works once and for a short time: the browser that opens the
-      # URL gets a session cookie for it. The methods of `elements` do not take it, see
-      # {Permit::Models::ElementsLogin#elements_token}.
+      # The token in {Permit::Models::ElementsLogin#redirect_url}. It works once and for a short
+      # time: the browser that opens the URL gets a session cookie for it. The methods of `elements`
+      # do not take it, see {Permit::Models::ElementsLogin#elements_token}.
       # @return [Permit::Secret, nil]
       def token = read(:token)
     end

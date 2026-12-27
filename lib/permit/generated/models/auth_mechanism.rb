@@ -9,13 +9,13 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module AuthMechanism
-      # The value `Bearer`.
+      # The secret is a token, sent as a bearer token in the `Authorization` header.
       BEARER = 'Bearer'
 
-      # The value `Basic`.
+      # The secret is a user name and a password, sent with HTTP basic authentication.
       BASIC = 'Basic'
 
-      # The value `Headers`.
+      # The secret is an object of header names and values, which are added to the request.
       HEADERS = 'Headers'
 
       # The values that this version knows.

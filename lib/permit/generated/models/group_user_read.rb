@@ -14,9 +14,11 @@ module Permit
         key: Internal::Field.of('key', Internal::Types::TEXT, required: true)
       }.freeze
 
+      # The ID of the user.
       # @return [String]
       def id = read(:id)
 
+      # The key of the user, which {Permit::Services::Users#get} takes.
       # @return [String]
       def key = read(:key)
     end

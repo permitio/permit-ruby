@@ -6,10 +6,11 @@ module Permit
   module Models
     # A part of {Permit::Models::ResourceRoleCreate}, {Permit::Models::ResourceRoleUpdate},
     # {Permit::Models::RoleBlockEditable} and 3 more. For a role that exists, the API keeps the part
-    # that this leaves out. `users_with_role` replaces the list of rules. To change the settings of
-    # a rule that the role already has, remove the rule with one call, and add it with the new
-    # settings in the next. The {Permit::Models::DerivedRoleBlockEdit#settings} of this block counts
-    # for all rules of the role.
+    # that this leaves out. {Permit::Models::DerivedRoleBlockEdit#users_with_role} replaces the list
+    # of rules. To change the settings of a rule that the role already has, remove the rule with one
+    # call, and add it with the new settings in the next. The
+    # {Permit::Models::DerivedRoleBlockEdit#settings} of this block counts for all rules of the
+    # role.
     class DerivedRoleBlockEdit < Model
       # @api private
       FIELDS = {
@@ -20,6 +21,9 @@ module Permit
         settings: Internal::Field.of('when', Internal::Types.model { RoleDerivationSettings })
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(users_with_role: UNSET, settings: UNSET)
         super
       end

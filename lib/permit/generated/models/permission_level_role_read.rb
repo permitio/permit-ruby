@@ -16,15 +16,16 @@ module Permit
         resource_id: Internal::Field.of('resource_id', Internal::Types::TEXT, required: true)
       }.freeze
 
-      # Unique id of the elements_config.
+      # Unique id of the role.
       # @return [String]
       def id = read(:id)
 
-      # A URL-friendly name of the elements_config (i.e: slug). You will be able to query later
-      # using this key instead of the id (UUID) of the elements_config.
+      # A URL-friendly name of the role (i.e: slug). You will be able to query later using this key
+      # instead of the id (UUID) of the role.
       # @return [String]
       def key = read(:key)
 
+      # The name of the role that has the level.
       # @return [String]
       def name = read(:name)
 

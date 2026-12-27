@@ -19,10 +19,15 @@ module Permit
         name: Internal::Field.of('name', Internal::Types::TEXT)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(actions: UNSET, attributes: UNSET, description: UNSET, name: UNSET)
         super
       end
 
+      # The keys of all actions that the group is to have, such as `read`. If you leave it out, the
+      # actions stay as they are. An empty list removes all of them.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [Array<String>, nil]
       def actions = read(:actions)

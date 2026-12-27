@@ -19,21 +19,27 @@ module Permit
         updated_at: Internal::Field.of('updated_at', Internal::Types::TIME, required: true)
       }.freeze
 
+      # The attributes that the resource type defines, each with its type. It can be null.
       # @return [Array<AuditLogResourceAttribute>, nil]
       def attributes = read(:attributes)
 
+      # Date and time when the resource type was created.
       # @return [Time]
       def created_at = read(:created_at)
 
+      # The ID of the resource type.
       # @return [String]
       def id = read(:id)
 
+      # The key of the resource type, such as `document`.
       # @return [String]
       def key = read(:key)
 
+      # The name of the resource type, for people to read. It can be null.
       # @return [String, nil]
       def name = read(:name)
 
+      # Date and time when the resource type was last changed.
       # @return [Time]
       def updated_at = read(:updated_at)
     end

@@ -8,16 +8,17 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module ApiKeyOwnerType
-      # The value `pdp_config`.
+      # A PDP uses the key, which belongs to its configuration.
       PDP_CONFIG = 'pdp_config'
 
-      # The value `member`.
+      # A member of the organization uses the key, or your own code. Only this type can be created
+      # with {Permit::Services::ApiKeys#create}.
       MEMBER = 'member'
 
-      # The value `elements`.
+      # Permit Elements uses the key.
       ELEMENTS = 'elements'
 
-      # The value `nats_pdp_config`.
+      # The Nexus PDP of the environment uses the key.
       NATS_PDP_CONFIG = 'nats_pdp_config'
 
       # The values that this version knows.

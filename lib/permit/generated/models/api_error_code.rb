@@ -8,79 +8,85 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module ApiErrorCode
-      # The value `INVALID_INPUT`.
+      # The request is not valid. The message says why.
       INVALID_INPUT = 'INVALID_INPUT'
 
-      # The value `INVALID_JWKS_CONFIGURATION`.
+      # The API could not read a valid key set for the JWKS config of the environment.
       INVALID_JWKS_CONFIGURATION = 'INVALID_JWKS_CONFIGURATION'
 
-      # The value `UNEXPECTED_ERROR`.
+      # The API could not finish the request for a reason that has no code of its own.
       UNEXPECTED_ERROR = 'UNEXPECTED_ERROR'
 
-      # The value `NOT_FOUND`.
+      # There is no such object, or the API key cannot see it.
       NOT_FOUND = 'NOT_FOUND'
 
-      # The value `DUPLICATE_ENTITY`.
+      # There is already an object with this key, or with another value that has to be unique.
       DUPLICATE_ENTITY = 'DUPLICATE_ENTITY'
 
-      # The value `EMPTY_DECISION_LOGS`.
+      # The value `EMPTY_DECISION_LOGS`, which the API does not describe.
       EMPTY_DECISION_LOGS = 'EMPTY_DECISION_LOGS'
 
-      # The value `MISSING_REQUEST_ATTRIBUTE`.
+      # The value `MISSING_REQUEST_ATTRIBUTE`, which the API does not describe.
       MISSING_REQUEST_ATTRIBUTE = 'MISSING_REQUEST_ATTRIBUTE'
 
-      # The value `FORBIDDEN_ACCESS`.
+      # The API key may not do this, or nobody may, for example because the object is built in.
       FORBIDDEN_ACCESS = 'FORBIDDEN_ACCESS'
 
-      # The value `INVALID_PERMISSION_FORMAT`.
+      # A permission is neither an ID nor written as `document:read`.
       INVALID_PERMISSION_FORMAT = 'INVALID_PERMISSION_FORMAT'
 
-      # The value `MISSING_PERMISSIONS`.
+      # A permission in the request does not exist. Create the resource and its action first.
       MISSING_PERMISSIONS = 'MISSING_PERMISSIONS'
 
-      # The value `UNSUPPORTED_ATTRIBUTE_TYPE`.
+      # A condition uses an attribute whose type this kind of condition set does not support.
       UNSUPPORTED_ATTRIBUTE_TYPE = 'UNSUPPORTED_ATTRIBUTE_TYPE'
 
-      # The value `MISSING_RESOURCE_ATTRIBUTE`.
+      # A condition uses an attribute that the resource does not have.
       MISSING_RESOURCE_ATTRIBUTE = 'MISSING_RESOURCE_ATTRIBUTE'
 
-      # The value `MISMATCH_ATTRIBUTES_TYPES`.
+      # Two attributes that a condition compares do not have the same type, or a relationship tuple
+      # connects objects of different tenants.
       MISMATCH_ATTRIBUTES_TYPES = 'MISMATCH_ATTRIBUTES_TYPES'
 
-      # The value `INVALID_POLICY_REPO_STATUS`.
+      # The policy repository cannot be activated in the status that it has.
       INVALID_POLICY_REPO_STATUS = 'INVALID_POLICY_REPO_STATUS'
 
-      # The value `INVALID_SMTP_CONFIGURATION`.
+      # Permit could not send an email with the settings of your email provider.
       INVALID_SMTP_CONFIGURATION = 'INVALID_SMTP_CONFIGURATION'
 
-      # The value `MISMATCH_RESOURCE_INSTANCES_TENANTS`.
+      # The request names another tenant than that of the resource instance, or names none where a
+      # new resource instance needs one.
       MISMATCH_RESOURCE_INSTANCES_TENANTS = 'MISMATCH_RESOURCE_INSTANCES_TENANTS'
 
-      # The value `PAGINATION_SIZE_OVERREACHED`.
+      # There are more results than the API returns for one query. Use filters, or a shorter time.
       PAGINATION_SIZE_OVERREACHED = 'PAGINATION_SIZE_OVERREACHED'
 
-      # The value `MISMATCH_RELATION_TYPE`.
+      # The subject or the object of a relationship tuple does not have the resource type that the
+      # relation connects.
       MISMATCH_RELATION_TYPE = 'MISMATCH_RELATION_TYPE'
 
-      # The value `CONCURRENT_OPERATION_DISALLOWED`.
+      # The same operation is still running. Wait until it has ended, and try again.
       CONCURRENT_OPERATION_DISALLOWED = 'CONCURRENT_OPERATION_DISALLOWED'
 
-      # The value `UNAUTHORIZED`.
+      # The request has no valid API key.
       UNAUTHORIZED = 'UNAUTHORIZED'
 
-      # The value `CONDITION_SET_OVER_DEPTH`.
+      # With this change, the conditions of a set would be nested too deeply for the PDP. Nothing
+      # was changed.
       CONDITION_SET_OVER_DEPTH = 'CONDITION_SET_OVER_DEPTH'
 
-      # The value `POLICY_GUARD_PROTECTED`.
+      # A policy guard protects the environment from this change. An admin of the organization can
+      # take the project out of the scope of the guard.
       POLICY_GUARD_PROTECTED = 'POLICY_GUARD_PROTECTED'
 
-      # The value `KEY_SCOPE`.
+      # The API key has no access to the environment: it is for another project or organization, or
+      # its access level is too low.
       KEY_SCOPE = 'KEY_SCOPE'
 
-      # The value `NOT_PROVISIONED`.
+      # Nexus PDP is not active for the environment. The support of Permit can activate it.
       NOT_PROVISIONED = 'NOT_PROVISIONED'
 
-      # The value `POLICY_BUILD_NOT_RECORDED`.
+      # The environment exists, but no build of its policy is recorded yet.
       POLICY_BUILD_NOT_RECORDED = 'POLICY_BUILD_NOT_RECORDED'
 
       # The values that this version knows.

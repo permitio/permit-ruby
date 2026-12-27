@@ -15,18 +15,23 @@ module Permit
         updated_at: Internal::Field.of('updated_at', Internal::Types::TIME, required: true)
       }.freeze
 
+      # Date and time when the action was created.
       # @return [Time]
       def created_at = read(:created_at)
 
+      # The ID of the action.
       # @return [String]
       def id = read(:id)
 
+      # The key of the action, such as `read`.
       # @return [String]
       def key = read(:key)
 
+      # The name of the action, for people to read. It can be null.
       # @return [String, nil]
       def name = read(:name)
 
+      # Date and time when the action was last changed.
       # @return [Time]
       def updated_at = read(:updated_at)
     end

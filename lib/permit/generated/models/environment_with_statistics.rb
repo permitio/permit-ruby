@@ -85,6 +85,7 @@ module Permit
       # @return [String]
       def organization_id = read(:organization_id)
 
+      # The configurations of the PDPs of the environment, without their API keys.
       # @return [Array<PdpConfigRead>]
       def pdp_configs = read(:pdp_configs)
 
@@ -96,6 +97,7 @@ module Permit
       # @return [Hash{String => Object}, nil]
       def settings = read(:settings)
 
+      # The numbers of the environment, such as those of its users and roles.
       # @return [EnvironmentStatistics]
       def stats = read(:stats)
 

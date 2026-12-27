@@ -20,9 +20,13 @@ module Permit
         )
       }.freeze
 
+      # The keys of the roles that are new: `editor` for a role in the tenants, and
+      # `document#editor` for a role of a resource.
       # @return [Array<String>]
       def created = read(:created)
 
+      # The keys of the roles that existed already and were replaced, in the same form as in
+      # {Permit::Models::RoleCreateBulkOperationResult#created}.
       # @return [Array<String>]
       def updated = read(:updated)
     end

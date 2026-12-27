@@ -26,30 +26,39 @@ module Permit
         updated_at: Internal::Field.of('updated_at', Internal::Types::TIME, required: true)
       }.freeze
 
+      # The keys of the roles that the user has. It can be null.
       # @return [Array<String>, nil]
       def assigned_roles = read(:assigned_roles)
 
+      # The attributes of the user, by name. It can be null.
       # @return [Hash{String => Object}, nil]
       def attributes = read(:attributes)
 
+      # Date and time when the user was created.
       # @return [Time]
       def created_at = read(:created_at)
 
+      # The email of the user. Null if Permit does not have one.
       # @return [String, nil]
       def email = read(:email)
 
+      # The first name of the user. Null if Permit does not have one.
       # @return [String, nil]
       def first_name = read(:first_name)
 
+      # The ID of the user.
       # @return [String]
       def id = read(:id)
 
+      # The key of the user.
       # @return [String]
       def key = read(:key)
 
+      # The last name of the user. Null if Permit does not have one.
       # @return [String, nil]
       def last_name = read(:last_name)
 
+      # Date and time when the user was last changed.
       # @return [Time]
       def updated_at = read(:updated_at)
     end

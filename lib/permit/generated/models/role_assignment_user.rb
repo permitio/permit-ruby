@@ -21,21 +21,27 @@ module Permit
         last_name: Internal::Field.of('last_name', Internal::Types::TEXT, redacted: true)
       }.freeze
 
+      # The attributes of the user, by name.
       # @return [Hash{String => Object}]
       def attributes = read(:attributes)
 
+      # The email of the user. Null if Permit does not have one.
       # @return [String, nil]
       def email = read(:email)
 
+      # The first name of the user. Null if Permit does not have one.
       # @return [String, nil]
       def first_name = read(:first_name)
 
+      # The ID of the user.
       # @return [String]
       def id = read(:id)
 
+      # The key of the user, which {Permit::Services::Users#get} takes.
       # @return [String]
       def key = read(:key)
 
+      # The last name of the user. Null if Permit does not have one.
       # @return [String, nil]
       def last_name = read(:last_name)
     end

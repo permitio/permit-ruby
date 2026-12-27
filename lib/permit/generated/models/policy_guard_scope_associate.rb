@@ -14,6 +14,9 @@ module Permit
         project_id: Internal::Field.of('project_id', Internal::Types::TEXT, required: true)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(project_id:)
         super
       end

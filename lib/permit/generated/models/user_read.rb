@@ -42,6 +42,8 @@ module Permit
         updated_at: Internal::Field.of('updated_at', Internal::Types::TIME, required: true)
       }.freeze
 
+      # The tenants of the user, also those where the user has no role, each with the roles in it.
+      # In the results of {Permit::Services::Tenants#list_tenant_users}, it is that tenant alone.
       # @return [Array<UserInTenant>]
       def associated_tenants = read(:associated_tenants)
 

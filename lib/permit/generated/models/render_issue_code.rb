@@ -8,16 +8,16 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module RenderIssueCode
-      # The value `opa_check`.
+      # OPA, the policy engine, refuses the policy that the conditions give.
       OPA_CHECK = 'opa_check'
 
-      # The value `unreadable`.
+      # Permit cannot read the stored conditions of the set or of one of its parents.
       UNREADABLE = 'unreadable'
 
-      # The value `portability`.
+      # The conditions give a policy that not every PDP can load.
       PORTABILITY = 'portability'
 
-      # The value `too_large`.
+      # The conditions of the set and of its parents are too large together.
       TOO_LARGE = 'too_large'
 
       # The values that this version knows.

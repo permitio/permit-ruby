@@ -36,6 +36,7 @@ module Permit
         updated_at: Internal::Field.of('updated_at', Internal::Types::TIME, required: true)
       }.freeze
 
+      # The keys of the actions in the group, such as `read`.
       # @return [Array<String>]
       def actions = read(:actions)
 

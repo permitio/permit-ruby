@@ -12,9 +12,11 @@ module Permit
         type: Internal::Field.of('type', Internal::Types::TEXT, required: true)
       }.freeze
 
+      # The key of the attribute, such as `department`.
       # @return [String]
       def key = read(:key)
 
+      # Which kind of value the attribute holds.
       # @return [String] a value of {Permit::Models::AttributeType}
       def type = read(:type)
     end

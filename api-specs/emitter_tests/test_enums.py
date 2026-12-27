@@ -14,10 +14,10 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module Kind
-      # The value `house_cat`.
+      # It lives in a house, see {Permit::Services::Pets#list}.
       HOUSE_CAT = 'house_cat'
 
-      # The value `LEVEL-1`.
+      # The value `LEVEL-1`, which the API does not describe.
       LEVEL_1 = 'LEVEL-1'
 
       # The values that this version knows.
@@ -30,7 +30,8 @@ end
 
 class EnumTest(unittest.TestCase):
     def test_writes_a_whole_enum(self) -> None:
-        self.assertEqual(ruby(enum("Kind", "house_cat", "LEVEL-1")), KIND)
+        docs = {"house_cat": "It lives in a house, see [[pets.list]].", "LEVEL-1": ""}
+        self.assertEqual(ruby(enum("Kind", *docs, value_docs=docs)), KIND)
 
     def test_says_that_a_request_can_have_another_value(self) -> None:
         self.assertIn(
