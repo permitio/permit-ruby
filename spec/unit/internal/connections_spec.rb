@@ -213,33 +213,34 @@ RSpec.describe 'Permit::Internal::Connections' do
   describe 'the time limit' do
     let(:head) { "HTTP/1.1 200 OK\r\nContent-Length: 200\r\n\r\n" }
 
-    # Sends a request that the server does not answer in time. Returns the seconds that it took.
-    def send_in_vain(seconds)
-      seconds { expect { send_one(seconds: seconds) }.to raise_no_reply(:timeout, arrived: true) }
+    # Sends a request that the server does not answer within a second. Returns the seconds that it
+    # took. A slow machine needs a part of the limit to open the connection.
+    def send_in_vain
+      seconds { expect { send_one(seconds: 1) }.to raise_no_reply(:timeout, arrived: true) }
     end
 
     it 'ends a call without a reply' do
       server.stall(5)
 
-      expect(send_in_vain(0.2)).to be_between(0.2, 2)
+      expect(send_in_vain).to be_between(1, 3)
     end
 
     it 'ends a head that comes one byte at a time' do
       server.drip(head, every: 0.1) # Each byte is in time, and all of them take 4 seconds.
 
-      expect(send_in_vain(0.2)).to be_between(0.2, 2)
+      expect(send_in_vain).to be_between(1, 3)
     end
 
     it 'ends a body that stops' do
       server.stall(5, "#{head}{\"allow\"")
 
-      expect(send_in_vain(0.2)).to be_between(0.2, 2)
+      expect(send_in_vain).to be_between(1, 3)
     end
 
     it 'ends a body that stops in the middle of a chunk' do
       server.stall_in_chunk
 
-      expect(send_in_vain(1)).to be_between(1, 1.9)
+      expect(send_in_vain).to be_between(1, 1.9)
     end
 
     it 'ends a body that comes one byte at a time' do
@@ -251,7 +252,7 @@ RSpec.describe 'Permit::Internal::Connections' do
         end
       end
 
-      expect(send_in_vain(0.2)).to be_between(0.2, 2)
+      expect(send_in_vain).to be_between(1, 3)
     end
 
     it 'can be longer than the limits that Net::HTTP has by itself' do
@@ -396,8 +397,13 @@ RSpec.describe 'Permit::Internal::Connections' do
   end
 
   describe 'an application that ends a call' do
+    # The first reply comes when the client closes that connection, or sends the next request on it.
+    # If the call goes on instead, the example fails.
     before do
-      server.reply(200, 'first', delay: 0.4)
+      server.answer do |socket|
+        wait_until { socket.wait_readable(0) }
+        socket.write(StubServer.http(200, 'first'))
+      end
       server.reply(200, 'second')
     end
 
@@ -408,13 +414,13 @@ RSpec.describe 'Permit::Internal::Connections' do
     end
 
     it 'gets its own Timeout::Error' do
-      expect { Timeout.timeout(0.1) { send_one } }
+      expect { Timeout.timeout(1) { send_one } }
         .to raise_error(Timeout::Error, 'execution expired')
       expect(next_reply).to eq(['second', [1, 2]])
     end
 
     it 'gets its own class, also if that is Timeout::Error' do
-      expect { Timeout.timeout(0.1, Timeout::Error, 'mine') { send_one } }
+      expect { Timeout.timeout(1, Timeout::Error, 'mine') { send_one } }
         .to raise_error(Timeout::Error, 'mine')
       expect(next_reply).to eq(['second', [1, 2]])
     end
@@ -422,7 +428,7 @@ RSpec.describe 'Permit::Internal::Connections' do
     it 'gets its own class, also if that is a kind of Timeout::Error' do
       own = Class.new(Timeout::Error)
 
-      expect { Timeout.timeout(0.1, own) { send_one } }.to raise_error(own, 'execution expired')
+      expect { Timeout.timeout(1, own) { send_one } }.to raise_error(own, 'execution expired')
       expect(next_reply).to eq(['second', [1, 2]])
     end
 
@@ -450,11 +456,11 @@ RSpec.describe 'Permit::Internal::Connections' do
 
     it 'gets its own Timeout::Error at once' do
       took = seconds do
-        expect { Timeout.timeout(0.2) { send_one(seconds: 3) } }
+        expect { Timeout.timeout(1) { send_one(seconds: 4) } }
           .to raise_error(Timeout::Error, 'execution expired')
       end
 
-      expect(took).to be < 2
+      expect(took).to be < 3
     end
 
     it 'can kill the thread at once' do
@@ -508,8 +514,19 @@ RSpec.describe 'Permit::Internal::Connections' do
   describe 'an application that defers errors' do
     let(:result) { [] }
 
-    # Each byte is in time, and all of them take 0.4 seconds.
-    before { server.drip(StubServer.http(200), every: 0.01) }
+    # Each line of the reply is in time, and the last one comes when an error waits for the thread
+    # of the example.
+    before do
+      thread = Thread.current
+      server.answer do |socket|
+        socket.write("HTTP/1.1 200 OK\r\n")
+        wait_until do
+          socket.write("X-Line: more\r\n")
+          thread.pending_interrupt?
+        end
+        socket.write("Content-Length: 0\r\n\r\n")
+      end
+    end
 
     # Sends a request that nothing can interrupt. Keeps the status of the reply, and whether an
     # error waits for the thread afterwards.
@@ -526,7 +543,7 @@ RSpec.describe 'Permit::Internal::Connections' do
     end
 
     it 'gets no error of the SDK after that part' do
-      send_deferred(seconds: 0.1)
+      send_deferred(seconds: 1) # A slow machine needs a part of it to open the connection.
 
       expect(result).to eq([200, false])
     end
