@@ -1,0 +1,73 @@
+module Permit
+  module Services
+    class AccessRequests < Internal::Service
+      def approve: (
+        String | Symbol request,
+        ?Models::AccessRequestReview | Internal::hash | Internal::Unset review,
+        config: String | Symbol,
+        user: String | Symbol,
+        tenant: String | Symbol,
+        **untyped fields
+      ) -> Models::AccessRequestRead
+      def cancel: (
+        String | Symbol request,
+        config: String | Symbol,
+        user: String | Symbol,
+        tenant: String | Symbol
+      ) -> Models::AccessRequestRead
+      def create: (
+        ?Models::AccessRequestUserCreate | Internal::hash | Internal::Unset request,
+        config: String | Symbol,
+        user: String | Symbol,
+        tenant: String | Symbol,
+        **untyped fields
+      ) -> Models::AccessRequestRead
+      def deny: (
+        String | Symbol request,
+        ?Models::AccessRequestReviewDeny | Internal::hash | Internal::Unset review,
+        config: String | Symbol,
+        user: String | Symbol,
+        tenant: String | Symbol,
+        **untyped fields
+      ) -> Models::AccessRequestRead
+      def get: (
+        String | Symbol request,
+        config: String | Symbol,
+        user: String | Symbol,
+        tenant: String | Symbol
+      ) -> Models::AccessRequestRead
+      def list: (
+        config: String | Symbol,
+        user: String | Symbol,
+        tenant: String | Symbol,
+        ?resource: String | Symbol | Internal::Unset,
+        ?resource_instance_id: String | Symbol | Internal::Unset,
+        ?role: String | Symbol | Internal::Unset,
+        ?status: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::AccessRequestListItem]
+      def all: (
+        config: String | Symbol,
+        user: String | Symbol,
+        tenant: String | Symbol,
+        ?resource: String | Symbol | Internal::Unset,
+        ?resource_instance_id: String | Symbol | Internal::Unset,
+        ?role: String | Symbol | Internal::Unset,
+        ?status: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::AccessRequestListItem]
+      def update_reviewer: (
+        String | Symbol request,
+        ?Models::AccessRequestReview | Internal::hash | Internal::Unset review,
+        config: String | Symbol,
+        user: String | Symbol,
+        tenant: String | Symbol,
+        **untyped fields
+      ) -> Models::AccessRequestRead
+
+      def self.approval: (Hash[String, json] body) -> Hash[String, json]
+    end
+  end
+end

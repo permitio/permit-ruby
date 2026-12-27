@@ -1,0 +1,57 @@
+module Permit
+  module Services
+    class Tenants < Internal::Service
+      include Internal::WaitsForSync
+
+      def add_user: (
+        String | Symbol tenant,
+        ?Models::UserCreate | Internal::hash | Internal::Unset user,
+        **untyped fields
+      ) -> Models::UserRead
+      def bulk_create: (Array[Models::TenantCreate | Internal::hash] tenants) -> nil
+      def bulk_delete: (Array[String | Symbol] tenants) -> nil
+      def create: (
+        ?Models::TenantCreate | Internal::hash | Internal::Unset tenant,
+        **untyped fields
+      ) -> Models::TenantRead
+      def delete: (String | Symbol tenant) -> nil
+      def get: (String | Symbol tenant) -> Models::TenantRead
+      def list: (
+        ?attributes: Internal::hash | Internal::Unset,
+        ?include_total_count: bool,
+        ?search: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::TenantRead]
+      def all: (
+        ?attributes: Internal::hash | Internal::Unset,
+        ?include_total_count: bool,
+        ?search: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::TenantRead]
+      def list_tenant_users: (
+        String | Symbol tenant,
+        ?include_resource_instance_roles: bool,
+        ?role: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::UserRead]
+      def all_tenant_users: (
+        String | Symbol tenant,
+        ?include_resource_instance_roles: bool,
+        ?role: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::UserRead]
+      def remove_user: (String | Symbol tenant, String | Symbol user) -> nil
+      def update: (
+        String | Symbol tenant,
+        ?Models::TenantUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::TenantRead
+    end
+  end
+end

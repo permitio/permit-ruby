@@ -1,0 +1,21 @@
+module Permit
+  class Resource < Model
+    FIELDS: Model::fields
+
+    def self.from: (untyped value, String at) -> Resource
+    def self.parse: (String text) -> Resource
+
+    def initialize: (
+      type: String | Symbol,
+      ?key: String | Symbol | Internal::Unset,
+      ?tenant: String | Symbol | Internal::Unset,
+      ?attributes: Hash[String | Symbol, untyped] | Internal::Unset,
+      ?context: Hash[String | Symbol, untyped] | Internal::Unset
+    ) -> void
+    def type: () -> String
+    def key: () -> String?
+    def tenant: () -> String?
+    def attributes: () -> Hash[String, json]
+    def context: () -> Hash[String, json]
+  end
+end

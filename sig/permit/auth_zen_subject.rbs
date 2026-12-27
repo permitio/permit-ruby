@@ -1,0 +1,14 @@
+module Permit
+  class AuthZenSubject < Model
+    FIELDS: Model::fields
+
+    def initialize: (
+      type: String | Symbol,
+      id: String | Symbol,
+      ?properties: Hash[String | Symbol, untyped] | Internal::Unset
+    ) -> void
+    def type: () -> String
+    def id: () -> String
+    def properties: () -> Hash[String, json]
+  end
+end

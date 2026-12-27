@@ -1,0 +1,20 @@
+module Permit
+  module Internal
+    class Param < Data
+      attr_reader type: _Type[untyped]
+      attr_reader repeated: bool
+      attr_reader filled: bool
+      attr_reader switch: bool
+      attr_reader wire: String?
+
+      def self.new: (**untyped members) -> Param
+      def self.of: (
+        _Type[untyped] type,
+        ?repeated: bool,
+        ?filled: bool,
+        ?switch: bool,
+        ?wire: String?
+      ) -> Param
+    end
+  end
+end

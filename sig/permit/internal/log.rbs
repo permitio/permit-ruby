@@ -1,0 +1,24 @@
+module Permit
+  # What the setting `logger` takes, such as a Logger of Ruby.
+  interface _Logger
+    def debug?: () -> boolish
+    def debug: (String text) -> void
+    def warn: (String text) -> void
+  end
+
+  module Internal
+    class Log
+      include Quiet
+
+      @logger: _Logger?
+
+      def initialize: (_Logger? logger) -> void
+      def attempt: (Route route, Integer number, Float seconds, (Reply | NoReply)? outcome) -> void
+      def warn: (String text) -> void
+
+      private
+
+      def text: ((Reply | NoReply)? outcome) -> String
+    end
+  end
+end

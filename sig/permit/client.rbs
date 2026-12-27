@@ -1,0 +1,67 @@
+module Permit
+  class Client
+    include Checks
+
+    @core: Internal::Core
+
+    def initialize: (
+      ?api_key: String | Internal::Unset,
+      ?api_url: String | Internal::Unset,
+      ?pdp_url: String | Internal::Unset,
+      ?project: (String | Symbol)?,
+      ?environment: (String | Symbol)?,
+      ?timeout: Numeric,
+      ?api_timeout: Numeric?,
+      ?pdp_timeout: Numeric?,
+      ?max_retries: Integer,
+      ?max_backoff: Numeric,
+      ?default_tenant: (String | Symbol)?,
+      ?context: Internal::hash,
+      ?facts_via_pdp: bool,
+      ?wait_for_sync: Numeric?,
+      ?sync_policy: (String | Symbol)?,
+      ?ca_file: string | _ToPath | nil,
+      ?logger: _Logger?
+    ) -> void
+    def with_scope: (String | Symbol project, ?(String | Symbol)? environment) -> Client
+    def with_timeout: (Numeric seconds) -> Client
+    def close: () -> nil
+    def access_requests: () -> Services::AccessRequests
+    def api_keys: () -> Services::ApiKeys
+    def audit_logs: () -> Services::AuditLogs
+    def auth_zen: () -> Services::AuthZen
+    def condition_set_rules: () -> Services::ConditionSetRules
+    def condition_sets: () -> Services::ConditionSets
+    def elements: () -> Services::Elements
+    def elements_configs: () -> Services::ElementsConfigs
+    def environments: () -> Services::Environments
+    def groups: () -> Services::Groups
+    def pdps: () -> Services::Pdps
+    def policy_guards: () -> Services::PolicyGuards
+    def projects: () -> Services::Projects
+    def proxy_configs: () -> Services::ProxyConfigs
+    def relationship_tuples: () -> Services::RelationshipTuples
+    def resource_action_groups: () -> Services::ResourceActionGroups
+    def resource_actions: () -> Services::ResourceActions
+    def resource_attributes: () -> Services::ResourceAttributes
+    def resource_instances: () -> Services::ResourceInstances
+    def resource_relations: () -> Services::ResourceRelations
+    def resource_roles: () -> Services::ResourceRoles
+    def resources: () -> Services::Resources
+    def role_assignments: () -> Services::RoleAssignments
+    def roles: () -> Services::Roles
+    def tenants: () -> Services::Tenants
+    def user_attributes: () -> Services::UserAttributes
+    def user_invites: () -> Services::UserInvites
+    def users: () -> Services::Users
+    def inspect: () -> String
+    def to_s: () -> String
+    def pretty_print: (untyped printer) -> void
+
+    attr_writer core: Internal::Core
+
+    private
+
+    def view: (Internal::Core core) -> Client
+  end
+end

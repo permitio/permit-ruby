@@ -1,0 +1,38 @@
+module Permit
+  module Services
+    class Resources < Internal::Service
+      def create: (
+        ?Models::ResourceCreate | Internal::hash | Internal::Unset resource,
+        **untyped fields
+      ) -> Models::ResourceRead
+      def delete: (String | Symbol resource) -> nil
+      def get: (String | Symbol resource) -> Models::ResourceRead
+      def list: (
+        ?attributes: Internal::hash | Internal::Unset,
+        ?include_built_in: bool,
+        ?include_total_count: bool,
+        ?search: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::ResourceRead]
+      def all: (
+        ?attributes: Internal::hash | Internal::Unset,
+        ?include_built_in: bool,
+        ?include_total_count: bool,
+        ?search: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::ResourceRead]
+      def replace: (
+        String | Symbol resource,
+        ?Models::ResourceReplace | Internal::hash | Internal::Unset replacement,
+        **untyped fields
+      ) -> Models::ResourceRead
+      def update: (
+        String | Symbol resource,
+        ?Models::ResourceUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::ResourceRead
+    end
+  end
+end

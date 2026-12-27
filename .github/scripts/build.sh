@@ -1,34 +1,54 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-version=$(ruby -e "puts Gem::Specification.load('permit-sdk.gemspec').version")
-[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-mkdir -p dist
-file="dist/permit-sdk-$version.gem"
+# Builds dist/permit-sdk-<version>.gem from the last commit, and checks that a second build is the
+# same, that only the expected files are in it, and that it works in an empty folder.
+version=$(ruby -r ./lib/permit/version -e 'puts Permit::VERSION')
+if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.rc[1-9][0-9]*)?$ ]]; then
+  echo "::error::A version has the form 1.2.3 or 1.2.3.rc1, and not $version."
+  exit 1
+fi
 SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
 export SOURCE_DATE_EPOCH
-gem build --strict --output "$file" permit-sdk.gemspec
-ruby -rrubygems/package - "$file" "$version" <<'RUBY'
+work=$(mktemp -d "$RUNNER_TEMP/build.XXXXXXXX")
+for build in first second; do
+  mkdir "$work/$build"
+  git archive HEAD | tar -x -C "$work/$build"
+  (cd "$work/$build" && gem build --strict --output "$work/$build.gem" permit-sdk.gemspec)
+done
+if ! cmp "$work/first.gem" "$work/second.gem"; then
+  echo '::error::Two builds of the same commit are not the same.'
+  exit 1
+fi
+mkdir -p dist
+file=dist/permit-sdk-$version.gem
+cp "$work/first.gem" "$file"
+
+ruby -r rubygems/package - "$file" "$version" <<'RUBY'
 package = Gem::Package.new(ARGV.fetch(0))
 package.verify
-abort 'Unexpected gem identity' unless package.spec.full_name == "permit-sdk-#{ARGV.fetch(1)}"
-expected = Dir['lib/**/*.rb'] + %w[LICENSE README.md]
-abort 'Unexpected gem contents' unless package.contents.sort == expected.sort
+name = package.spec.full_name
+abort "::error::The gem is #{name}." unless name == "permit-sdk-#{ARGV.fetch(1)}"
+tracked = IO.popen(%w[git ls-files lib sig CHANGELOG.md LICENSE README.md], &:readlines)
+wrong = (package.contents | tracked.map(&:chomp)) - (package.contents & tracked.map(&:chomp))
+abort "::error::The gem and the repository differ in #{wrong.join(', ')}." if wrong.any?
 RUBY
 
-# Resolve the installed gem's dependencies locally, without any development tools.
-consumer=$(mktemp -d "$RUNNER_TEMP/consumer.XXXXXXXX")
+# The gems of this folder are the ones that an application gets.
 (
-  export GEM_HOME="$consumer/gems" GEM_PATH="$consumer/gems"
+  export GEM_HOME="$work/gems" GEM_PATH="$work/gems"
   gem install "$file" --no-document
-  cd "$consumer"
-  ruby -rpermit-sdk -e 'abort "Missing SDK" unless defined?(Permit)'
-  mkdir runtime
-  printf 'source "https://rubygems.org"\ngem "permit-sdk", "%s"\n' "$version" >runtime/Gemfile
+  ruby .github/scripts/check_example.rb
+  mkdir "$work/application"
+  printf 'source "https://rubygems.org"\ngem "permit-sdk", "%s"\n' "$version" \
+    >"$work/application/Gemfile"
   unset BUNDLE_PATH
-  BUNDLE_FROZEN=false BUNDLE_PATH__SYSTEM=true BUNDLE_GEMFILE="$PWD/runtime/Gemfile" \
+  BUNDLE_FROZEN=false BUNDLE_PATH__SYSTEM=true BUNDLE_GEMFILE="$work/application/Gemfile" \
     bundle lock --local
 )
 trivy fs --format cyclonedx --scanners vuln --output sbom.cdx.json \
-  --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed "$consumer/runtime"
-jq -e 'any(.components[]; .name == "typhoeus")' sbom.cdx.json
+  --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed "$work/application"
+if ! jq -e 'any(.components[]; .name == "json")' sbom.cdx.json >/dev/null; then
+  echo '::error::The list of dependencies does not have json.'
+  exit 1
+fi

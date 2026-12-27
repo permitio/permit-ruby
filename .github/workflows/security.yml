@@ -245,7 +245,7 @@ jobs:
                     "pnpm-lock.yaml": "pnpm"
                   },
                   "packages": {
-                    "bundler": ["typhoeus"],
+                    "bundler": ["json"],
                     "Gemfile.lock": ["rubocop"],
                     "pnpm": ["typescript"]
                   }

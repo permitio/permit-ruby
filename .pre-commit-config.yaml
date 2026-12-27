@@ -5,23 +5,41 @@ repos:
   - repo: local
     hooks:
       - id: lockfile
-        name: Locked Ruby dependencies
+        name: Check the locked Ruby dependencies
         entry: env BUNDLE_FROZEN=true bundle check
         language: system
         pass_filenames: false
-        always_run: true
+        files: ^(Gemfile|Gemfile\.lock|permit-sdk\.gemspec|lib/permit/version\.rb)$
       - id: rubocop
-        name: Ruby lint and format
-        entry: bundle exec rubocop
+        name: Check Ruby style
+        entry: bundle exec rubocop . .github/scripts
         language: system
         pass_filenames: false
-        always_run: true
+        files: (\.(rb|gemspec)$|^(Gemfile|Rakefile|Steepfile|\.simplecov|\.rubocop\.yml)$)
+      - id: ruby-types
+        name: Check Ruby types
+        entry: bundle exec rake types
+        language: system
+        pass_filenames: false
+        files: ^(lib|sig)/|^(Rakefile|Steepfile)$
+      - id: ruby-docs
+        name: Check the API reference
+        entry: bundle exec rake doc
+        language: system
+        pass_filenames: false
+        files: ^lib/|^(Rakefile|\.yardopts)$|^[^/]+\.md$
+      - id: spec-kit
+        name: Check the spec kit and the generated files
+        entry: bundle exec rake kit
+        language: system
+        pass_filenames: false
+        files: ^(api-specs|lib/permit/generated|sig/permit/generated)/|^Rakefile$
       - id: workflow-scripts
         name: Check workflow scripts
         entry: pnpm run check
         language: system
         pass_filenames: false
-        always_run: true
+        files: ^(\.github/scripts/|package\.json$|pnpm-(lock|workspace)\.yaml$)
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
     hooks:

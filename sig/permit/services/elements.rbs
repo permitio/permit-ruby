@@ -1,0 +1,116 @@
+module Permit
+  module Services
+    class Elements < Internal::Service
+      def approve_access_request: (
+        String | Symbol config,
+        String | Symbol request,
+        ?Models::AccessRequestReview | Internal::hash | Internal::Unset review,
+        elements_token: String | Secret,
+        **untyped fields
+      ) -> Models::AccessRequestRead
+      def approve_operation_approval: (
+        String | Symbol config,
+        String | Symbol approval,
+        ?Models::OperationApprovalReview | Internal::hash | Internal::Unset review,
+        elements_token: String | Secret,
+        **untyped fields
+      ) -> Models::OperationApprovalRead
+      def cancel_access_request: (
+        String | Symbol config,
+        String | Symbol request,
+        elements_token: String | Secret
+      ) -> Models::AccessRequestRead
+      def cancel_operation_approval: (
+        String | Symbol config,
+        String | Symbol approval,
+        elements_token: String | Secret
+      ) -> Models::OperationApprovalRead
+      def create_access_request: (
+        String | Symbol config,
+        ?Models::AccessRequestUserCreate | Internal::hash | Internal::Unset request,
+        elements_token: String | Secret,
+        **untyped fields
+      ) -> Models::AccessRequestRead
+      def create_operation_approval: (
+        String | Symbol config,
+        ?Models::OperationApprovalUserCreate | Internal::hash | Internal::Unset approval,
+        elements_token: String | Secret,
+        **untyped fields
+      ) -> Models::OperationApprovalRead
+      def deny_access_request: (
+        String | Symbol config,
+        String | Symbol request,
+        ?Models::AccessRequestReviewDeny | Internal::hash | Internal::Unset review,
+        elements_token: String | Secret,
+        **untyped fields
+      ) -> Models::AccessRequestRead
+      def deny_operation_approval: (
+        String | Symbol config,
+        String | Symbol approval,
+        ?Models::OperationApprovalReview | Internal::hash | Internal::Unset review,
+        elements_token: String | Secret,
+        **untyped fields
+      ) -> Models::OperationApprovalRead
+      def get_access_request: (
+        String | Symbol config,
+        String | Symbol request,
+        elements_token: String | Secret
+      ) -> Models::AccessRequestRead
+      def get_operation_approval: (
+        String | Symbol config,
+        String | Symbol approval,
+        elements_token: String | Secret
+      ) -> Models::OperationApprovalRead
+      def list_access_requests: (
+        String | Symbol config,
+        elements_token: String | Secret,
+        ?resource: String | Symbol | Internal::Unset,
+        ?resource_instance_id: String | Symbol | Internal::Unset,
+        ?role: String | Symbol | Internal::Unset,
+        ?status: String | Symbol | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::AccessRequestListItem]
+      def all_access_requests: (
+        String | Symbol config,
+        elements_token: String | Secret,
+        ?resource: String | Symbol | Internal::Unset,
+        ?resource_instance_id: String | Symbol | Internal::Unset,
+        ?role: String | Symbol | Internal::Unset,
+        ?status: String | Symbol | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::AccessRequestListItem]
+      def list_operation_approvals: (
+        String | Symbol config,
+        elements_token: String | Secret,
+        ?resource: String | Symbol | Internal::Unset,
+        ?resource_instance: String | Symbol | Internal::Unset,
+        ?status: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::OperationApprovalListItem]
+      def login_as: (user: String | Symbol, tenant: String | Symbol) -> Models::ElementsLogin
+      def update_access_request_reviewer: (
+        String | Symbol config,
+        String | Symbol request,
+        ?Models::AccessRequestReview | Internal::hash | Internal::Unset review,
+        elements_token: String | Secret,
+        **untyped fields
+      ) -> Models::AccessRequestRead
+      def update_operation_approval_reviewer: (
+        String | Symbol config,
+        String | Symbol approval,
+        ?Models::OperationApprovalReview | Internal::hash | Internal::Unset review,
+        elements_token: String | Secret,
+        **untyped fields
+      ) -> Models::OperationApprovalRead
+
+      private
+
+      def key: (untyped value, String name) -> String
+    end
+  end
+end

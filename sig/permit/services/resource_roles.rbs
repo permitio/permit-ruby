@@ -1,0 +1,65 @@
+module Permit
+  module Services
+    class ResourceRoles < Internal::Service
+      def ancestors: (
+        String | Symbol resource,
+        String | Symbol role
+      ) -> Array[Models::ResourceRoleRead]
+      def assign_permissions: (
+        String | Symbol resource,
+        String | Symbol role,
+        Array[String | Symbol] permissions
+      ) -> Models::ResourceRoleRead
+      def create: (
+        String | Symbol resource,
+        ?Models::ResourceRoleCreate | Internal::hash | Internal::Unset role,
+        **untyped fields
+      ) -> Models::ResourceRoleRead
+      def create_role_derivation: (
+        String | Symbol resource,
+        String | Symbol role,
+        ?Models::DerivedRoleRuleCreate | Internal::hash | Internal::Unset rule,
+        **untyped fields
+      ) -> Models::DerivedRoleRuleRead
+      def delete: (String | Symbol resource, String | Symbol role) -> nil
+      def delete_role_derivation: (
+        String | Symbol resource,
+        String | Symbol role,
+        ?Models::DerivedRoleRuleDelete | Internal::hash | Internal::Unset rule,
+        **untyped fields
+      ) -> nil
+      def descendants: (
+        String | Symbol resource,
+        String | Symbol role
+      ) -> Array[Models::ResourceRoleRead]
+      def get: (String | Symbol resource, String | Symbol role) -> Models::ResourceRoleRead
+      def list: (
+        String | Symbol resource,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::ResourceRoleRead]
+      def all: (
+        String | Symbol resource,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::ResourceRoleRead]
+      def remove_permissions: (
+        String | Symbol resource,
+        String | Symbol role,
+        Array[String | Symbol] permissions
+      ) -> Models::ResourceRoleRead
+      def update: (
+        String | Symbol resource,
+        String | Symbol role,
+        ?Models::ResourceRoleUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::ResourceRoleRead
+      def update_role_derivation_conditions: (
+        String | Symbol resource,
+        String | Symbol role,
+        ?Models::RoleDerivationSettings | Internal::hash | Internal::Unset conditions,
+        **untyped fields
+      ) -> Models::RoleDerivationSettings
+    end
+  end
+end

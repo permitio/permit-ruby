@@ -1,0 +1,28 @@
+module Permit
+  module Internal
+    class Field < Data
+      attr_reader wire: String
+      attr_reader type: _Type[untyped]
+      attr_reader required: bool
+      attr_reader nullable: bool
+      attr_reader null: (:clears | :always | :if_left_out | :left_out)?
+      attr_reader default: json
+      attr_reader sends_default: bool
+      attr_reader redacted: bool
+      attr_reader refuses: Array[Symbol]
+
+      def self.new: (**untyped members) -> Field
+      def self.of: (
+        String wire,
+        _Type[untyped] type,
+        ?required: bool,
+        ?nullable: bool,
+        ?null: (:clears | :always | :if_left_out | :left_out)?,
+        ?default: json,
+        ?sends_default: bool,
+        ?redacted: bool,
+        ?refuses: Array[Symbol]
+      ) -> Field
+    end
+  end
+end

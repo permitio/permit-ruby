@@ -9,7 +9,7 @@ updates:
     commit-message: { prefix: deps, prefix-development: deps-dev }
     groups:
       ruby-tooling:
-        patterns: ["rubocop*", "rspec*", bundler-audit, rake]
+        patterns: ["rubocop*", "rspec*", bundler-audit, rake, rbs, simplecov, steep, webmock, yard]
         update-types: [minor, patch]
       ruby-minor-and-patch:
         update-types: [minor, patch]

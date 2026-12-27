@@ -1,0 +1,23 @@
+module Permit
+  module Services
+    class ResourceRelations < Internal::Service
+      def create: (
+        String | Symbol resource,
+        ?Models::RelationCreate | Internal::hash | Internal::Unset relation,
+        **untyped fields
+      ) -> Models::RelationRead
+      def delete: (String | Symbol resource, String | Symbol relation) -> nil
+      def get: (String | Symbol resource, String | Symbol relation) -> Models::RelationRead
+      def list: (
+        String | Symbol resource,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::RelationRead]
+      def all: (
+        String | Symbol resource,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::RelationRead]
+    end
+  end
+end

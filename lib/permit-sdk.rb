@@ -1,3 +1,3 @@
 # frozen_string_literal: true
 
-require 'permit'
+require_relative 'permit'

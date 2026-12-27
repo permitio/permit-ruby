@@ -1,0 +1,20 @@
+module Permit
+  class Page[out T]
+    include Enumerable[T]
+
+    attr_reader items: Array[T]
+    attr_reader page: Integer
+    attr_reader total_count: Integer?
+    attr_reader page_count: Integer?
+
+    def initialize: (
+      items: Array[T],
+      ?page: Integer,
+      ?total_count: Integer?,
+      ?page_count: Integer?
+    ) -> void
+    def each: () { (T item) -> void } -> self
+            | () -> Enumerator[T, untyped]
+    def empty?: () -> bool
+  end
+end

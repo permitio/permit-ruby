@@ -1,0 +1,42 @@
+module Permit
+  module Internal
+    class Failures
+      include Quiet
+
+      KINDS: Hash[Integer, singleton(ApiError)]
+      MAX_LISTED: Integer
+      UNKNOWN_PATH: String
+      SAME_KEY: String
+      NOT_SYNCED: String
+      CONTAINER_ONLY: String
+      APPROVAL_REFUSED: String
+      ALL_TENANTS: String
+
+      @endpoint: Endpoint
+      @redactor: Redactor
+
+      def initialize: (Endpoint endpoint, Redactor redactor) -> void
+      def error_reply: (Route route, Reply reply) -> ApiError
+      def no_reply: (Route route, NoReply lost, Integer | Float limit) -> Error
+      def unexpected: (Route route, Reply? reply, String why) -> UnexpectedResponseError
+
+      private
+
+      def server: () -> String
+      def clean: (String? text) -> String?
+      def clean_field: (FieldError field) -> FieldError
+      def request_id: (Reply reply) -> String?
+      def kind: (Integer status) -> singleton(ApiError)
+      def more: (Reply reply, Array[FieldError] fields) -> Hash[Symbol, untyped]
+      def detail: (ErrorBody body, Array[FieldError] fields) -> String?
+      def listed: (Array[FieldError] fields) -> String?
+      def message: (Route route, Hash[Symbol, untyped] parts, String? hint) -> String
+      def summary: (Route route, Hash[Symbol, untyped] parts, String? hint) -> String
+      def why: (NoReply lost) -> String
+      def what_to_check: () -> String
+      def api_hint: (Reply reply, ErrorBody body) -> String?
+      def pdp_hint: (Route route, Reply reply) -> String?
+      def container_hint: (Route route) -> String?
+    end
+  end
+end

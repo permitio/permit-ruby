@@ -1,0 +1,19 @@
+module Permit
+  module Services
+    class UserAttributes < Internal::Service
+      def create: (
+        ?Models::ResourceAttributeCreate | Internal::hash | Internal::Unset attribute,
+        **untyped fields
+      ) -> Models::ResourceAttributeRead
+      def delete: (String | Symbol attribute) -> nil
+      def get: (String | Symbol attribute) -> Models::ResourceAttributeRead
+      def list: (?page: Integer, ?per_page: Integer?) -> Page[Models::ResourceAttributeRead]
+      def all: (?page: Integer, ?per_page: Integer?) -> Pages[Models::ResourceAttributeRead]
+      def update: (
+        String | Symbol attribute,
+        ?Models::ResourceAttributeUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::ResourceAttributeRead
+    end
+  end
+end

@@ -1,0 +1,27 @@
+module Permit
+  module Services
+    class ElementsConfigs < Internal::Service
+      def create: (
+        ?Models::ElementsConfigCreate | Internal::hash | Internal::Unset config,
+        **untyped fields
+      ) -> Models::ElementsConfigRead
+      def delete: (String | Symbol config) -> nil
+      def get: (String | Symbol config) -> Models::ElementsConfigRead
+      def list: (?page: Integer, ?per_page: Integer?) -> Page[Models::ElementsConfigRead]
+      def all: (?page: Integer, ?per_page: Integer?) -> Pages[Models::ElementsConfigRead]
+      def update: (
+        String | Symbol config,
+        ?Models::ElementsConfigUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::ElementsConfigRead
+
+      private
+
+      def save: (
+        Internal::Route route,
+        Hash[String, untyped] body,
+        **untyped parts
+      ) -> Models::ElementsConfigRead
+    end
+  end
+end

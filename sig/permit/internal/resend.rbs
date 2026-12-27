@@ -1,0 +1,11 @@
+module Permit
+  module Internal
+    module Resend
+      FAILED: Array[Integer]
+
+      def self.rule: (Route route, json body) -> Route::resend
+      def self.after_status?: (Route::resend rule, Integer status, bool unclear) -> bool
+      def self.after_loss?: (Route::resend rule) -> bool
+    end
+  end
+end

@@ -1,0 +1,17 @@
+module Permit
+  module Internal
+    class Endpoint < Data
+      include Quiet
+
+      attr_reader url: URI::Generic
+      attr_reader pdp: bool
+      attr_reader connections: Connections
+
+      def self.new: (url: URI::Generic, pdp: bool, connections: Connections) -> Endpoint
+      def address: () -> String
+      def in_clear?: () -> bool
+      def loopback?: () -> bool
+      def cloud_pdp?: () -> bool
+    end
+  end
+end

@@ -1,0 +1,40 @@
+module Permit
+  module Services
+    class AuditLogs < Internal::Service
+      ANY_TIME: Hash[Symbol, Integer]
+
+      def get: (String | Symbol audit_log_id) -> Models::AuditLogDetailedRead
+      def list: (
+        ?action: String | Symbol | Internal::Unset,
+        ?decision: bool | Internal::Unset,
+        ?pdp_id: String | Symbol | Internal::Unset,
+        ?query: String | Symbol | Internal::Unset,
+        ?resources: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?timestamp_from: Time | Internal::Unset,
+        ?timestamp_to: Time | Internal::Unset,
+        ?users: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::AuditLogRead]
+      def all: (
+        ?action: String | Symbol | Internal::Unset,
+        ?decision: bool | Internal::Unset,
+        ?pdp_id: String | Symbol | Internal::Unset,
+        ?query: String | Symbol | Internal::Unset,
+        ?resources: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?timestamp_from: Time | Internal::Unset,
+        ?timestamp_to: Time | Internal::Unset,
+        ?users: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::AuditLogRead]
+
+      private
+
+      def span: (untyped from, untyped to) -> Hash[Symbol, untyped]
+      def time: (untyped value, String name) -> (Time | Internal::Unset)?
+    end
+  end
+end

@@ -1,0 +1,17 @@
+module Permit
+  module Services
+    class Pdps < Internal::Service
+      def list: (?page: Integer, ?per_page: Integer?) -> Page[Models::PdpConfigRead]
+      def all: (?page: Integer, ?per_page: Integer?) -> Pages[Models::PdpConfigRead]
+      def refresh: (
+        ?Models::PdpDataRefreshRequest | Internal::hash | Internal::Unset request,
+        **untyped fields
+      ) -> Models::PdpDataRefreshResponse
+      def refresh_pdp: (
+        String | Symbol pdp_id,
+        ?Models::PdpDataRefreshRequest | Internal::hash | Internal::Unset request,
+        **untyped fields
+      ) -> Models::PdpDataRefreshResponse
+    end
+  end
+end

@@ -1,0 +1,76 @@
+module Permit
+  module Internal
+    class Config < Data
+      include Quiet
+
+      API_URL: String
+      PDP_URL: String
+      YEAR: Float
+      LOGGER: Array[Symbol]
+
+      attr_reader api_key: Secret
+      attr_reader api_url: URI::HTTP
+      attr_reader pdp_url: URI::HTTP
+      attr_reader scope: Scope?
+      attr_reader api_timeout: Float
+      attr_reader pdp_timeout: Float
+      attr_reader max_retries: Integer
+      attr_reader max_backoff: Float
+      attr_reader default_tenant: String?
+      attr_reader context: Hash[String, json]
+      attr_reader facts_via_pdp: bool
+      attr_reader wait: Wait?
+      attr_reader store: OpenSSL::X509::Store?
+      attr_reader log: Log
+
+      def self.new: (**untyped settings) -> Config
+      def self.make: (?env: Connections::environment, **untyped settings) -> Config
+      def self.scope: (untyped project, untyped environment) -> Scope
+      def self.seconds: (untyped value, String name, ?zero: bool) -> Float
+      def self.servers: (
+        Connections::environment env,
+        api_key: untyped,
+        api_url: untyped,
+        pdp_url: untyped,
+        **untyped
+      ) -> Hash[Symbol, untyped]
+      def self.real?: (untyped value) -> bool
+      def self.given: [T] (
+        untyped value,
+        String name,
+        Connections::environment env
+      ) { (String? text, String name) -> T } -> T
+      def self.key: (String? text, String name) -> Secret
+      def self.url: (String text, String name) -> URI::Generic
+      def self.problem: (URI::Generic url) -> String?
+      def self.times: (
+        timeout: untyped,
+        api_timeout: untyped,
+        pdp_timeout: untyped,
+        **untyped
+      ) -> Hash[Symbol, Float]
+      def self.facts: (
+        facts_via_pdp: untyped,
+        wait_for_sync: untyped,
+        sync_policy: untyped,
+        **untyped
+      ) -> Hash[Symbol, untyped]
+      def self.others: (
+        project: untyped,
+        environment: untyped,
+        max_retries: untyped,
+        max_backoff: untyped,
+        default_tenant: untyped,
+        context: untyped,
+        ca_file: untyped,
+        logger: untyped,
+        **untyped
+      ) -> Hash[Symbol, untyped]
+      def self.retries: (untyped value) -> Integer
+      def self.tenant: (untyped value) -> String?
+      def self.store: (untyped ca_file) -> OpenSSL::X509::Store?
+      def self.log: (untyped logger) -> Log
+      def with: (**untyped changes) -> Config
+    end
+  end
+end

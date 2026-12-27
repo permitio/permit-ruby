@@ -1,0 +1,28 @@
+module Permit
+  module Services
+    class ConditionSetRules < Internal::Service
+      def create: (
+        ?Models::ConditionSetRuleCreate | Internal::hash | Internal::Unset rule,
+        **untyped fields
+      ) -> Array[Models::ConditionSetRuleRead]
+      def delete: (
+        ?Models::ConditionSetRuleRemove | Internal::hash | Internal::Unset rule,
+        **untyped fields
+      ) -> nil
+      def list: (
+        ?permission: String | Symbol | Internal::Unset,
+        ?resource_set: String | Symbol | Internal::Unset,
+        ?user_set: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::ConditionSetRuleRead]
+      def all: (
+        ?permission: String | Symbol | Internal::Unset,
+        ?resource_set: String | Symbol | Internal::Unset,
+        ?user_set: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::ConditionSetRuleRead]
+    end
+  end
+end

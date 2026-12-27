@@ -1,0 +1,98 @@
+module Permit
+  module Services
+    class Groups < Internal::Service
+      def assign_role_to_group: (
+        String | Symbol group,
+        ?Models::GroupAddRole | Internal::hash | Internal::Unset role,
+        **untyped fields
+      ) -> Models::GroupWithMembers
+      def assign_user_to_group: (
+        String | Symbol user,
+        String | Symbol group,
+        ?Models::GroupAssignUser | Internal::hash | Internal::Unset assignment,
+        **untyped fields
+      ) -> Models::GroupWithMembers
+      def create: (
+        ?Models::GroupCreate | Internal::hash | Internal::Unset group,
+        **untyped fields
+      ) -> Models::GroupWithMembers
+      def delete: (String | Symbol group) -> nil
+      def get: (String | Symbol group) -> Models::GroupRead
+      def join_group: (
+        String | Symbol member,
+        ?Models::GroupAssignment | Internal::hash | Internal::Unset group,
+        **untyped fields
+      ) -> Models::GroupWithMembers
+      def leave_group: (
+        String | Symbol member,
+        ?Models::GroupAssignment | Internal::hash | Internal::Unset group,
+        **untyped fields
+      ) -> nil
+      def list: (
+        ?resource: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::GroupRead]
+      def all: (
+        ?resource: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::GroupRead]
+      def list_children: (
+        String | Symbol group,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::GroupRead]
+      def all_children: (
+        String | Symbol group,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::GroupRead]
+      def list_parents: (
+        String | Symbol group,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::GroupRead]
+      def all_parents: (
+        String | Symbol group,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::GroupRead]
+      def list_roles: (
+        String | Symbol group,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::GroupRoleRead]
+      def all_roles: (
+        String | Symbol group,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::GroupRoleRead]
+      def list_users: (
+        String | Symbol group,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::GroupUserRead]
+      def all_users: (
+        String | Symbol group,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::GroupUserRead]
+      def remove_role_from_group: (
+        String | Symbol group,
+        ?Models::GroupAddRole | Internal::hash | Internal::Unset role,
+        **untyped fields
+      ) -> nil
+      def remove_user_from_group: (
+        String | Symbol user,
+        String | Symbol group,
+        ?Models::GroupAssignUser | Internal::hash | Internal::Unset assignment,
+        **untyped fields
+      ) -> nil
+    end
+  end
+end

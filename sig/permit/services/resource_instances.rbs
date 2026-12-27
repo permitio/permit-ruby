@@ -1,0 +1,49 @@
+module Permit
+  module Services
+    class ResourceInstances < Internal::Service
+      include Internal::WaitsForSync
+
+      def bulk_delete: (Array[String | Symbol] instances) -> nil
+      def bulk_replace: (Array[Models::ResourceInstanceCreate | Internal::hash] instances) -> nil
+      def create: (
+        ?Models::ResourceInstanceCreate | Internal::hash | Internal::Unset instance,
+        **untyped fields
+      ) -> Models::ResourceInstanceRead
+      def delete: (String | Symbol instance) -> nil
+      def get: (String | Symbol instance) -> Models::ResourceInstanceRead
+      def list: (
+        ?resource: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::ResourceInstanceRead]
+      def all: (
+        ?resource: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::ResourceInstanceRead]
+      def list_detailed: (
+        ?resource: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::ResourceInstanceDetailedRead]
+      def all_detailed: (
+        ?resource: String | Symbol | Internal::Unset,
+        ?search: String | Symbol | Array[String | Symbol] | Internal::Unset,
+        ?tenant: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::ResourceInstanceDetailedRead]
+      def update: (
+        String | Symbol instance,
+        ?Models::ResourceInstanceUpdate | Internal::hash | Internal::Unset update,
+        **untyped fields
+      ) -> Models::ResourceInstanceRead
+    end
+  end
+end

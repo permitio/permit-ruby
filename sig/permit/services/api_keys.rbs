@@ -1,0 +1,29 @@
+module Permit
+  module Services
+    class ApiKeys < Internal::Service
+      def create: (
+        ?Models::ApiKeyCreate | Internal::hash | Internal::Unset api_key,
+        **untyped fields
+      ) -> Models::ApiKeyRead
+      def delete: (String | Symbol api_key_id) -> nil
+      def get: (String | Symbol api_key_id) -> Models::ApiKeyRead
+      def get_environment_key: (
+        String | Symbol project,
+        String | Symbol environment
+      ) -> Models::ApiKeyRead
+      def list: (
+        ?object_type: String | Symbol | Internal::Unset,
+        ?project: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::ApiKeyRead]
+      def all: (
+        ?object_type: String | Symbol | Internal::Unset,
+        ?project: String | Symbol | Internal::Unset,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::ApiKeyRead]
+      def rotate_secret: (String | Symbol api_key_id) -> Models::ApiKeyRead
+    end
+  end
+end

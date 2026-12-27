@@ -1,0 +1,16 @@
+module Permit
+  class CheckRequest < Model
+    FIELDS: Model::fields
+
+    def initialize: (
+      user: Checks::user,
+      action: String | Symbol,
+      resource: Checks::resource,
+      ?context: Hash[String | Symbol, untyped] | Internal::Unset
+    ) -> void
+    def user: () -> User
+    def action: () -> String
+    def resource: () -> Resource
+    def context: () -> Hash[String, json]
+  end
+end

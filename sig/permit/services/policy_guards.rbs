@@ -1,0 +1,46 @@
+module Permit
+  module Services
+    class PolicyGuards < Internal::Service
+      def associate_project: (
+        String | Symbol scope,
+        ?Models::PolicyGuardScopeAssociate | Internal::hash | Internal::Unset project,
+        ?wait: Numeric | Internal::Unset,
+        **untyped fields
+      ) -> Models::TaskResultPolicyGuardScopeRead
+      def create_rule: (
+        String | Symbol scope,
+        ?Models::PolicyGuardRuleCreate | Internal::hash | Internal::Unset rule,
+        ?wait: Numeric | Internal::Unset,
+        **untyped fields
+      ) -> Models::TaskResultPolicyGuardScopeRead
+      def create_scope: (
+        ?Models::PolicyGuardScopeCreate | Internal::hash | Internal::Unset scope,
+        **untyped fields
+      ) -> Models::PolicyGuardScopeRead
+      def delete_rule: (
+        String | Symbol scope,
+        ?Models::PolicyGuardRuleItem | Internal::hash | Internal::Unset rule,
+        **untyped fields
+      ) -> nil
+      def delete_scope: (String | Symbol scope) -> nil
+      def disassociate_project: (
+        String | Symbol scope,
+        ?Models::PolicyGuardScopeAssociate | Internal::hash | Internal::Unset project,
+        **untyped fields
+      ) -> nil
+      def get_scope: (String | Symbol scope) -> Models::PolicyGuardScopeRead
+      def list_rules: (
+        String | Symbol scope,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Page[Models::PolicyGuardRuleRead]
+      def all_rules: (
+        String | Symbol scope,
+        ?page: Integer,
+        ?per_page: Integer?
+      ) -> Pages[Models::PolicyGuardRuleRead]
+      def list_scopes: (?page: Integer, ?per_page: Integer?) -> Page[Models::PolicyGuardScopeRead]
+      def all_scopes: (?page: Integer, ?per_page: Integer?) -> Pages[Models::PolicyGuardScopeRead]
+    end
+  end
+end

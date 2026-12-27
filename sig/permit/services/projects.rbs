@@ -1,0 +1,19 @@
+module Permit
+  module Services
+    class Projects < Internal::Service
+      def create: (
+        ?Models::ProjectCreate | Internal::hash | Internal::Unset project,
+        **untyped fields
+      ) -> Models::ProjectRead
+      def delete: (String | Symbol project) -> nil
+      def get: (String | Symbol project) -> Models::ProjectRead
+      def list: (?page: Integer, ?per_page: Integer?) -> Page[Models::ProjectRead]
+      def all: (?page: Integer, ?per_page: Integer?) -> Pages[Models::ProjectRead]
+      def update: (
+        String | Symbol project,
+        ?Models::ProjectUpdate | Internal::hash | Internal::Unset changes,
+        **untyped fields
+      ) -> Models::ProjectRead
+    end
+  end
+end
