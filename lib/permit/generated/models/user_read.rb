@@ -56,7 +56,7 @@ module Permit
       # @return [Time]
       def created_at = read(:created_at)
 
-      # The email of the user. If synced, will be unique inside the environment.
+      # The email of the user. Permit does not check that it is unique.
       # @return [String, nil]
       def email = read(:email)
 

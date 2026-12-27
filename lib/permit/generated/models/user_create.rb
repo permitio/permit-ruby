@@ -54,7 +54,7 @@ module Permit
       # @return [Hash{String => Object}, nil]
       def attributes = read(:attributes)
 
-      # The email of the user. If synced, will be unique inside the environment.
+      # The email of the user. Permit does not check that it is unique.
       # `nil` is the same as not given.
       # @return [String, nil]
       def email = read(:email)

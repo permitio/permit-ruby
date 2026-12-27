@@ -72,7 +72,8 @@ module Permit
       # @param subject_type [String] the type of the subjects, such as `user`
       # @param action [String] the name of the action
       # @param resource [AuthZenResource, Hash] the object or the resource type
-      # @param context [Hash] what the policy can read, merged with the context of the client
+      # @param context [Hash] settings for the PDP, such as `enable_abac_authorized_users`, merged
+      #   with the context of the client. Your own policy code cannot read it here.
       # @return [Array<AuthZenSubject>] the subjects, or an empty list
       # @raise [UnexpectedResponseError] if the reply is not a list of subjects
       # @raise [Error] if the call fails in another way
@@ -105,7 +106,8 @@ module Permit
       # @param subject [AuthZenSubject, Hash] who acts
       # @param action [String] the name of the action, which AuthZEN requires
       # @param resource_type [String] the key of the resource type, such as `document`
-      # @param context [Hash] what the policy can read, merged with the context of the client
+      # @param context [Hash] sent to the PDP, merged with the context of the client. Your own
+      #   policy code cannot read it here.
       # @return [Array<AuthZenResource>] the objects, or an empty list
       # @raise [UnexpectedResponseError] if the reply is not a list of objects
       # @raise [Error] if the call fails in another way
@@ -130,7 +132,8 @@ module Permit
       #
       # @param subject [AuthZenSubject, Hash] who acts
       # @param resource [AuthZenResource, Hash] the object or the resource type
-      # @param context [Hash] what the policy can read, merged with the context of the client
+      # @param context [Hash] sent to the PDP, merged with the context of the client. Your own
+      #   policy code cannot read it here.
       # @return [Array<String>] the actions, each with its resource type, such as `document:read`,
       #   or an empty list. An evaluation takes only the part after the colon.
       # @raise [UnexpectedResponseError] if the reply is not a list of actions

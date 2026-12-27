@@ -8,7 +8,9 @@ module Permit
     #
     # The API can know more values than {ALL}. A request takes any text that is not blank.
     module EnvironmentCopyConflictStrategy
-      # The copy fails if the target environment already has one of the objects.
+      # The copy changes nothing and fails if it finds a conflict. A role that both environments
+      # have is not a conflict by itself: it can get more permissions, see
+      # {Permit::Services::Environments#copy}.
       FAIL = 'fail'
 
       # An object of the source environment replaces the one that the target environment has.

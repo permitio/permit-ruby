@@ -33,7 +33,7 @@ module Permit
       # @return [Array<String>]
       def roles = read(:roles)
 
-      # Whether the user has signed in or not.
+      # The status of the user in the tenant. It does not change when the user signs in.
       # @return [String] a value of {Permit::Models::UserStatus}
       def status = read(:status)
 

@@ -24,8 +24,8 @@ module Permit
         super
       end
 
-      # If true, the derived role or the specific rule will not apply if the resource has any direct
-      # role.
+      # If true, a user who has any direct role on the object does not get the derived role there.
+      # Direct roles of other users do not count.
       # `nil` is refused, so leave the field out if there is no value.
       # A request without it has `false`.
       # @return [Boolean]
