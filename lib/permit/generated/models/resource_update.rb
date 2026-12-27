@@ -31,6 +31,9 @@ module Permit
         urn: Internal::Field.of('urn', Internal::Types::TEXT)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(
         actions: UNSET,
         attributes: UNSET,
@@ -46,8 +49,8 @@ module Permit
 
       # Each entry has the key of an action, such as `read`, and its definition.
       #
-      # A actions definition block, typically contained within a resource type definition block. The
-      # actions represents the ways you can interact with a protected resource.
+      # An actions definition block, typically contained within a resource type definition block.
+      # The actions represent the ways you can interact with a protected resource.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [Hash{String => ActionBlockEditable}, nil]
       def actions = read(:actions)

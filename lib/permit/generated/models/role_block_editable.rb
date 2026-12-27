@@ -26,6 +26,9 @@ module Permit
         permissions: Internal::Field.of('permissions', Internal::Types.list(Internal::Types::TEXT))
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(
         name:,
         attributes: UNSET,
@@ -55,7 +58,7 @@ module Permit
       # @return [Array<String>, nil]
       def extended_roles = read(:extended_roles)
 
-      # Derived role that inherit will be applied on this role.
+      # The rules that give this role to users who have another role on a related resource instance.
       # `nil` removes the value.
       # @return [DerivedRoleBlockEdit, nil]
       def granted_to = read(:granted_to)

@@ -62,7 +62,7 @@ def model(name: str, direction: str, *fields: Json, **changes: Any) -> Json:
 
 
 def enum(name: str, *values: str, **changes: Any) -> Json:
-    """Returns an enum with these values."""
+    """Returns an enum with these values, which have no texts."""
     return {
         "name": name,
         "spec": "control-plane",
@@ -72,6 +72,7 @@ def enum(name: str, *values: str, **changes: Any) -> Json:
         "kind": "enum",
         "doc": "A kind of pet.",
         "values": list(values),
+        "value_docs": dict.fromkeys(values, ""),
         **changes,
     }
 

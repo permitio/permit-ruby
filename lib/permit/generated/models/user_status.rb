@@ -8,10 +8,10 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module UserStatus
-      # The value `active`.
+      # The user has signed in.
       ACTIVE = 'active'
 
-      # The value `pending`.
+      # The user has not signed in yet. A user who is added to a tenant starts with this status.
       PENDING = 'pending'
 
       # The values that this version knows.

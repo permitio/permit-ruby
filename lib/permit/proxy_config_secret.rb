@@ -15,8 +15,8 @@ module Permit
     class << self
       # Makes a bearer token.
       #
-      # @param token [String]
-      # @return [ProxyConfigSecret]
+      # @param token [String] the token alone, without the word `Bearer`
+      # @return [ProxyConfigSecret] a credential with the mechanism `Bearer`
       # @raise [ArgumentError] if it is no text, or blank
       def bearer(token)
         text = Internal::Types.text(token, 'token')
@@ -27,8 +27,8 @@ module Permit
       # Makes a user name with a password. One of the two can be empty.
       #
       # @param username [String] a text without a colon
-      # @param password [String]
-      # @return [ProxyConfigSecret]
+      # @param password [String] the password that belongs to the user name
+      # @return [ProxyConfigSecret] a credential with the mechanism `Basic`
       # @raise [ArgumentError] if one is no text, both are blank, or the user name holds a colon
       def basic(username, password)
         name = Internal::Types.text(username, 'username')
@@ -41,7 +41,7 @@ module Permit
       # Makes headers that hold the credential.
       #
       # @param values [Hash{String => String}] the values of the headers by name
-      # @return [ProxyConfigSecret]
+      # @return [ProxyConfigSecret] a credential with the mechanism `Headers`
       # @raise [ArgumentError] if it is no Hash of texts, has no header, or a value is blank
       def headers(values)
         texts = Internal::Types::HEADERS.cast(values, 'headers')
@@ -111,8 +111,9 @@ module Permit
     # @return [String] the mark as JSON
     def to_json(*) = as_json.to_json(*)
 
-    # Whether the other object holds the same credential.
+    # Returns whether the other object holds the same credential.
     #
+    # @param other [Object] any object. One that is no {ProxyConfigSecret} is never equal.
     # @return [Boolean]
     def ==(other) = other.is_a?(ProxyConfigSecret) && reveal == other.reveal
     alias eql? ==
@@ -120,7 +121,9 @@ module Permit
     # @return [Integer] the same number for equal credentials
     def hash = reveal.hash
 
-    # @raise [TypeError] always, so that no cache or queue stores the credential
+    # Raises, because `Marshal` would write the credential into a cache or a queue.
+    #
+    # @raise [TypeError] always
     def marshal_dump
       raise TypeError, 'A Permit::ProxyConfigSecret cannot be stored. Store what it reveals.'
     end

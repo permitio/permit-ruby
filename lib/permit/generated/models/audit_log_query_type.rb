@@ -8,16 +8,17 @@ module Permit
     #
     # The API can know more values than {ALL}. A request takes any text that is not blank.
     module AuditLogQueryType
-      # The value `check`.
+      # Permission checks, one at a time or in bulk. The API lists these if the filter is left out.
       CHECK = 'check'
 
-      # The value `get_user_permissions`.
+      # Queries for the permissions of a user, as {Permit::Checks#get_user_permissions} sends them.
       GET_USER_PERMISSIONS = 'get_user_permissions'
 
-      # The value `get_authorized_users`.
+      # Queries for the users who may do an action, as {Permit::Checks#get_authorized_users} sends
+      # them.
       GET_AUTHORIZED_USERS = 'get_authorized_users'
 
-      # The value `none`.
+      # Queries of every type.
       NONE = 'none'
 
       # The values that this version knows.

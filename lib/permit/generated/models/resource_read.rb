@@ -52,11 +52,13 @@ module Permit
         urn: Internal::Field.of('urn', Internal::Types::TEXT)
       }.freeze
 
+      # The key of each action group of the resource, with the keys of its actions. Empty if there
+      # is no group.
       # @return [Hash{String => Array<String>}]
       def action_groups = read(:action_groups)
 
-      # A actions definition block, typically contained within a resource type definition block. The
-      # actions represents the ways you can interact with a protected resource.
+      # An actions definition block, typically contained within a resource type definition block.
+      # The actions represent the ways you can interact with a protected resource.
       # @return [Hash{String => ActionBlockRead}]
       def actions = read(:actions)
 

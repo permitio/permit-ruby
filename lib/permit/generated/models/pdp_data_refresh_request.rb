@@ -12,18 +12,20 @@ module Permit
         shard_id: Internal::Field.of('shard_id', Internal::Types::INTEGER)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(reason: UNSET, shard_id: UNSET)
         super
       end
 
-      # Optional human-readable reason for the refresh, propagated to the OPAL DataUpdate and
-      # visible in PDP/OPAL logs.
+      # An optional reason for the refresh, for people to read. The logs of the PDP show it.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [String, nil]
       def reason = read(:reason)
 
-      # For sharded PDPs, target only this shard. When omitted, the refresh targets the PDP's main
-      # topic (all shards).
+      # The shard to refresh, for a PDP whose data is split into shards. Without it, all shards are
+      # refreshed.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [Integer, nil]
       def shard_id = read(:shard_id)

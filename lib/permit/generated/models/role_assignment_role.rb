@@ -14,15 +14,19 @@ module Permit
         permissions: Internal::Field.of('permissions', Internal::Types.list(Internal::Types::TEXT))
       }.freeze
 
+      # The ID of the role.
       # @return [String]
       def id = read(:id)
 
+      # The key of the role, such as `editor`.
       # @return [String]
       def key = read(:key)
 
+      # The name of the role, for people to read.
       # @return [String]
       def name = read(:name)
 
+      # What the role allows, each with its resource, such as `document:read`. It can be null.
       # @return [Array<String>, nil]
       def permissions = read(:permissions)
     end

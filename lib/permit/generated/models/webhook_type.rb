@@ -10,10 +10,10 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module WebhookType
-      # The value `elements`.
+      # Permit calls it with the events of a component of Permit Elements.
       ELEMENTS = 'elements'
 
-      # The value `pdp_sync_error`.
+      # An older type, for errors in the sync of a PDP. A new webhook cannot have it.
       PDP_SYNC_ERROR = 'pdp_sync_error'
 
       # The values that this version knows.

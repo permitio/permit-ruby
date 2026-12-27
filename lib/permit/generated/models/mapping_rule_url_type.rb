@@ -8,7 +8,8 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module MappingRuleUrlType
-      # The value `regex`.
+      # The URL of the rule is a regular expression, which has to match from the start of the URL.
+      # End it with `$` to match the whole URL.
       REGEX = 'regex'
 
       # The values that this version knows.

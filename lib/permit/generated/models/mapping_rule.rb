@@ -22,6 +22,9 @@ module Permit
         url_type: Internal::Field.of('url_type', Internal::Types::ENUM)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(
         http_method:,
         url:,

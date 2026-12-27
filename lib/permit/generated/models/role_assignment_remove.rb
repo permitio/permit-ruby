@@ -24,6 +24,9 @@ module Permit
         user: Internal::Field.of('user', Internal::Types::TEXT, required: true)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(role:, user:, tenant:, resource_instance: UNSET)
         super
       end

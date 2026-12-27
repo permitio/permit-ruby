@@ -58,6 +58,7 @@ module Permit
       # @return [String]
       def project_id = read(:project_id)
 
+      # The object that the role is on. Null for a role in the tenant.
       # @return [RoleAssignmentResourceInstance, nil]
       def resource_instance = read(:resource_instance)
 

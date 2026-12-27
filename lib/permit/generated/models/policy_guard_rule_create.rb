@@ -21,6 +21,9 @@ module Permit
         user_set: Internal::Field.of('user_set', Internal::Types.model { PolicyGuardConditionSet })
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(
         resource_key:,
         action_key:,

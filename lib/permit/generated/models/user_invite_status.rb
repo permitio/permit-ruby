@@ -9,10 +9,11 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module UserInviteStatus
-      # The value `pending`.
+      # The invite was not approved yet.
       PENDING = 'pending'
 
-      # The value `approved`.
+      # The invite was approved. Creating an invite with this status does not create the user: use
+      # {Permit::Services::UserInvites#approve}.
       APPROVED = 'approved'
 
       # The values that this version knows.

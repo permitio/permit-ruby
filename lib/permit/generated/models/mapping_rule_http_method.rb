@@ -8,25 +8,25 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module MappingRuleHttpMethod
-      # The value `get`.
+      # `GET` requests.
       GET = 'get'
 
-      # The value `post`.
+      # `POST` requests.
       POST = 'post'
 
-      # The value `put`.
+      # `PUT` requests.
       PUT = 'put'
 
-      # The value `patch`.
+      # `PATCH` requests.
       PATCH = 'patch'
 
-      # The value `delete`.
+      # `DELETE` requests.
       DELETE = 'delete'
 
-      # The value `head`.
+      # `HEAD` requests.
       HEAD = 'head'
 
-      # The value `options`.
+      # `OPTIONS` requests.
       OPTIONS = 'options'
 
       # The values that this version knows.

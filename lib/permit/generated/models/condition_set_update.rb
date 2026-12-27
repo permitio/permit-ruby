@@ -14,6 +14,9 @@ module Permit
         parent_id: Internal::Field.of('parent_id', Internal::Types::TEXT, null: :clears)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(conditions: UNSET, description: UNSET, name: UNSET, parent_id: UNSET)
         super
       end

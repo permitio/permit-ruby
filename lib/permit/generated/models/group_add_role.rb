@@ -25,6 +25,9 @@ module Permit
         )
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(role:, resource_instance:, resource:, tenant:)
         super
       end

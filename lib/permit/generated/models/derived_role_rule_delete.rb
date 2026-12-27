@@ -18,6 +18,9 @@ module Permit
         settings: Internal::Field.of('when', Internal::Types.model { RoleDerivationSettings })
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(role:, on_resource:, linked_by_relation:, settings: UNSET)
         super
       end

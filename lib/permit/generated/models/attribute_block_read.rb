@@ -22,12 +22,12 @@ module Permit
       # @return [String]
       def id = read(:id)
 
-      # Action key.
+      # The key of the attribute.
       # @return [String, nil]
       def key = read(:key)
 
       # The type of the attribute, we currently support: `bool`, `number` (ints, floats), `time` (a
-      # timestamp), `string`, and `json`.
+      # timestamp), `string`, `array`, `json`, `object`, and `object_array` (a list of objects).
       # @return [String] a value of {Permit::Models::AttributeType}
       def type = read(:type)
     end

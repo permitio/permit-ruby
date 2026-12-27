@@ -123,6 +123,7 @@ module Permit
       # @return [String] a value of {Permit::Models::RequestStatus}
       def status = read(:status)
 
+      # Always `operation_approval`: a user asks for the approval of one operation.
       # @return [String] a value of {Permit::Models::RequestType}
       def type = read(:type)
 

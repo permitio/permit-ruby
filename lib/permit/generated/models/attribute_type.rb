@@ -9,28 +9,28 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module AttributeType
-      # The value `bool`.
+      # `true` or `false`.
       BOOL = 'bool'
 
-      # The value `number`.
+      # A number, with or without a fraction.
       NUMBER = 'number'
 
-      # The value `string`.
+      # A text.
       STRING = 'string'
 
-      # The value `time`.
+      # A point in time.
       TIME = 'time'
 
-      # The value `array`.
+      # A list of values.
       ARRAY = 'array'
 
-      # The value `json`.
+      # Any JSON value.
       JSON = 'json'
 
-      # The value `object`.
+      # A JSON object.
       OBJECT = 'object'
 
-      # The value `object_array`.
+      # A list of JSON objects.
       OBJECT_ARRAY = 'object_array'
 
       # The values that this version knows.

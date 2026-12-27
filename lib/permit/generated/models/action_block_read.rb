@@ -19,6 +19,7 @@ module Permit
         name: Internal::Field.of('name', Internal::Types::TEXT)
       }.freeze
 
+      # Metadata of your own about the action, by name. Null if it has none.
       # @return [Hash{String => Object}, nil]
       def attributes = read(:attributes)
 

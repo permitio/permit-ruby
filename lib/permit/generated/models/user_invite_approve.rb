@@ -18,6 +18,9 @@ module Permit
         key: Internal::Field.of('key', Internal::Types::TEXT, required: true)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(email:, key:, attributes: UNSET)
         super
       end

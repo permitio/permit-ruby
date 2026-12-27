@@ -65,7 +65,7 @@ module Permit
       # @return [Array<String>]
       def extended_roles = read(:extended_roles)
 
-      # Derived role that inherit will be applied on this role.
+      # The rules that give this role to users who have another role on a related resource instance.
       # @return [DerivedRoleBlockRead, nil]
       def granted_to = read(:granted_to)
 

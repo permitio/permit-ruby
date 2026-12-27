@@ -22,9 +22,10 @@ module Permit
         tenant: Internal::Field.of('tenant', Internal::Types::TEXT, required: true)
       }.freeze
 
-      # Empty, also for a user who has such roles, unless a list of users asks for them with
-      # `include_resource_instance_roles`. {Permit::Services::RoleAssignments#list} with the user as
-      # the filter returns all roles of a user.
+      # Empty, also for a user who has such roles, unless you ask {Permit::Services::Users#list} or
+      # {Permit::Services::Tenants#list_tenant_users} for them.
+      # {Permit::Services::RoleAssignments#list} with the user as the filter returns all roles of a
+      # user.
       # @return [Array<UserResourceInstanceRole>]
       def resource_instance_roles = read(:resource_instance_roles)
 

@@ -21,6 +21,9 @@ module Permit
         project_id: Internal::Field.of('project_id', Internal::Types::TEXT)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(
         organization_id:,
         access_level: UNSET,
@@ -38,10 +41,13 @@ module Permit
       # @return [String, nil] a value of {Permit::Models::MemberAccessLevel}
       def access_level = read(:access_level)
 
+      # The ID of the environment. A key for one environment needs it. Leave it out for a key for a
+      # project or an organization.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [String, nil]
       def environment_id = read(:environment_id)
 
+      # A text by which you recognize the key. If you leave it out, the API makes one.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [String, nil]
       def name = read(:name)
@@ -52,6 +58,8 @@ module Permit
       # @return [String, nil] a value of {Permit::Models::ApiKeyObjectType}
       def object_type = read(:object_type)
 
+      # The ID of the organization that the key belongs to. A key for a project or an environment
+      # needs it too.
       # @return [String]
       def organization_id = read(:organization_id)
 
@@ -60,6 +68,8 @@ module Permit
       # @return [String, nil] a value of {Permit::Models::ApiKeyOwnerType}
       def owner_type = read(:owner_type)
 
+      # The ID of the project. A key for a project or an environment needs it. Leave it out for a
+      # key for the whole organization.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [String, nil]
       def project_id = read(:project_id)

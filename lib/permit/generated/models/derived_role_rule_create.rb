@@ -18,6 +18,9 @@ module Permit
         settings: Internal::Field.of('when', Internal::Types.model { RoleDerivationSettings })
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(role:, on_resource:, linked_by_relation:, settings: UNSET)
         super
       end
@@ -35,7 +38,8 @@ module Permit
       def role = read(:role)
 
       # {Permit::Services::ResourceRoles#create_role_derivation} does not keep these settings. Give
-      # them with the rule in the `granted_to` of a role, as {Permit::Models::DerivedRoleBlockEdit}
+      # them with the rule in {Permit::Models::ResourceRoleCreate#granted_to} or
+      # {Permit::Models::ResourceRoleUpdate#granted_to}, as {Permit::Models::DerivedRoleBlockEdit}
       # says.
       #
       # The settings of the derived role rule.

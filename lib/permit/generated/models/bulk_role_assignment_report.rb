@@ -15,6 +15,8 @@ module Permit
         )
       }.freeze
 
+      # How many role assignments are new. One that existed already does not count, nor does one
+      # that an earlier attempt of the same call created.
       # @return [Integer]
       def assignments_created = read(:assignments_created)
     end

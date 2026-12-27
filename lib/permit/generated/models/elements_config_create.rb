@@ -28,6 +28,9 @@ module Permit
         webhook: Internal::Field.of('webhook', Internal::Types.model { WebhookCreateWithElements })
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(
         key:,
         name:,
@@ -69,6 +72,8 @@ module Permit
       # @return [Hash{String => Object}]
       def settings = read(:settings)
 
+      # What Permit calls with the events of the component. If you leave it out, Permit calls
+      # nothing.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [WebhookCreateWithElements, nil]
       def webhook = read(:webhook)

@@ -7,13 +7,22 @@ module Permit
   # A mistake of the program is no `Permit::Error`: a wrong argument raises `ArgumentError`, and a
   # call that the client cannot make raises {StateError}.
   #
+  # To treat a failed check as a denial, rescue the error:
+  #
+  #     def may_read?(permit, user, resource)
+  #       permit.check(user, 'read', resource)
+  #     rescue Permit::Error => e
+  #       warn "No access, because the check failed: #{e.message}"
+  #       false
+  #     end
+  #
   # The message holds no API key and no body of a request.
   class Error < StandardError
     # @return [String, nil] the operation that failed, such as `check` or `get_user`
     attr_reader :operation
 
-    # @param message [String, nil]
-    # @param operation [String, nil]
+    # @param message [String, nil] what went wrong
+    # @param operation [String, nil] the operation that failed, such as `check` or `get_user`
     def initialize(message = nil, operation: nil)
       super(message)
       @operation = operation
@@ -44,13 +53,13 @@ module Permit
     # @return [Object, nil] a frozen Hash or Array, a text, a number, or true or false
     attr_reader :additional_info
 
-    # @param message [String, nil]
-    # @param operation [String, nil]
-    # @param status [Integer, nil]
-    # @param code [String, nil]
-    # @param detail [String, nil]
-    # @param request_id [String, nil]
-    # @param additional_info [Object, nil]
+    # @param message [String, nil] what went wrong
+    # @param operation [String, nil] the operation that failed, such as `check` or `get_user`
+    # @param status [Integer, nil] the HTTP status of the reply, such as 404
+    # @param code [String, nil] the error code of the API, such as `NOT_FOUND`
+    # @param detail [String, nil] what the API says about the error
+    # @param request_id [String, nil] the ID by which the Permit support finds the request
+    # @param additional_info [Object, nil] the details that the API adds to some errors
     def initialize(message = nil, operation: nil, status: nil, code: nil, detail: nil,
                    request_id: nil, additional_info: nil)
       super(message, operation: operation)
@@ -89,8 +98,8 @@ module Permit
     # @return [Array<FieldError>] the fields that failed, or an empty Array if the server names none
     attr_reader :errors
 
-    # @param message [String, nil]
-    # @param errors [Array<FieldError>]
+    # @param message [String, nil] what went wrong
+    # @param errors [Array<FieldError>] the fields that failed, each with the reason
     # @param rest what {ApiError} takes
     def initialize(message = nil, errors: [], **rest)
       super(message, **rest)
@@ -103,8 +112,8 @@ module Permit
     # @return [Integer, nil] how many seconds the server asks to wait, or nil if it does not say
     attr_reader :retry_after
 
-    # @param message [String, nil]
-    # @param retry_after [Integer, nil]
+    # @param message [String, nil] what went wrong
+    # @param retry_after [Integer, nil] how many seconds the server asks to wait
     # @param rest what {ApiError} takes
     def initialize(message = nil, retry_after: nil, **rest)
       super(message, **rest)
@@ -129,10 +138,10 @@ module Permit
     # @return [String, nil] the ID by which the Permit support finds the request
     attr_reader :request_id
 
-    # @param message [String, nil]
-    # @param operation [String, nil]
-    # @param status [Integer, nil]
-    # @param request_id [String, nil]
+    # @param message [String, nil] what went wrong
+    # @param operation [String, nil] the operation that failed, such as `check` or `get_user`
+    # @param status [Integer, nil] the HTTP status of the reply, such as 404
+    # @param request_id [String, nil] the ID by which the Permit support finds the request
     def initialize(message = nil, operation: nil, status: nil, request_id: nil)
       super(message, operation: operation)
       @status = status

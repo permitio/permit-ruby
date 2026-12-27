@@ -24,7 +24,7 @@ module Permit
 
     # Gives each item of all pages, up to the first page without items.
     #
-    # @yieldparam item [Object]
+    # @yieldparam item [Object] the next item, such as a {Models::UserRead}
     # @return [Pages, Enumerator] itself, or an Enumerator without a block
     # @raise [Permit::Error] if a page cannot be read
     def each(&block)

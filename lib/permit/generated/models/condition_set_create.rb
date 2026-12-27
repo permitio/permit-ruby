@@ -17,6 +17,9 @@ module Permit
         type: Internal::Field.of('type', Internal::Types::ENUM)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(
         key:,
         name:,

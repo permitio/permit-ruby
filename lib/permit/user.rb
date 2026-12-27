@@ -43,6 +43,9 @@ module Permit
       end
     end
 
+    # The methods of the same names describe the parameters.
+    #
+    # @raise [ArgumentError] if a value cannot be sent
     def initialize(key:, first_name: UNSET, last_name: UNSET, email: UNSET, attributes: UNSET)
       super
     end

@@ -19,6 +19,9 @@ module Permit
         user_key_claim: Internal::Field.of('user_key_claim', Internal::Types::TEXT, null: :clears)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(
         audience: UNSET,
         issuer: UNSET,
@@ -61,6 +64,9 @@ module Permit
       # @return [Array<String>, nil]
       def issuer = read(:issuer)
 
+      # The public keys of your identity provider. They are used only without a
+      # {Permit::Models::JwksConfig#url}, and stay the same when your provider changes its keys. A
+      # config needs one of the two.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [Jwks, nil]
       def jwks = read(:jwks)
@@ -72,6 +78,9 @@ module Permit
       # @return [Integer, nil]
       def ttl = read(:ttl)
 
+      # An `https` URL that returns the public keys of your identity provider, as an object with
+      # `keys`. With a URL, the keys in {Permit::Models::JwksConfig#jwks} are not used. A config
+      # needs one of the two.
       # `nil` is refused, so leave the field out if there is no value.
       # @return [String, nil]
       def url = read(:url)

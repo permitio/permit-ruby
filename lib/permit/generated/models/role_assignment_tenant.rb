@@ -19,15 +19,19 @@ module Permit
         name: Internal::Field.of('name', Internal::Types::TEXT, required: true)
       }.freeze
 
+      # The attributes of the tenant, by name.
       # @return [Hash{String => Object}]
       def attributes = read(:attributes)
 
+      # The ID of the tenant.
       # @return [String]
       def id = read(:id)
 
+      # The key of the tenant, which {Permit::Services::Tenants#get} takes.
       # @return [String]
       def key = read(:key)
 
+      # The name of the tenant, for people to read.
       # @return [String]
       def name = read(:name)
     end

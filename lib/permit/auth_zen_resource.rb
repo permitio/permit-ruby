@@ -48,6 +48,9 @@ module Permit
       super(object, at)
     end
 
+    # The methods of the same names describe the parameters.
+    #
+    # @raise [ArgumentError] if a value cannot be sent
     def initialize(type:, id: UNSET, tenant: UNSET, properties: UNSET)
       super
       return unless self.properties.key?('tenant')

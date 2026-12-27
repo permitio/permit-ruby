@@ -15,6 +15,8 @@ module Permit
         )
       }.freeze
 
+      # How many role assignments were removed. One that did not exist does not count, nor does one
+      # that an earlier attempt of the same call removed.
       # @return [Integer]
       def assignments_removed = read(:assignments_removed)
     end

@@ -14,6 +14,9 @@ module Permit
         url: Internal::Field.of('url', Internal::Types::TEXT, required: true, redacted: true)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(url:, bearer_token: UNSET)
         super
       end

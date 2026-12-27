@@ -71,7 +71,7 @@ module Permit
       def resource_key = read(:resource_key)
 
       # The type of the attribute, we currently support: `bool`, `number` (ints, floats), `time` (a
-      # timestamp), `string`, and `json`.
+      # timestamp), `string`, `array`, `json`, `object`, and `object_array` (a list of objects).
       # @return [String] a value of {Permit::Models::AttributeType}
       def type = read(:type)
 

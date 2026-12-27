@@ -9,16 +9,16 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module TaskStatus
-      # The value `processing`.
+      # The task waits or runs. Ask again later.
       PROCESSING = 'processing'
 
-      # The value `success`.
+      # The task is done, and `result` has what it made.
       SUCCESS = 'success'
 
-      # The value `failure`.
+      # The task failed. `error` says why.
       FAILURE = 'failure'
 
-      # The value `cancelled`.
+      # The task was stopped before its end.
       CANCELLED = 'cancelled'
 
       # The values that this version knows.

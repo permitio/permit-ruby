@@ -123,6 +123,8 @@ if a public method has no text.
 - For a filter: which items it leaves, and then what its value is
 - For an operation of the stage `early-access`: "Early access: the API can change, and this method
   with it, also in a minor release."
+- A sample if the call needs more than a key: lines that are indented by four spaces.
+  `spec/comments_spec.rb` runs each one.
 
 The types stand in `sig/permit/services/`, in a file with the name of the service.
 

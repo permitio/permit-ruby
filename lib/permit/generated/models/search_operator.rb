@@ -8,13 +8,13 @@ module Permit
     #
     # The API can know more values than {ALL}. A request takes any text that is not blank.
     module SearchOperator
-      # The value `startswith`.
+      # The value starts with the searched text.
       STARTSWITH = 'startswith'
 
-      # The value `endswith`.
+      # The value ends with the searched text.
       ENDSWITH = 'endswith'
 
-      # The value `contains`.
+      # The searched text is anywhere in the value. The API uses this if the operator is left out.
       CONTAINS = 'contains'
 
       # The values that this version knows.

@@ -23,12 +23,15 @@ module Permit
         )
       }.freeze
 
+      # The key of the role, such as `editor`.
       # @return [String]
       def key = read(:key)
 
+      # The resource type of the object that the role is on.
       # @return [GroupRoleResource]
       def resource = read(:resource)
 
+      # The object that the role is on.
       # @return [GroupRoleResource]
       def resource_instance = read(:resource_instance)
     end

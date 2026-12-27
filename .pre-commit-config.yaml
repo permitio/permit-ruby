@@ -27,7 +27,7 @@ repos:
         entry: bundle exec rake doc
         language: system
         pass_filenames: false
-        files: ^lib/|^(Rakefile|\.yardopts)$|^[^/]+\.md$
+        files: ^(lib|docs|imgs)/|^(Rakefile|\.yardopts|scripts/guide_links\.rb)$|^[^/]+\.md$
       - id: spec-kit
         name: Check the spec kit and the generated files
         entry: bundle exec rake kit

@@ -58,8 +58,7 @@ module Permit
       # @return [Array<String>, nil]
       def extended_roles = read(:extended_roles)
 
-      # A derived role definition block, typically contained within a role definition. The derived
-      # role is a role that is derived from the role definition.
+      # The rules that give this role to users who have another role on a related resource instance.
       # @return [DerivedRoleBlockRead, nil]
       def granted_to = read(:granted_to)
 

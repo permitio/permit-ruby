@@ -8,13 +8,13 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module ApiKeyObjectType
-      # The value `org`.
+      # The whole organization, with all its projects and environments.
       ORG = 'org'
 
-      # The value `project`.
+      # One project, with all its environments.
       PROJECT = 'project'
 
-      # The value `env`.
+      # One environment, and none of the others in its project.
       ENV = 'env'
 
       # The values that this version knows.

@@ -8,16 +8,16 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module MemberAccessLevel
-      # The value `admin`.
+      # Also gives access to others and takes it away, such as with members and API keys.
       ADMIN = 'admin'
 
-      # The value `write`.
+      # Reads, creates, changes and deletes, but does not give access to others.
       WRITE = 'write'
 
-      # The value `read`.
+      # Only reads.
       READ = 'read'
 
-      # The value `no_access`.
+      # No access at all.
       NO_ACCESS = 'no_access'
 
       # The values that this version knows.

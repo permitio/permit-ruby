@@ -8,13 +8,13 @@ module Permit
     #
     # The API can know more values than {ALL}. A request takes any text that is not blank.
     module MissingUserPolicy
-      # The value `fail`.
+      # The call fails if a user does not exist, and assigns nothing.
       FAIL = 'fail'
 
-      # The value `ignore`.
+      # Skips the assignments whose user does not exist.
       IGNORE = 'ignore'
 
-      # The value `create`.
+      # Creates the users that do not exist, and assigns the roles to them.
       CREATE = 'create'
 
       # The values that this version knows.

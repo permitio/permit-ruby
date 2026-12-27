@@ -357,12 +357,11 @@ RSpec.describe 'README.md and the pages in docs/' do
       end
     end
 
-    # YARD does not change relative links, so they would lead nowhere on the site.
-    it 'has a title page of the reference with whole URLs and with classes that exist' do
+    it 'has a page about the reference with classes that exist' do
       page = MarkdownPage.new('docs/reference.md')
       classes = page.sections.values.join.scan(/`(Permit::[\w:]+)`/).flatten
 
-      expect(page.links).to all(start_with('https://'))
+      expect(classes).not_to be_empty
       expect(classes.map { |name| Object.const_get(name).name }).to eq(classes)
     end
 

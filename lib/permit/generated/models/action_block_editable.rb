@@ -19,10 +19,15 @@ module Permit
         name: Internal::Field.of('name', Internal::Types::TEXT)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(attributes: UNSET, description: UNSET, name: UNSET)
         super
       end
 
+      # Metadata of your own about the action, by name. If you leave it out, an action that the
+      # resource already has keeps its metadata.
       # `nil` removes the value.
       # @return [Hash{String => Object}, nil]
       def attributes = read(:attributes)

@@ -17,12 +17,15 @@ module Permit
         tenant: Internal::Field.of('tenant', Internal::Types::TEXT, refuses: %i[blank])
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(role:, resource_instance: UNSET, tenant: UNSET)
         super
       end
 
       # The resource instance the role is associated with (accepts either the resource instance id
-      # or key using this format resource_type:resource_instance)The resource instance will be
+      # or key using this format resource_type:resource_instance). The resource instance will be
       # implicitly created if the tenant parameter is specified and the resource instance does not
       # exist.
       # `nil` is refused, so leave the field out if there is no value.

@@ -12,6 +12,9 @@ module Permit
         include: Internal::Field.of('include', Internal::Types.list(Internal::Types::TEXT))
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(exclude: UNSET, include: UNSET)
         super
       end

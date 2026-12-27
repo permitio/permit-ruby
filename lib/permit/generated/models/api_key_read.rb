@@ -28,42 +28,61 @@ module Permit
         secret: Internal::Field.of('secret', Internal::Types::SECRET, redacted: true)
       }.freeze
 
+      # What the key may do in the organization, the project or the environment that it is for.
       # @return [String] a value of {Permit::Models::MemberAccessLevel}
       def access_level = read(:access_level)
 
+      # Date and time when the key was created.
       # @return [Time]
       def created_at = read(:created_at)
 
+      # The environment that the key is for, as an object. Null if the key is not for one
+      # environment, or if the reply does not have the object.
       # @return [EnvironmentRead, nil]
       def environment = read(:environment)
 
+      # The ID of the environment that the key is for. Null for a key for a project or an
+      # organization.
       # @return [String, nil]
       def environment_id = read(:environment_id)
 
+      # The ID of the key, which {Permit::Services::ApiKeys#get} and
+      # {Permit::Services::ApiKeys#delete} take. It is not the secret.
       # @return [String]
       def id = read(:id)
 
+      # Date and time when the key was last used. Null if no use is recorded.
       # @return [Time, nil]
       def last_used_at = read(:last_used_at)
 
+      # The text by which you recognize the key. It can be null.
       # @return [String, nil]
       def name = read(:name)
 
+      # Whether the key is for an organization, a project or an environment.
       # @return [String] a value of {Permit::Models::ApiKeyObjectType}
       def object_type = read(:object_type)
 
+      # The ID of the organization that the key belongs to.
       # @return [String]
       def organization_id = read(:organization_id)
 
+      # What uses the key, such as a member or a PDP.
       # @return [String] a value of {Permit::Models::ApiKeyOwnerType}
       def owner_type = read(:owner_type)
 
+      # The project of the key, as an object. Null for a key for the whole organization, or if the
+      # reply does not have the object.
       # @return [ProjectRead, nil]
       def project = read(:project)
 
+      # The ID of the project that the key is for, or of the project of its environment. Null for a
+      # key for the whole organization.
       # @return [String, nil]
       def project_id = read(:project_id)
 
+      # The API key itself, which a client or a PDP sends to log in. Null in the results of
+      # {Permit::Services::ApiKeys#list}.
       # @return [Permit::Secret, nil]
       def secret = read(:secret)
     end

@@ -13,6 +13,9 @@ module Permit
         type: Internal::Field.of('type', Internal::Types::ENUM)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(description: UNSET, type: UNSET)
         super
       end
@@ -23,7 +26,7 @@ module Permit
       def description = read(:description)
 
       # The type of the attribute, we currently support: `bool`, `number` (ints, floats), `time` (a
-      # timestamp), `string`, and `json`.
+      # timestamp), `string`, `array`, `json`, `object`, and `object_array` (a list of objects).
       # `nil` is refused, so leave the field out if there is no value.
       # @return [String, nil] a value of {Permit::Models::AttributeType}
       def type = read(:type)

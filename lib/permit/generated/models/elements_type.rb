@@ -11,19 +11,19 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module ElementsType
-      # The value `user_management`.
+      # Shows the users of a tenant, and changes their roles.
       USER_MANAGEMENT = 'user_management'
 
-      # The value `audit_log`.
+      # Shows the audit log of a tenant.
       AUDIT_LOG = 'audit_log'
 
-      # The value `approval_flow`.
+      # Users ask for a role with it, which makes an access request.
       APPROVAL_FLOW = 'approval_flow'
 
-      # The value `operation_approval`.
+      # Users ask with it for the approval of one operation.
       OPERATION_APPROVAL = 'operation_approval'
 
-      # The value `approval_management`.
+      # Reviewers approve or deny the operation approvals of users with it.
       APPROVAL_MANAGEMENT = 'approval_management'
 
       # The values that this version knows.

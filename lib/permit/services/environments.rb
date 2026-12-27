@@ -206,7 +206,7 @@ module Permit
       #
       # @param project [String] the key or ID of the project
       # @param environment [String] the key or ID of the environment
-      # @param changes [Models::EnvironmentUpdate, Hash] the changes
+      # @param changes [Models::EnvironmentUpdate, Hash] the fields to change, with their new values
       # @param fields the same as keywords, in place of `changes`
       # @return [Models::EnvironmentRead] the environment after the changes
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.

@@ -12,16 +12,16 @@ module Permit
     #
     # The API can also give a value that is not in {ALL}. It is kept as it is.
     module RequestStatus
-      # The value `pending`.
+      # Nobody has approved, denied or canceled the request yet.
       PENDING = 'pending'
 
-      # The value `approved`.
+      # A reviewer approved the request. The user of an access request then has the role.
       APPROVED = 'approved'
 
-      # The value `denied`.
+      # A reviewer denied the request.
       DENIED = 'denied'
 
-      # The value `canceled`.
+      # The user who made the request took it back.
       CANCELED = 'canceled'
 
       # The values that this version knows.

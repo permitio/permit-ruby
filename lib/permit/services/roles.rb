@@ -49,8 +49,9 @@ module Permit
       # The client sends the request again after a server error or a lost reply. The roles that an
       # earlier request created are then in `updated`, not in `created`.
       #
-      # @param roles [Array<Models::RoleCreateBulk, Hash>] the roles, at least one and at most 1000,
-      #   and each role only once
+      # @param roles [Array<Models::RoleCreateBulk, Hash>] the roles, at least one, and each role
+      #   only once. The API limits how many one call takes, see
+      #   https://docs.permit.io/how-to/bulk-operations#bulk-limits.
       # @return [Models::RoleCreateBulkOperationResult] the keys of the roles that the call created
       #   and of those that it replaced, in no particular order. The key of a role of a resource has
       #   the form `document#editor`.

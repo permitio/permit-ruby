@@ -43,27 +43,35 @@ module Permit
         user_object: Internal::Field.of('user_object', Internal::Types.model { AuditLogUser })
       }.freeze
 
+      # The action that the PDP decided about. Null in a new audit log.
       # @return [AuditLogAction, nil]
       def action_object = read(:action_object)
 
+      # The environment that the PDP decided for. Null in a new audit log.
       # @return [Hash{String => Object}, nil]
       def environment_object = read(:environment_object)
 
+      # The organization that the environment belongs to. Null in a new audit log.
       # @return [Hash{String => Object}, nil]
       def organization_object = read(:organization_object)
 
+      # The configuration of the PDP that decided. Null in a new audit log.
       # @return [Hash{String => Object}, nil]
       def pdp_config_object = read(:pdp_config_object)
 
+      # The project that the environment belongs to. Null in a new audit log.
       # @return [Hash{String => Object}, nil]
       def project_object = read(:project_object)
 
+      # The resource type that the PDP decided about. Null in a new audit log.
       # @return [AuditLogResource, nil]
       def resource_type_object = read(:resource_type_object)
 
+      # The tenant that the PDP decided in. Null in a new audit log.
       # @return [AuditLogTenant, nil]
       def tenant_object = read(:tenant_object)
 
+      # The user that the PDP decided about. Null in a new audit log.
       # @return [AuditLogUser, nil]
       def user_object = read(:user_object)
     end

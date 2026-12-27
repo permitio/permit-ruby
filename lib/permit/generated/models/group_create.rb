@@ -20,6 +20,9 @@ module Permit
         group_tenant: Internal::Field.of('group_tenant', Internal::Types::TEXT, required: true)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(group_instance_key:, group_tenant:, group_resource_type_key: UNSET)
         super
       end

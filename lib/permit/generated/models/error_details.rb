@@ -21,21 +21,28 @@ module Permit
         title: Internal::Field.of('title', Internal::Types::TEXT, required: true)
       }.freeze
 
+      # More about the error, such as the fields that exist already. Its form depends on the error,
+      # and it can be null.
       # @return [Object, nil]
       def additional_info = read(:additional_info)
 
+      # The kind of the error. Use it in your code, and not the text of `message`.
       # @return [String] a value of {Permit::Models::ApiErrorCode}
       def error_code = read(:error_code)
 
+      # The ID of this one error. Give it to the support of Permit when you ask about it.
       # @return [String]
       def id = read(:id)
 
+      # What went wrong, for people to read. It can be empty.
       # @return [String]
       def message = read(:message)
 
+      # The URL of a page where you get help. It can be null.
       # @return [String, nil]
       def support_link = read(:support_link)
 
+      # The error in a few words.
       # @return [String]
       def title = read(:title)
     end

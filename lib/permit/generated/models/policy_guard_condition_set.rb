@@ -17,6 +17,9 @@ module Permit
         value: Internal::Field.of('value', Internal::Types::TEXT, required: true)
       }.freeze
 
+      # The methods of the same names describe the parameters.
+      #
+      # @raise [ArgumentError] if a value cannot be sent
       def initialize(key:, attribute:, operator:, value:)
         super
       end
