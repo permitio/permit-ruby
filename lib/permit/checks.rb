@@ -24,7 +24,7 @@ module Permit
     #
     # The cloud PDP does not evaluate attribute-based rules, and does not say so.
     #
-    # @param user [String, User, Hash] the user
+    # @param user [String, User, Hash] the key of the user, or a user with attributes
     # @param action [String] the key of the action
     # @param resource [String, Resource, Hash] the object or the resource type
     # @param context [Hash] what the policy can read, merged with the context of the client
@@ -63,13 +63,13 @@ module Permit
     # The PDP limits the size of a request and the time for it. If a list is too long, the call
     # fails and returns no object, so split a long list into several calls.
     #
-    # @param user [String, User, Hash] the user
+    # @param user [String, User, Hash] the key of the user, or a user with attributes
     # @param action [String] the key of the action
     # @param objects [Array] the objects. Without any, the call sends nothing.
     # @param context [Hash] what the policy can read, merged with the context of the client
     # @yield the resource of an object. Without a block, the objects are the resources.
     # @yieldparam object [Object] one of the objects
-    # @yieldreturn [String, Resource, Hash]
+    # @yieldreturn [String, Resource, Hash] the resource that stands for this object
     # @return [Array] the objects that the PDP allows
     # @raise [UnexpectedResponseError] if the reply does not have one decision for each object
     # @raise [Error] if the call fails in another way
@@ -87,7 +87,7 @@ module Permit
     # Only the PDP container serves this call. The cloud PDP answers with status 404.
     # {#get_user_permissions} works with both.
     #
-    # @param user [String, User, Hash] the user
+    # @param user [String, User, Hash] the key of the user, or a user with attributes
     # @param action [String] the key of the action
     # @param resource [String, Resource, Hash] the object or the resource type
     # @param context [Hash] what the policy can read, merged with the context of the client
@@ -106,9 +106,10 @@ module Permit
     #
     # Only the PDP container serves this call. The cloud PDP answers with status 404.
     #
-    # @param user [String, User, Hash] the user
+    # @param user [String, User, Hash] the key of the user, or a user with attributes
     # @param http_method [String] the HTTP method, such as `GET`
-    # @param url [String] the URL
+    # @param url [String] the URL that the user asks for, such as
+    #   `https://app.example.com/reports`
     # @param tenant [String] the key of the tenant. The default tenant is not used here.
     # @param context [Hash] what the policy can read, merged with the context of the client
     # @return [Boolean] true if the PDP allows it, and false if it denies it. Every failure raises.
@@ -122,7 +123,7 @@ module Permit
     # Returns the tenants in which a user has a role. The PDP leaves out a tenant in which the user
     # is a member without a role, and does not count roles on single objects.
     #
-    # @param user [String, User, Hash] the user
+    # @param user [String, User, Hash] the key of the user, or a user with attributes
     # @param context [Hash] what the policy can read, merged with the context of the client
     # @return [Array<Models::TenantDetails>] the tenants, or an empty list
     # @raise [UnexpectedResponseError] if the reply is not a list of tenants
@@ -143,7 +144,7 @@ module Permit
     # Your own policy code cannot read the context here. If it makes an attribute from the context,
     # a rule on that attribute can decide otherwise than in {#check}.
     #
-    # @param user [String, User, Hash] the user
+    # @param user [String, User, Hash] the key of the user, or a user with attributes
     # @param tenants [Array<String>] only the permissions in these tenants. This narrows the result,
     #   and is not a permission check: compare the key of the tenant before you use an entry for it.
     # @param resources [Array<String>] only the permissions on these objects, such as

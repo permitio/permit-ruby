@@ -33,7 +33,7 @@ module Permit
       # Deletes an API key. Every client and PDP that uses the key loses access. The API refuses to
       # delete the key of an environment that {#get_environment_key} returns.
       #
-      # @param api_key_id [String] the ID of the key
+      # @param api_key_id [String] the ID that {#list} and {#create} return with the key
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ForbiddenError] if the API does not allow deleting the key
@@ -44,7 +44,7 @@ module Permit
 
       # Reads an API key with its secret.
       #
-      # @param api_key_id [String] the ID of the key
+      # @param api_key_id [String] the ID that {#list} and {#create} return with the key
       # @return [Models::ApiKeyRead] the key
       # @raise [ArgumentError] if an argument is not valid, or is `scope`, because the API reads
       #   that path as {Checks#get_scope}. Nothing is sent then.
@@ -121,7 +121,7 @@ module Permit
       # can have a new secret, which {#get} returns. If this client uses the key itself, its old
       # secret may no longer work, so read the new one with another API key.
       #
-      # @param api_key_id [String] the ID of the key
+      # @param api_key_id [String] the ID that {#list} and {#create} return with the key
       # @return [Models::ApiKeyRead] the key with its new secret
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [NotFoundError] if there is no such key

@@ -48,7 +48,9 @@ module Permit
       # Creates tenants in one call. If the call fails with an error of the API, for example because
       # one tenant exists already, it creates none of them.
       #
-      # @param tenants [Array<Models::TenantCreate, Hash>] the tenants, at least one
+      # @param tenants [Array<Models::TenantCreate, Hash>] the tenants, at least one. The API limits
+      #   how many one call takes, see
+      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ConflictError] if there is already a tenant with one of the keys
@@ -67,7 +69,8 @@ module Permit
       # raise a {NotFoundError} although an earlier request deleted the tenants.
       #
       # @param tenants [Array<String>] the keys or IDs of the tenants, at least one, each tenant
-      #   once
+      #   once. The API limits how many one call takes, see
+      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ForbiddenError] if there are more tenants than the API allows in one call, or the

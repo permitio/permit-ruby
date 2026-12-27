@@ -77,7 +77,7 @@ module Permit
       # Changes a project. Fields that the changes leave out stay as they are.
       #
       # @param project [String] the key or ID of the project
-      # @param changes [Models::ProjectUpdate, Hash] the changes
+      # @param changes [Models::ProjectUpdate, Hash] the fields to change, with their new values
       # @param fields the same as keywords, in place of `changes`
       # @return [Models::ProjectRead] the project after the changes
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.

@@ -77,6 +77,7 @@ module Permit
 
     # Makes a model from its fields. The class of a request names them, and what each one takes.
     #
+    # @param given the values of the fields by name. `Permit::UNSET` is the same as not given.
     # @raise [ArgumentError] if there is no such field, or a value cannot be sent
     def initialize(**given)
       values = {} #: Hash[Symbol, untyped]
@@ -95,9 +96,9 @@ module Permit
       fill(values)
     end
 
-    # Whether the caller or the reply gave the field, also if it is nil.
+    # Returns whether the caller or the reply gave the field, also if it is nil.
     #
-    # @param name [Symbol, String]
+    # @param name [Symbol, String] the name of the method that reads the field, such as `:email`
     # @return [Boolean]
     def key?(name) = @values.key?(name.to_sym)
 
@@ -123,7 +124,9 @@ module Permit
 
     # Lets `case ... in { key: 'jane' }` read the fields that were given.
     #
-    # @return [Hash{Symbol => Object}]
+    # @param _names [Array<Symbol>, nil] the names in the pattern. The result does not depend on
+    #   them.
+    # @return [Hash{Symbol => Object}] all fields that were given, by name
     def deconstruct_keys(_names) = @values
 
     # Returns a copy with other values.
@@ -137,16 +140,18 @@ module Permit
       self.class.new(**kept, **changes) #: self
     end
 
-    # Whether the other object is of the same class and has the same values. A field that was not
-    # given is not equal to nil.
+    # Returns whether the other object is of the same class and has the same values. A field that
+    # was not given is not equal to nil.
     #
+    # @param other [Object] any object. One of another class is never equal.
     # @return [Boolean]
     def ==(other)
       other.instance_of?(self.class) && @values == other.deconstruct_keys(nil)
     end
 
-    # The same as `==`, but 1 is not equal to 1.0. A Hash compares its keys with it.
+    # Returns the same as `==`, but 1 is not equal to 1.0. A Hash compares its keys with it.
     #
+    # @param other [Object] any object. One of another class is never equal.
     # @return [Boolean]
     def eql?(other)
       other.instance_of?(self.class) && @values.eql?(other.deconstruct_keys(nil))

@@ -27,8 +27,9 @@ module Permit
     # @return [String] the mark as JSON
     def to_json(*) = as_json.to_json(*)
 
-    # Whether the other object is a secret with the same text.
+    # Returns whether the other object is a secret with the same text.
     #
+    # @param other [Object] any object. One that is no {Secret} is never equal.
     # @return [Boolean]
     def ==(other) = other.is_a?(Secret) && reveal == other.reveal
     alias eql? ==
@@ -36,7 +37,9 @@ module Permit
     # @return [Integer] the same number for equal secrets
     def hash = reveal.hash
 
-    # @raise [TypeError] always, so that no cache or queue stores the text
+    # Raises, because `Marshal` would write the text into a cache or a queue.
+    #
+    # @raise [TypeError] always
     def marshal_dump = raise(TypeError, 'A Permit::Secret cannot be stored. Store what it reveals.')
   end
 end

@@ -49,7 +49,9 @@ module Permit
       # Creates users, as {#create} does. If the call fails with an error of
       # the API, for example because one user exists already, it creates none of them.
       #
-      # @param users [Array<Models::UserCreate, Hash>] the users, at least one
+      # @param users [Array<Models::UserCreate, Hash>] the users, at least one. The API limits how
+      #   many one call takes, see
+      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ConflictError] if there is already a user with one of the keys, or a role assignment
@@ -67,7 +69,9 @@ module Permit
       # Deletes users with everything that belongs to them, such as their role assignments. Users
       # that do not exist are skipped, and the API does not say which or how many those were.
       #
-      # @param users [Array<String>] the keys or IDs of the users, at least one
+      # @param users [Array<String>] the keys or IDs of the users, at least one. The API limits how
+      #   many one call takes, see
+      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ForbiddenError] if there are more users than the API allows in one call, or the API
@@ -81,7 +85,9 @@ module Permit
       # Fields that a definition leaves out stay as they are, and no role is removed. If the call
       # fails with an error of the API, it changes nothing.
       #
-      # @param users [Array<Models::UserCreate, Hash>] the users, at least one, each key once
+      # @param users [Array<Models::UserCreate, Hash>] the users, at least one, each key once. The
+      #   API limits how many one call takes, see
+      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ConflictError] if a role assignment names a resource instance that is in another
@@ -135,6 +141,12 @@ module Permit
       def get(user) = one(Routes::USERS_GET, Models::UserRead, keys: { user_id: user })
 
       # Reads one page of the users.
+      #
+      #     editors = permit.users.list(role: 'editor', page: 1, per_page: 50)
+      #     puts "#{editors.items.size} of #{editors.total_count}"
+      #     editors.each { |user| puts user.key }
+      #
+      # {#all} reads the pages one after the other.
       #
       # @param include_resource_instance_roles [Boolean] whether the tenants of each user also hold
       #   the roles of the user on resource instances

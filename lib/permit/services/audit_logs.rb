@@ -17,7 +17,7 @@ module Permit
       # Reads an audit log with the decision log of the policy engine. For a short time, there can
       # be no such audit log here although {#list} has returned it. Then try again.
       #
-      # @param audit_log_id [String] the ID of the audit log
+      # @param audit_log_id [String] the ID that {#list} returns with the audit log
       # @return [Models::AuditLogDetailedRead] the audit log
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [NotFoundError] if there is no such audit log

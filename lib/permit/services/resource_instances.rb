@@ -30,8 +30,9 @@ module Permit
 
       # Deletes resource instances, as {#delete} does. Those that do not exist are skipped.
       #
-      # @param instances [Array<String>] the instances, at least one and at most 1000, each with its
-      #   resource, such as `document:doc-1`. The API does not take IDs here.
+      # @param instances [Array<String>] the instances, at least one, each with its resource, such
+      #   as `document:doc-1`. The API does not take IDs here. The API limits how many one call
+      #   takes, see [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [NotFoundError] if an instance names a resource that does not exist. The call then
@@ -47,9 +48,10 @@ module Permit
       # out, and stays in its tenant even if the new definition names another. If the call fails
       # with an error of the API, it changes nothing.
       #
-      # @param instances [Array<Models::ResourceInstanceCreate, Hash>] the instances, at least one
-      #   and at most 1000, and each instance only once. Each has the keys of its resource and its
-      #   tenant, because the API does not take IDs here.
+      # @param instances [Array<Models::ResourceInstanceCreate, Hash>] the instances, at least one,
+      #   and each instance only once. Each has the keys of its resource and its tenant, because the
+      #   API does not take IDs here. The API limits how many one call takes, see
+      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [NotFoundError] if an instance names a resource or a tenant that does not exist

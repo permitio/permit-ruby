@@ -20,10 +20,11 @@ module Permit
     # @return [Integer, nil] how many pages there are, or nil if the API does not say it
     attr_reader :page_count
 
-    # @param items [Array]
-    # @param page [Integer]
-    # @param total_count [Integer, nil]
-    # @param page_count [Integer, nil]
+    # @param items [Array] the items of this page, in their order
+    # @param page [Integer] the number of this page, from 1
+    # @param total_count [Integer, nil] how many items all pages have, or nil if that is not
+    #   known
+    # @param page_count [Integer, nil] how many pages there are, or nil if that is not known
     def initialize(items:, page: 1, total_count: nil, page_count: nil)
       @items = items.dup.freeze
       @page = page
@@ -34,7 +35,7 @@ module Permit
 
     # Gives each item of this page. It reads no other page.
     #
-    # @yieldparam item [Object]
+    # @yieldparam item [Object] the next item, such as a {Models::UserRead}
     # @return [Page, Enumerator] itself, or an Enumerator without a block
     def each(&block)
       return @items.each unless block

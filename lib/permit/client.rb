@@ -9,8 +9,9 @@ module Permit
   # Make one client when the application starts, and use it for all requests. Threads can share it,
   # and it also works in a process that was made with `fork`.
   #
-  #   permit = Permit::Client.new(api_key: ENV.fetch('PERMIT_API_KEY'), pdp_url: 'http://pdp:7766')
-  #   permit.users.sync(key: 'jane', email: 'jane@example.com')
+  #     permit = Permit::Client.new(api_key: ENV.fetch('PERMIT_API_KEY'),
+  #                                 pdp_url: 'http://pdp:7766')
+  #     permit.users.sync(key: 'jane', email: 'jane@example.com')
   #
   # The permission checks are methods of the client itself, see {Checks}. The rest of the API is in
   # {Services}, one for each kind of object, such as {#users}.
@@ -88,7 +89,7 @@ module Permit
     # Returns a client with another time limit for each call. It has the connections and the other
     # settings of this one.
     #
-    #   permit.with_timeout(0.5).check('jane', 'read', 'document')
+    #     permit.with_timeout(0.5).check('jane', 'read', 'document')
     #
     # @param seconds [Numeric] the most seconds for a whole call, with its repeats and waits
     # @return [Client]
@@ -172,7 +173,7 @@ module Permit
     # @return [Services::RelationshipTuples]
     def relationship_tuples = Services::RelationshipTuples.new(@core.facts)
 
-    # The action groups of a resource.
+    # The action groups of a resource, each of which names several of its actions.
     # @return [Services::ResourceActionGroups]
     def resource_action_groups = Services::ResourceActionGroups.new(@core.api)
 
