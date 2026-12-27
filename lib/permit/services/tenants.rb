@@ -50,7 +50,7 @@ module Permit
       #
       # @param tenants [Array<Models::TenantCreate, Hash>] the tenants, at least one. The API limits
       #   how many one call takes, see
-      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
+      #   https://docs.permit.io/how-to/bulk-operations#bulk-limits.
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ConflictError] if there is already a tenant with one of the keys
@@ -70,7 +70,7 @@ module Permit
       #
       # @param tenants [Array<String>] the keys or IDs of the tenants, at least one, each tenant
       #   once. The API limits how many one call takes, see
-      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
+      #   https://docs.permit.io/how-to/bulk-operations#bulk-limits.
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ForbiddenError] if there are more tenants than the API allows in one call, or the

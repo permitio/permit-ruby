@@ -51,7 +51,7 @@ module Permit
       #
       # @param roles [Array<Models::RoleCreateBulk, Hash>] the roles, at least one, and each role
       #   only once. The API limits how many one call takes, see
-      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
+      #   https://docs.permit.io/how-to/bulk-operations#bulk-limits.
       # @return [Models::RoleCreateBulkOperationResult] the keys of the roles that the call created
       #   and of those that it replaced, in no particular order. The key of a role of a resource has
       #   the form `document#editor`.

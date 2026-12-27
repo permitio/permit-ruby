@@ -51,7 +51,7 @@ module Permit
       #
       # @param users [Array<Models::UserCreate, Hash>] the users, at least one. The API limits how
       #   many one call takes, see
-      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
+      #   https://docs.permit.io/how-to/bulk-operations#bulk-limits.
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ConflictError] if there is already a user with one of the keys, or a role assignment
@@ -71,7 +71,7 @@ module Permit
       #
       # @param users [Array<String>] the keys or IDs of the users, at least one. The API limits how
       #   many one call takes, see
-      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
+      #   https://docs.permit.io/how-to/bulk-operations#bulk-limits.
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ForbiddenError] if there are more users than the API allows in one call, or the API
@@ -87,7 +87,7 @@ module Permit
       #
       # @param users [Array<Models::UserCreate, Hash>] the users, at least one, each key once. The
       #   API limits how many one call takes, see
-      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
+      #   https://docs.permit.io/how-to/bulk-operations#bulk-limits.
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ConflictError] if a role assignment names a resource instance that is in another

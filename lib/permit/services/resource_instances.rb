@@ -32,7 +32,7 @@ module Permit
       #
       # @param instances [Array<String>] the instances, at least one, each with its resource, such
       #   as `document:doc-1`. The API does not take IDs here. The API limits how many one call
-      #   takes, see [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
+      #   takes, see https://docs.permit.io/how-to/bulk-operations#bulk-limits.
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [NotFoundError] if an instance names a resource that does not exist. The call then
@@ -51,7 +51,7 @@ module Permit
       # @param instances [Array<Models::ResourceInstanceCreate, Hash>] the instances, at least one,
       #   and each instance only once. Each has the keys of its resource and its tenant, because the
       #   API does not take IDs here. The API limits how many one call takes, see
-      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
+      #   https://docs.permit.io/how-to/bulk-operations#bulk-limits.
       # @return [nil]
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [NotFoundError] if an instance names a resource or a tenant that does not exist

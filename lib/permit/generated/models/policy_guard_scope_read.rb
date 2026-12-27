@@ -25,7 +25,7 @@ module Permit
         )
       }.freeze
 
-      # Unique id of the ScopeConfig.
+      # Unique id of the policy guard scope.
       # @return [String]
       def id = read(:id)
 
@@ -33,7 +33,7 @@ module Permit
       # @return [String]
       def key = read(:key)
 
-      # Unique id of the organization that the ScopeConfig belongs to.
+      # Unique id of the organization that the policy guard scope belongs to.
       # @return [String]
       def organization_id = read(:organization_id)
 

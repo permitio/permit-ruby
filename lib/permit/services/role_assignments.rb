@@ -67,7 +67,7 @@ module Permit
       # @param assignments [Array<Models::RoleAssignmentCreate, Hash>] the assignments, at least
       #   one. One on a resource instance that does not exist needs the key of a tenant, because the
       #   API does not take an ID here. The API limits how many one call takes, see
-      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
+      #   https://docs.permit.io/how-to/bulk-operations#bulk-limits.
       # @param missing_users [String] what happens to an assignment whose user does not exist, one
       #   of {Models::MissingUserPolicy}: `fail` fails the call, `ignore` skips the assignment, and
       #   `create` creates the user. The default is `fail`.
@@ -100,7 +100,7 @@ module Permit
       #
       # @param assignments [Array<Models::RoleAssignmentRemove, Hash>] the assignments, at least
       #   one. The API limits how many one call takes, see
-      #   [the docs](https://docs.permit.io/how-to/bulk-operations#bulk-limits).
+      #   https://docs.permit.io/how-to/bulk-operations#bulk-limits.
       # @return [Models::BulkRoleUnassignmentReport] how many assignments were removed
       # @raise [ArgumentError] if an argument is not valid. Nothing is sent then.
       # @raise [ForbiddenError] if there are more assignments than the API allows in one call, or

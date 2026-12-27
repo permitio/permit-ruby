@@ -32,7 +32,7 @@ module Permit
       # @return [String]
       def action_key = read(:action_key)
 
-      # Unique id of the ScopeConfig.
+      # Unique id of the policy guard rule.
       # @return [String]
       def id = read(:id)
 
@@ -41,7 +41,7 @@ module Permit
       # @return [Boolean]
       def is_allowed = read(:is_allowed)
 
-      # Unique id of the organization that the ScopeConfig belongs to.
+      # Unique id of the organization that the policy guard rule belongs to.
       # @return [String]
       def organization_id = read(:organization_id)
 

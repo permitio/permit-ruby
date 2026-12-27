@@ -13,7 +13,7 @@ module Permit
         project_id: Internal::Field.of('project_id', Internal::Types::TEXT, required: true)
       }.freeze
 
-      # Unique id of the project that the ScopeConfig belongs to.
+      # Unique id of the project that the policy guard scope is assigned to.
       # @return [String]
       def project_id = read(:project_id)
     end
