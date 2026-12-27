@@ -14,11 +14,12 @@ task :types do
   sh 'steep', 'check'
 end
 
-desc 'Write the API reference to doc/, and fail if a public name has no text'
+desc 'Write the site to doc/, and fail if a public name has no text or a link is broken'
 task :doc do
   sh 'yard', 'doc', '--no-stats'
   report = `yard stats --use-cache --list-undoc`
   abort report unless report.include?('100.00% documented')
+  ruby 'scripts/guide_links.rb'
 end
 
 desc 'Check the spec kit and its emitter, and that the generated files are current'

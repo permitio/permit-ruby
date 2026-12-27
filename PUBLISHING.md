@@ -95,16 +95,17 @@ asks for the approval again. If RubyGems has the gem already, it uploads nothing
 
 ## The API reference
 
-<https://permitio.github.io/permit-ruby/> shows the classes of the newest final version. The
-[reference workflow](.github/workflows/reference.yml) builds it from the tag that GitHub marks as
+<https://permitio.github.io/permit-ruby/> has the classes and the guides of the newest final
+version. `.yardopts` names the guides. The [reference
+workflow](.github/workflows/reference.yml) builds the site from the tag that GitHub marks as
 "Latest". To publish it again:
 
 ```sh
 gh workflow run reference.yml --repo permitio/permit-ruby --ref main
 ```
 
-`bundle exec rake doc` builds the same pages in `doc/`. It fails if YARD warns, or if a public name
-has no text. `CI` runs it too.
+`bundle exec rake doc` builds the same pages in `doc/`. It fails if YARD warns, if a public name has
+no text, or if a link leads nowhere. `CI` runs it too.
 
 ## Maintainer setup
 

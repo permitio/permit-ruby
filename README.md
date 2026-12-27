@@ -686,4 +686,4 @@ Licensed under [Apache 2.0](LICENSE).
 [gem]: https://rubygems.org/gems/permit-sdk
 [issues]: https://github.com/permitio/permit-ruby/issues
 [pdp]: https://docs.permit.io/how-to/deploy/deploy-to-production/
-[reference]: https://permitio.github.io/permit-ruby/
+[reference]: https://permitio.github.io/permit-ruby/file.reference.html

@@ -1,7 +1,8 @@
 # API reference of the Permit.io Ruby SDK
 
-This site describes every public class and method in the newest version of the gem `permit-sdk`. For
-the installation, the first permission check and the settings, start with the [README][readme].
+The [site of the SDK][site] describes every public class and method in the newest version of the gem
+`permit-sdk`. For the installation, the first permission check and the settings, start with the
+[README](../README.md). Then these classes have the most:
 
 | Class or module | What it has |
 | --- | --- |
@@ -12,15 +13,11 @@ the installation, the first permission check and the settings, start with the [R
 | [`Permit::Page`](https://permitio.github.io/permit-ruby/Permit/Page.html), [`Permit::Pages`](https://permitio.github.io/permit-ruby/Permit/Pages.html) | The results of `list` and `all` |
 | [`Permit::Error`](https://permitio.github.io/permit-ruby/Permit/Error.html) | The errors of failed calls |
 
-More to read in the repository:
+More to read:
 
-- [Decisions][decisions]: how the client reads each reply of the PDP
-- [The HTTP client][http]: time limits, repeats, connections, proxies and certificates
-- [Examples][examples]: a short program for each service
-- [Migration guide][migration]: how to move to version 1.0.0
+- [Decisions](decisions.md): how the client reads each reply of the PDP
+- [The HTTP client](http-client.md): time limits, repeats, connections, proxies and certificates
+- [Examples](../examples): a short program for each service
+- [Migration guide](../MIGRATION.md): how to move to version 1.0.0
 
-[decisions]: https://github.com/permitio/permit-ruby/blob/main/docs/decisions.md
-[examples]: https://github.com/permitio/permit-ruby/tree/main/examples
-[http]: https://github.com/permitio/permit-ruby/blob/main/docs/http-client.md
-[migration]: https://github.com/permitio/permit-ruby/blob/main/MIGRATION.md
-[readme]: https://github.com/permitio/permit-ruby/blob/main/README.md
+[site]: https://permitio.github.io/permit-ruby/

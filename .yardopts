@@ -1,10 +1,16 @@
 --title "Permit.io SDK for Ruby"
 --markup markdown
---readme docs/reference.md
+--readme README.md
+--asset imgs:imgs
 --no-private
 --hide-api private
 --fail-on-warning
 lib/**/*.rb
 -
+docs/reference.md
+docs/decisions.md
+docs/http-client.md
+MIGRATION.md
 CHANGELOG.md
+SECURITY.md
 LICENSE
