@@ -27,7 +27,9 @@ module Permit
     # @param user [String, User, Hash] the key of the user, or a user with attributes
     # @param action [String] the key of the action
     # @param resource [String, Resource, Hash] the object or the resource type
-    # @param context [Hash] what the policy can read, merged with the context of the client
+    # @param context [Hash] what your own policy code can read, merged with the context of the
+    #   client. The conditions of user sets and resource sets cannot read it: for a condition, send
+    #   the value as an attribute of the user or the resource.
     # @return [Boolean] true if the PDP allows it, and false if it denies it. Every failure raises.
     # @raise [UnexpectedResponseError] if the reply is not a decision
     # @raise [Error] if the call fails in another way
@@ -66,7 +68,8 @@ module Permit
     # @param user [String, User, Hash] the key of the user, or a user with attributes
     # @param action [String] the key of the action
     # @param objects [Array] the objects. Without any, the call sends nothing.
-    # @param context [Hash] what the policy can read, merged with the context of the client
+    # @param context [Hash] what your own policy code can read, merged with the context of the
+    #   client. The conditions of user sets and resource sets cannot read it.
     # @yield the resource of an object. Without a block, the objects are the resources.
     # @yieldparam object [Object] one of the objects
     # @yieldreturn [String, Resource, Hash] the resource that stands for this object
@@ -90,7 +93,8 @@ module Permit
     # @param user [String, User, Hash] the key of the user, or a user with attributes
     # @param action [String] the key of the action
     # @param resource [String, Resource, Hash] the object or the resource type
-    # @param context [Hash] what the policy can read, merged with the context of the client
+    # @param context [Hash] what your own policy code can read, merged with the context of the
+    #   client. The conditions of user sets and resource sets cannot read it.
     # @return [Array<Models::TenantDetails>] the tenants that allow it, or an empty list
     # @raise [UnexpectedResponseError] if the reply is not a list of decisions
     # @raise [Error] if the call fails in another way
@@ -111,7 +115,8 @@ module Permit
     # @param url [String] the URL that the user asks for, such as
     #   `https://app.example.com/reports`
     # @param tenant [String] the key of the tenant. The default tenant is not used here.
-    # @param context [Hash] what the policy can read, merged with the context of the client
+    # @param context [Hash] what your own policy code can read, merged with the context of the
+    #   client. The conditions of user sets and resource sets cannot read it.
     # @return [Boolean] true if the PDP allows it, and false if it denies it. Every failure raises.
     # @raise [UnexpectedResponseError] if the reply is not a decision
     # @raise [Error] if the call fails in another way
@@ -124,7 +129,8 @@ module Permit
     # is a member without a role, and does not count roles on single objects.
     #
     # @param user [String, User, Hash] the key of the user, or a user with attributes
-    # @param context [Hash] what the policy can read, merged with the context of the client
+    # @param context [Hash] sent to the PDP, merged with the context of the client. Your own policy
+    #   code cannot read it here.
     # @return [Array<Models::TenantDetails>] the tenants, or an empty list
     # @raise [UnexpectedResponseError] if the reply is not a list of tenants
     # @raise [Error] if the call fails in another way
@@ -150,7 +156,8 @@ module Permit
     # @param resources [Array<String>] only the permissions on these objects, such as
     #   `document:budget`
     # @param resource_types [Array<String>] only the permissions on objects of these types
-    # @param context [Hash] what the policy can read, merged with the context of the client
+    # @param context [Hash] settings for the PDP, such as `enable_abac_user_permissions`, merged
+    #   with the context of the client
     # @return [Hash{String => Models::ObjectPermissions}] the permissions by object: `__tenant:acme`
     #   for a tenant, and `document:budget` for an object. It is empty if none is found.
     # @raise [UnexpectedResponseError] if the reply is not a map of permissions
@@ -173,7 +180,8 @@ module Permit
     #
     # @param action [String] the key of the action
     # @param resource [String, Resource, Hash] the object or the resource type
-    # @param context [Hash] what the policy can read, merged with the context of the client
+    # @param context [Hash] settings for the PDP, such as `enable_abac_authorized_users`, merged
+    #   with the context of the client
     # @return [Models::AuthorizedUsers] the users, and what allows each of them
     # @raise [UnexpectedResponseError] if the reply is not a map of users
     # @raise [Error] if the call fails in another way

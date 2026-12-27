@@ -45,7 +45,8 @@ module Permit
     # @return [Resource]
     def resource = read(:resource)
 
-    # What the policy can read, merged with the context of the client.
+    # What your own policy code can read, merged with the context of the client. The conditions of
+    # user sets and resource sets cannot read it.
     # `nil` is refused, so leave the field out if there is no value.
     # @return [Hash{String => Object}] an empty Hash if there is none
     def context = read(:context)

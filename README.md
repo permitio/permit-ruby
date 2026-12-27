@@ -118,8 +118,10 @@ end
 - **Attributes** of the user and the resource count for this check only, and don't change what
   Permit has stored. Take them from data that you trust. The rules for the values are in
   [Attributes](#attributes).
-- **Context** is what your policy can read about the request, such as an IP address. The setting
-  `context` of the client adds the same values to every check.
+- **Context** is what your own policy code can read about the request, such as an IP address. The
+  conditions of user sets and resource sets can't read it. For a condition, send the value as an
+  attribute of the user or the resource. The setting `context` of the client adds the same values
+  to every check.
 - **Keys** are texts. A Symbol counts as its text, and any other object raises an `ArgumentError`.
   For the ID of a record, write `user.id.to_s`.
 - **Names** in a Hash can be Symbols or Strings. A name that the SDK does not know raises an
@@ -499,7 +501,7 @@ because it is nearly always a setting that is missing.
 | `max_backoff` | | At most 5 seconds between two attempts |
 | `project`, `environment` | | Those of the API key |
 | `default_tenant` | | `default`. With `nil`, a check without a tenant raises. |
-| `context` | | None. Every decision sends it to the policy. |
+| `context` | | None. Every decision sends it to the PDP. |
 | `facts_via_pdp`, `wait_for_sync`, `sync_policy` | | Off. See [See a change in the next check](#see-a-change-in-the-next-check). |
 | `ca_file` | | The certificates of the system. See [TLS](docs/http-client.md#tls). |
 | `logger` | | None |

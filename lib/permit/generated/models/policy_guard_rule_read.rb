@@ -36,8 +36,8 @@ module Permit
       # @return [String]
       def id = read(:id)
 
-      # If True, the permission will be allowed for the role in the policy guard across all
-      # projectswithin the policy scope, and the permission will be locked from further editing.
+      # If True, the permission will be allowed for the role in the policy guard across all projects
+      # within the policy scope, and the permission will be locked from further editing.
       # @return [Boolean]
       def is_allowed = read(:is_allowed)
 
